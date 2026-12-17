@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Snack Details | PARSA Refreshments</title>
+  <meta name="description" content="Order fresh Pakistani snacks made with Dalda Banaspati at PARSA Refreshments, Islamabad.">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <div id="shop-status-banner"></div>
+
+  <main class="container">
+    <a href="menu.html" class="breadcrumb-back"><i class="fas fa-arrow-left"></i> Back to Full Menu</a>
+
+    <div id="product-detail-root"></div>
+
+    <section style="margin-top:34px;">
+      <div class="section-header">
+        <h2 class="section-title">You Might Also Like</h2>
+        <a href="menu.html" class="section-link">See All <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div id="related-products-grid" class="snack-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <small>&copy; 2026 PARSA Refreshments — Jinnah Garden, Islamabad.</small>
+  </footer>
+
+  <nav id="mobile-bottom-nav"></nav>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      ParsaUI.renderHeader({ activePage: "menu", showSearch: false });
+      ParsaUI.renderShopBanner();
+      ParsaUI.renderBottomNav("menu");
+      ParsaUI.renderFloatingCartBar();
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedId = params.get("id");
+      const root = document.getElementById("product-detail-root");
+      const relatedGrid = document.getElementById("related-products-grid");
+      let quantity = null;
+      let plateOption = "single";
+      let specialNote = "";
+
+      function renderDetailPage() {
+        const allProducts = ParsaStore.getProducts();
+        const product = ParsaStore.getProductById(requestedId) || allProducts[0];
+
+        if (!product) {
+          root.innerHTML = `<div class="panel-card"><p>Product not found. <a href="menu.html">Return to Menu</a></p></div>`;
+          return;
+        }
+
+        const cfg = ParsaStore.getUnitConfig(product, plateOption);
+        if (quantity === null) {
+          quantity = cfg.minQty;
+        } else if (cfg.isKg) {
+          quantity = Math.max(0.25, Math.round(quantity * 4) / 4);
+        } else {
+          quantity = Math.max(1, Math.round(quantity));
+        }
+
+        document.title = `${product.name} | PARSA Refreshments Islamabad`;
+
+        const outOfStock = product.inStock === false;
+        const doublePrice = ParsaStore.getDoublePlatePrice(product);
+        const totalPrice = Math.round(cfg.unitPrice * quantity);
+        const qtyDisplay = cfg.isKg
+          ? ParsaStore.formatQuantityDisplay(product, quantity)
+          : String(quantity);
+        const totalText = ParsaStore.formatQuantityDisplay(product, quantity, plateOption);
+
+        root.innerHTML = `
+          <div class="product-detail-layout">
+            <div class="product-photo-card ${ParsaUI.escapeHtml(product.variant)}">
+              <img src="${ParsaUI.escapeHtml(ParsaStore.resolveImageUrl(product.img))}" alt="${ParsaUI.escapeHtml(product.alt || product.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/brand/parsa-logo.png';">
+            </div>
+
+            <div class="product-info-card">
+              <h1>${ParsaUI.escapeHtml(product.name)}</h1>
+              <div class="product-urdu-lg">${ParsaUI.escapeHtml(product.urduName)}</div>
+
+              <div class="product-price-lg" id="detail-price-display">
+                PKR ${totalPrice.toLocaleString("en-PK")} <span style="font-size:0.9rem;color:var(--muted);font-weight:600;">(${ParsaUI.escapeHtml(totalText)})</span>
+              </div>
+
+              <p style="color:#4b524d;margin:0 0 14px;">${ParsaUI.escapeHtml(product.description)}</p>
+
+              ${
+                cfg.isPlate
+                  ? `
+                <div class="field-group">
+                  <label>Select Plate Size</label>
+                  <div class="segmented-toggle" style="max-width:340px;">
+                    <button type="button" class="seg-btn ${plateOption === "single" ? "active" : ""}" data-detail-plate="single">Single (PKR ${product.price})</button>
+                    <button type="button" class="seg-btn ${plateOption === "double" ? "active" : ""}" data-detail-plate="double">Double (PKR ${doublePrice})</button>
+                  </div>
+                </div>
+              `
+                  : ""
+              }
+
+              ${
+                cfg.isKg
+                  ? `
+                <div class="field-group">
+                  <label>Quick Weight (Min 250g)</label>
+                  <div class="weight-quick-chips">
+                    <button type="button" class="weight-chip ${Math.abs(quantity - 0.25) < 0.01 ? "active" : ""}" data-detail-kg="0.25">250g</button>
+                    <button type="button" class="weight-chip ${Math.abs(quantity - 0.5) < 0.01 ? "active" : ""}" data-detail-kg="0.5">500g</button>
+                    <button type="button" class="weight-chip ${Math.abs(quantity - 0.75) < 0.01 ? "active" : ""}" data-detail-kg="0.75">750g</button>
+                    <button type="button" class="weight-chip ${Math.abs(quantity - 1) < 0.01 ? "active" : ""}" data-detail-kg="1">1 kg</button>
+                  </div>
+                </div>
+              `
+                  : ""
+              }
+
+              <div class="qty-row-lg">
+                <div class="qty-stepper-lg" aria-label="Select quantity">
+                  <button type="button" id="qty-dec" aria-label="Decrease quantity">-</button>
+                  <span id="qty-val">${ParsaUI.escapeHtml(qtyDisplay)}</span>
+                  <button type="button" id="qty-inc" aria-label="Increase quantity">+</button>
+                </div>
+                <span style="font-size:0.88rem;color:var(--muted);" id="unit-total-text">
+                  ${ParsaUI.escapeHtml(totalText)}
+                </span>
+              </div>
+
+              <div class="field-group">
+                <label for="item-note">Special Request (Optional)</label>
+                <input type="text" id="item-note" class="field-input" value="${ParsaUI.escapeHtml(specialNote)}" placeholder="e.g. Extra chutney, well-done / extra crispy...">
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+                <button type="button" id="btn-add-detail" class="btn btn-primary" ${outOfStock ? "disabled" : ""} style="flex:1;min-width:200px;">
+                  <i class="fas fa-shopping-bag"></i> ${outOfStock ? "Currently Sold Out" : "Add to Cart"}
+                </button>
+                <a href="cart.html" class="btn btn-outline">View Cart</a>
+              </div>
+
+              ${
+                Array.isArray(product.details) && product.details.length
+                  ? `
+                <ul class="details-list">
+                  ${product.details.map((d) => `<li>${ParsaUI.escapeHtml(d)}</li>`).join("")}
+                </ul>
+              `
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+
+        const qtyValEl = document.getElementById("qty-val");
+        const priceEl = document.getElementById("detail-price-display");
+        const unitEl = document.getElementById("unit-total-text");
+
+        function updateQtyDisplay() {
+          const activeCfg = ParsaStore.getUnitConfig(product, plateOption);
+          const pTotal = Math.round(activeCfg.unitPrice * quantity);
+          const text = ParsaStore.formatQuantityDisplay(product, quantity, plateOption);
+          qtyValEl.textContent = activeCfg.isKg
+            ? ParsaStore.formatQuantityDisplay(product, quantity)
+            : String(quantity);
+          priceEl.innerHTML = `PKR ${pTotal.toLocaleString("en-PK")} <span style="font-size:0.9rem;color:var(--muted);font-weight:600;">(${ParsaUI.escapeHtml(text)})</span>`;
+          unitEl.textContent = `Total: ${text}`;
+          root.querySelectorAll("[data-detail-kg]").forEach((btn) => {
+            btn.classList.toggle("active", Math.abs(quantity - Number(btn.dataset.detailKg)) < 0.01);
+          });
+        }
+
+        root.querySelectorAll("[data-detail-plate]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            plateOption = btn.dataset.detailPlate === "double" ? "double" : "single";
+            root.querySelectorAll("[data-detail-plate]").forEach((b) => {
+              b.classList.toggle("active", b.dataset.detailPlate === plateOption);
+            });
+            updateQtyDisplay();
+          });
+        });
+
+        root.querySelectorAll("[data-detail-kg]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            quantity = Number(btn.dataset.detailKg);
+            updateQtyDisplay();
+          });
+        });
+
+        document.getElementById("qty-dec").addEventListener("click", () => {
+          if (quantity - cfg.step >= cfg.minQty - 0.0001) {
+            quantity = Number((quantity - cfg.step).toFixed(4));
+            updateQtyDisplay();
+          }
+        });
+
+        document.getElementById("qty-inc").addEventListener("click", () => {
+          quantity = Number((quantity + cfg.step).toFixed(4));
+          updateQtyDisplay();
+        });
+
+        document.getElementById("item-note").addEventListener("input", (e) => {
+          specialNote = e.target.value;
+        });
+
+        document.getElementById("btn-add-detail").addEventListener("click", () => {
+          if (outOfStock) return;
+          const added = ParsaStore.addToCart(
+            product.id,
+            quantity,
+            specialNote,
+            cfg.isPlate ? plateOption : ""
+          );
+          const msgUnit = added?.unitText || ParsaStore.formatQuantityDisplay(product, quantity, plateOption);
+          ParsaUI.showToast(`Added ${product.name} (${msgUnit}) to cart`, "Checkout Now", "cart.html");
+        });
+
+        // Related products
+        const related = allProducts.filter((p) => p.id !== product.id).slice(0, 3);
+        relatedGrid.innerHTML = related.map((p) => ParsaUI.buildProductCardHTML(p)).join("");
+      }
+
+      ParsaUI.bindProductGridEvents(relatedGrid);
+      window.addEventListener("parsa:cart-updated", () => ParsaUI.refreshGridSteppers(relatedGrid));
+      window.addEventListener("parsa:catalog-updated", renderDetailPage);
+      renderDetailPage();
+    });
+  </script>
+</body>
+</html>

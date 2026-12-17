@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact Us - Parsa Refreshment</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <title>About &amp; Contact Us - PARSA Refreshments</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/contact-styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -15,23 +19,8 @@
 <body>
 
   <!-- NAVBAR -->
-  <header class="nav">
-    <div class="nav-inner">
-      <a class="brand" href="index.html">
-        <img src="favicon.ico" alt="PARSA logo" class="brand-logo">
-        <span class="brand-text"><span class="brand-red">PARSA</span></span>
-      </a>
-      
-  <div class="cart" onclick="goCart()">
-      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAACXBIWXMAAAsTAAALEwEAmpwYAAABm0lEQVR4nO2VO0sDQRSFP2NAbXzhqxINErFRiIViIYhB0UYURbAT7MVKf0BIYyNBREsr0VZURBAbSWdhk0Kw08JCCwvBV2TgFMuSbCabIZUfXIYsZ+/Jzty5F/6pMo3AJJAE4tU0PgbynjgF6qthPAUcKHIy36LKDMj40fd8D7gKGRdAGmgKMo4AP8AXUKNnUeDFdxxh4k75i5KVsM9XgLGQEQdulHM8yHhXokXcsa+c00GiNYlSDo2zytkTJBqW6MyRaQR4B948dVOQOuATeHJk3K8PMedcknuJOx0YLyvXjo340KYYLEkr16qNeEPiTQfG58qVsBFPSHzkwPhZDcmq/7cAv8BDhaZd+gBTM9bc6qW5CoxTyrFdzkszwLd696VnghWLDNCme2um27VMX9U6y2JJ99l2EJg/261jymvMjhGSqMZlskQkPJ1pBBgEasOaehnSNTMJizELrAMdOCIGfGj7zNpbQLPi2fJcqb5sy4LvLOcLaDI+TSsOaNadzms1v/2MagoZzQkOaVABmbUY7aoFJ9v8D5XyBy6eialmVpaEAAAAAElFTkSuQmCC" alt="shopping-cart"><span class="badge" id="cart-count">0</span>
-    </div>
-      
-  </div>
-    
-  </header>
-  <script>   function goCart() {
-  window.location.href = 'cart.html';
-}</script>
+  <header id="site-header"></header>
+  <div id="shop-status-banner"></div>
  
 
 <section class="about-parsa" id="about">
@@ -207,7 +196,7 @@
         📞 <span>Call Us</span>
         +92 321 5038600
       </li></a>
-      <a href="https://wa.me/923293537676" target="_blank"><li class="method-card whatsapp">
+      <a href="https://wa.me/923215038600" target="_blank"><li class="method-card whatsapp">
         💬 <span>WhatsApp</span>
         Chat Now
       </li></a>
@@ -394,25 +383,18 @@
       });
     });
   </script>
-  <!-- BOTTOM NAV (MOBILE) -->
-<nav class="bottom-nav">
-  <a class="bn-item" href="index.html">
-    <i class="fas fa-home"></i>
-    <span>Home</span>
-  </a>
-  <a class="bn-item" href="menu.html">
-    <i class="fas fa-utensils"></i>
-    <span>Menu</span>
-  </a>
-  <a class="bn-item" href="blog.html">
-    <i class="fas fa-book-open"></i>
-    <span>Blog</span>
-  </a>
-  <a class="bn-item active" href="contact.html">
-    <i class="fas fa-info-circle"></i>
-    <span>Info</span>
-  </a>
-</nav>
+  <nav id="mobile-bottom-nav"></nav>
 
+  <script src="js/firebase-config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      ParsaUI.renderHeader({ activePage: "contact", showSearch: false });
+      ParsaUI.renderShopBanner();
+      ParsaUI.renderBottomNav("contact");
+      ParsaUI.renderFloatingCartBar();
+    });
+  </script>
 </body>
 </html>

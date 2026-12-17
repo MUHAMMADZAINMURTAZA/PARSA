@@ -1,0 +1,292 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (PARSA Refreshments)
+// ===============================================================
+//
+// Collection: admins
+// Document ID: {uid}
+// Fields:
+//   - role: string ("admin")
+//   - email: string
+//   (Client write is strictly disabled; manage admins in Firebase Console.)
+//
+// Collection: products
+// Document ID: {productId} (e.g. "small-samosa", "chicken-roll")
+// Fields:
+//   - id: string (required, 1..60)
+//   - name: string (required, 1..80)
+//   - urduName: string (optional, 0..80)
+//   - categories: list<string> (required, 1..5 items from allowed categories)
+//   - price: number (required, > 0 && <= 100000)
+//   - doublePrice: number (optional, for plate items: > 0 && <= 200000)
+//   - offerDoublePlate: bool (optional, whether plate item offers Double Plate)
+//   - halfPrice: number (optional, for dozen items: > 0 && <= 100000)
+//   - offerHalfDozen: bool (optional, whether dozen item offers Half Dozen)
+//   - baseUnit: number (required, > 0 && <= 1000)
+//   - unitType: string (required, 1..20)
+//   - unitLabel: string (required, 1..30)
+//   - variant: string (required, 1..30)
+//   - img: string (required, 1..500)
+//   - alt: string (optional, 0..200)
+//   - shortDesc: string (required, 0..250)
+//   - description: string (required, 0..2000)
+//   - details: list<string> (optional, 0..10 items)
+//   - bestSeller: bool (required)
+//   - inStock: bool (required)
+//   - visible: bool (required)
+//   - sortOrder: number (required, >= 0 && <= 9999)
+//   - updatedAt: timestamp (required)
+//
+// Collection: settings
+// Document ID: "shop"
+// Fields:
+//   - shopName: string (1..100)
+//   - tagline: string (0..150)
+//   - isOpen: bool
+//   - openTime: string (5..10)
+//   - closeTime: string (5..10)
+//   - estimatedDelivery: string (1..40)
+//   - minimumOrder: number (>= 0 && <= 50000)
+//   - freeDeliveryAbove: number (>= 0 && <= 100000)
+//   - pickupAddress: string (1..200)
+//   - whatsappNumber: string (5..20)
+//   - phoneDisplay: string (5..25)
+//   - phoneTel: string (5..25)
+//   - deliveryAreas: list<map> (1..30)
+//   - paymentAccounts: map
+//   - updatedAt: timestamp
+//
+// Collection: orders
+// Document ID: {orderId} (e.g. "PARSA-1042")
+// Fields:
+//   - orderId: string (required, 5..30, immutable)
+//   - customerUid: string (required, == request.auth.uid on create, immutable)
+//   - createdAt: timestamp (required, == request.time on create, immutable)
+//   - updatedAt: timestamp (required)
+//   - status: string (required, valid enum & transitions)
+//   - statusHistory: list<map> (required, 1..15 items)
+//   - customer: map { name, phone } (required, immutable)
+//   - fulfillmentType: string ("delivery" | "pickup", immutable)
+//   - delivery: map { areaId, areaName, address, landmark, gpsLink } (required, immutable)
+//   - notes: string (0..500, immutable)
+//   - payment: map { method, channel, status, screenshotUrl } (required)
+//   - items: list<map> (required, 1..50 items, immutable)
+//   - pricing: map { subtotal, deliveryFee, total, currency } (required, immutable)
+//   - source: string (1..30)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helper Functions ----------
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email == 'mz298814@gmail.com')
+      );
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // ---------- Product Validator ----------
+    function isValidProduct(data) {
+      return hasRequiredFields(data, [
+          'id', 'name', 'categories', 'price', 'baseUnit', 'unitType',
+          'unitLabel', 'variant', 'img', 'shortDesc', 'description',
+          'bestSeller', 'inStock', 'visible', 'sortOrder', 'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields(data, [
+          'id', 'name', 'urduName', 'categories', 'price', 'doublePrice',
+          'offerDoublePlate', 'halfPrice', 'offerHalfDozen',
+          'baseUnit', 'unitType', 'unitLabel', 'variant', 'img', 'alt',
+          'shortDesc', 'description', 'details', 'bestSeller', 'inStock',
+          'visible', 'sortOrder', 'updatedAt'
+        ]) &&
+        isValidString(data.id, 1, 60) &&
+        isValidString(data.name, 1, 80) &&
+        (!('urduName' in data) || isValidString(data.urduName, 0, 80)) &&
+        data.categories is list && data.categories.size() >= 1 && data.categories.size() <= 5 &&
+        data.price is number && data.price > 0 && data.price <= 100000 &&
+        (!('doublePrice' in data) || data.doublePrice == null || (data.doublePrice is number && data.doublePrice > 0 && data.doublePrice <= 200000)) &&
+        (!('offerDoublePlate' in data) || data.offerDoublePlate is bool) &&
+        (!('halfPrice' in data) || data.halfPrice == null || (data.halfPrice is number && data.halfPrice > 0 && data.halfPrice <= 100000)) &&
+        (!('offerHalfDozen' in data) || data.offerHalfDozen is bool) &&
+        data.baseUnit is number && data.baseUnit > 0 && data.baseUnit <= 1000 &&
+        isValidString(data.unitType, 1, 20) &&
+        isValidString(data.unitLabel, 1, 30) &&
+        isValidString(data.variant, 1, 30) &&
+        isValidString(data.img, 1, 500) &&
+        (!('alt' in data) || isValidString(data.alt, 0, 200)) &&
+        isValidString(data.shortDesc, 0, 250) &&
+        isValidString(data.description, 0, 2000) &&
+        (!('details' in data) || (data.details is list && data.details.size() <= 10)) &&
+        data.bestSeller is bool &&
+        data.inStock is bool &&
+        data.visible is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999 &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---------- Shop Settings Validator ----------
+    function isValidShopSettings(data) {
+      return hasRequiredFields(data, [
+          'shopName', 'isOpen', 'openTime', 'closeTime', 'estimatedDelivery',
+          'minimumOrder', 'freeDeliveryAbove', 'pickupAddress',
+          'whatsappNumber', 'phoneDisplay', 'phoneTel',
+          'deliveryAreas', 'paymentAccounts', 'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields(data, [
+          'shopName', 'tagline', 'isOpen', 'openTime', 'closeTime',
+          'estimatedDelivery', 'minimumOrder', 'freeDeliveryAbove',
+          'pickupAddress', 'whatsappNumber', 'phoneDisplay', 'phoneTel',
+          'deliveryAreas', 'paymentAccounts', 'updatedAt'
+        ]) &&
+        isValidString(data.shopName, 1, 100) &&
+        (!('tagline' in data) || isValidString(data.tagline, 0, 150)) &&
+        data.isOpen is bool &&
+        isValidString(data.openTime, 4, 10) &&
+        isValidString(data.closeTime, 4, 10) &&
+        isValidString(data.estimatedDelivery, 1, 40) &&
+        data.minimumOrder is number && data.minimumOrder >= 0 && data.minimumOrder <= 50000 &&
+        data.freeDeliveryAbove is number && data.freeDeliveryAbove >= 0 && data.freeDeliveryAbove <= 100000 &&
+        isValidString(data.pickupAddress, 1, 200) &&
+        isValidString(data.whatsappNumber, 5, 20) &&
+        isValidString(data.phoneDisplay, 5, 25) &&
+        isValidString(data.phoneTel, 5, 25) &&
+        data.deliveryAreas is list && data.deliveryAreas.size() >= 1 && data.deliveryAreas.size() <= 30 &&
+        data.paymentAccounts is map &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---------- Order Validators ----------
+    function isValidOrderSchema(data) {
+      return hasRequiredFields(data, [
+          'orderId', 'customerUid', 'createdAt', 'updatedAt', 'status',
+          'statusHistory', 'customer', 'fulfillmentType', 'delivery',
+          'notes', 'payment', 'items', 'pricing', 'source'
+        ]) &&
+        hasOnlyAllowedFields(data, [
+          'orderId', 'customerUid', 'createdAt', 'updatedAt', 'status',
+          'statusHistory', 'customer', 'fulfillmentType', 'delivery',
+          'notes', 'payment', 'items', 'pricing', 'source'
+        ]) &&
+        isValidString(data.orderId, 5, 30) &&
+        isValidString(data.customerUid, 10, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.status in ['pending', 'accepted', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'] &&
+        data.statusHistory is list && data.statusHistory.size() >= 1 && data.statusHistory.size() <= 15 &&
+        data.customer is map &&
+        hasOnlyAllowedFields(data.customer, ['name', 'phone']) &&
+        isValidString(data.customer.name, 2, 80) &&
+        isValidString(data.customer.phone, 7, 25) &&
+        data.fulfillmentType in ['delivery', 'pickup'] &&
+        data.delivery is map &&
+        hasOnlyAllowedFields(data.delivery, ['areaId', 'areaName', 'address', 'landmark', 'gpsLink']) &&
+        isValidString(data.delivery.areaId, 1, 50) &&
+        isValidString(data.delivery.areaName, 1, 80) &&
+        isValidString(data.delivery.address, 1, 250) &&
+        isValidString(data.delivery.landmark, 0, 150) &&
+        isValidString(data.delivery.gpsLink, 0, 200) &&
+        isValidString(data.notes, 0, 500) &&
+        data.payment is map &&
+        hasOnlyAllowedFields(data.payment, ['method', 'channel', 'status', 'screenshotUrl']) &&
+        data.payment.method in ['cod', 'transfer'] &&
+        isValidString(data.payment.channel, 0, 30) &&
+        data.payment.status in ['pay_on_delivery', 'awaiting_verification', 'paid', 'failed'] &&
+        isValidString(data.payment.screenshotUrl, 0, 1000) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
+        data.pricing is map &&
+        hasOnlyAllowedFields(data.pricing, ['subtotal', 'deliveryFee', 'total', 'currency']) &&
+        data.pricing.subtotal is number && data.pricing.subtotal > 0 && data.pricing.subtotal <= 500000 &&
+        data.pricing.deliveryFee is number && data.pricing.deliveryFee >= 0 && data.pricing.deliveryFee <= 5000 &&
+        data.pricing.total == data.pricing.subtotal + data.pricing.deliveryFee &&
+        data.pricing.currency == 'PKR' &&
+        isValidString(data.source, 1, 30);
+    }
+
+    function isValidOrderStatusTransition() {
+      let prev = resource.data.status;
+      let next = request.resource.data.status;
+      return next == prev ||
+        (prev == 'pending' && next in ['accepted', 'cancelled']) ||
+        (prev == 'accepted' && next in ['preparing', 'cancelled']) ||
+        (prev == 'preparing' && next in ['out_for_delivery', 'cancelled']) ||
+        (prev == 'out_for_delivery' && next in ['delivered', 'cancelled']);
+    }
+
+    // ---------- Collection Rules ----------
+
+    // Admin registry (managed only in Firebase Console / Admin SDK)
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // Menu products: visible items readable by signed-in visitors (including silent guest auth)
+    match /products/{productId} {
+      allow read: if isAuthenticated() && (resource.data.visible == true || isAdmin());
+      allow create, update: if isAdmin() && isValidProduct(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Public shop settings (hours, areas, delivery fees)
+    match /settings/{docId} {
+      allow read: if isAuthenticated() && (docId == 'shop' || isAdmin());
+      allow create, update: if isAdmin() && docId == 'shop' && isValidShopSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Customer orders: strict owner-only reads + admin management
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && (
+        resource.data.customerUid == request.auth.uid || isAdmin()
+      );
+      allow create: if isAuthenticated() &&
+        request.resource.data.customerUid == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time &&
+        isValidOrderSchema(request.resource.data);
+      allow update: if isAdmin() &&
+        areImmutableFieldsUnchanged([
+          'orderId', 'customerUid', 'createdAt', 'customer',
+          'fulfillmentType', 'delivery', 'notes', 'items', 'pricing', 'source'
+        ]) &&
+        request.resource.data.updatedAt == request.time &&
+        isValidOrderSchema(request.resource.data) &&
+        isValidOrderStatusTransition();
+      allow delete: if false;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

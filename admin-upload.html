@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PARSA Admin — Upload Full Menu to Firebase</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main class="container" style="max-width:720px;margin-top:28px;">
+    <section class="panel-card">
+      <h1 class="panel-title" style="font-size:1.35rem;">
+        <span><i class="fas fa-cloud-upload-alt" style="color:var(--brand-green);"></i> Upload Full Menu to Firebase</span>
+        <a href="menu.html" class="btn btn-outline" style="padding:6px 14px;font-size:0.82rem;">View Menu</a>
+      </h1>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:0.9rem;">
+        Sign in with your Admin Firebase account (<strong>mz298814@gmail.com</strong>) to upload all
+        <strong id="item-count">37</strong> items from your Official Menu PDF + shop settings into Firestore (<code>parsa-b3ca2</code>).
+      </p>
+
+      <div id="file-protocol-warning" class="alert-box alert-warning" hidden>
+        <strong>Open via local server!</strong> Run <code>npx serve .</code> in your folder and open <code>http://localhost:3000/admin-upload.html</code> so Firebase login works.
+      </div>
+
+      <!-- Login Form -->
+      <form id="admin-login-form" style="margin-bottom:16px;">
+        <div class="two-col-fields">
+          <div class="field-group">
+            <label for="admin-email">Admin Email</label>
+            <input type="email" id="admin-email" class="field-input" value="mz298814@gmail.com" required>
+          </div>
+          <div class="field-group">
+            <label for="admin-pass">Password</label>
+            <input type="password" id="admin-pass" class="field-input" placeholder="Your Firebase user password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          <i class="fas fa-sign-in-alt"></i> Sign In as Admin
+        </button>
+      </form>
+
+      <!-- Signed-in Controls -->
+      <div id="admin-controls" hidden>
+        <div class="alert-box alert-info" id="auth-status-box"></div>
+
+        <div id="verify-helper" class="alert-box alert-warning" hidden>
+          <p style="margin:0 0 8px;">
+            <strong>One quick security check:</strong> Your account email is not verified yet (or your UID isn't in the <code>admins</code> collection).
+            Either click <strong>Send Verification Email</strong> (then click the link in Gmail and press Refresh), or add Document ID <code id="uid-copy"></code> inside Firestore collection <code>admins</code>.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-send-verify" class="btn btn-outline" style="padding:6px 12px;font-size:0.82rem;">Send Verification Email</button>
+            <button type="button" id="btn-refresh-auth" class="btn btn-outline" style="padding:6px 12px;font-size:0.82rem;">I Verified — Refresh</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" id="btn-upload-menu" class="btn btn-primary" style="flex:1;">
+            <i class="fas fa-upload"></i> Upload All Menu Items &amp; Settings Now
+          </button>
+          <button type="button" id="btn-sign-out" class="btn btn-outline">Sign Out</button>
+        </div>
+      </div>
+
+      <pre id="upload-log" style="margin-top:16px;padding:12px;border-radius:12px;background:#1f2421;color:#d7f5dc;font-size:0.8rem;max-height:260px;overflow:auto;white-space:pre-wrap;" hidden></pre>
+    </section>
+  </main>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/store.js"></script>
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      sendEmailVerification,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const logEl = document.getElementById("upload-log");
+    const loginForm = document.getElementById("admin-login-form");
+    const controls = document.getElementById("admin-controls");
+    const statusBox = document.getElementById("auth-status-box");
+    const verifyHelper = document.getElementById("verify-helper");
+    const uidCopy = document.getElementById("uid-copy");
+
+    document.getElementById("item-count").textContent = ParsaStore.DEFAULT_PRODUCTS.length;
+
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+      document.getElementById("file-protocol-warning").hidden = false;
+    }
+
+    function log(msg) {
+      logEl.hidden = false;
+      logEl.textContent += msg + "\n";
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    const cfg = window.PARSA_CONFIG.firebase.config;
+    const app = getApps().length ? getApp() : initializeApp(cfg);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function renderAuthState(user) {
+      if (user && !user.isAnonymous) {
+        loginForm.hidden = true;
+        controls.hidden = false;
+        statusBox.innerHTML = `Signed in as <strong>${user.email}</strong> (Verified: <strong>${user.emailVerified ? "Yes" : "No"}</strong>)`;
+        uidCopy.textContent = user.uid;
+        verifyHelper.hidden = user.emailVerified;
+      } else {
+        loginForm.hidden = false;
+        controls.hidden = true;
+      }
+    }
+
+    onAuthStateChanged(auth, renderAuthState);
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("admin-email").value.trim();
+      const pass = document.getElementById("admin-pass").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        alert("Sign in failed: " + err.message);
+      }
+    });
+
+    document.getElementById("btn-send-verify").addEventListener("click", async () => {
+      if (!auth.currentUser) return;
+      try {
+        await sendEmailVerification(auth.currentUser);
+        alert("Verification email sent to " + auth.currentUser.email + ". Check your inbox and click the link!");
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    });
+
+    document.getElementById("btn-refresh-auth").addEventListener("click", async () => {
+      if (!auth.currentUser) return;
+      await auth.currentUser.reload();
+      await auth.currentUser.getIdToken(true);
+      renderAuthState(auth.currentUser);
+    });
+
+    document.getElementById("btn-sign-out").addEventListener("click", () => signOut(auth));
+
+    document.getElementById("btn-upload-menu").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-upload-menu");
+      btn.disabled = true;
+      logEl.textContent = "";
+      log("Starting upload to Firestore (parsa-b3ca2)...");
+
+      try {
+        // 1. Upload Shop Settings
+        const settingsPayload = {
+          ...ParsaStore.DEFAULT_SETTINGS,
+          updatedAt: serverTimestamp()
+        };
+        await setDoc(doc(db, "settings", "shop"), settingsPayload);
+        log("✔ Uploaded settings/shop");
+
+        // 2. Upload all products
+        const products = ParsaStore.DEFAULT_PRODUCTS;
+        for (let i = 0; i < products.length; i++) {
+          const item = products[i];
+          await setDoc(doc(db, "products", item.id), {
+            ...item,
+            updatedAt: serverTimestamp()
+          });
+          log(`✔ [${i + 1}/${products.length}] ${item.name} — PKR ${item.price} ${item.unitLabel}`);
+        }
+
+        log("\n🎉 ALL DONE! All " + products.length + " menu items and shop settings are now live in Firebase Firestore.");
+      } catch (err) {
+        log("\n❌ Upload failed: " + err.message);
+        log("Tip: Make sure your email is verified (or your UID is added to the 'admins' collection in Firestore).");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -3,562 +3,524 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your Cart</title>
-  <meta name="description" content="Review your order at PARSA Refreshments. Fresh samosas, pakoras, jalebi, and snacks – ready for pickup or delivery in Islamabad.">
+  <title>Cart &amp; Checkout | PARSA Refreshments</title>
+  <meta name="description" content="Review your snacks and complete your order online with Cash on Delivery or Bank Transfer via JazzCash / Easypaisa at PARSA Refreshments Islamabad.">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
+  <link rel="manifest" href="site.webmanifest">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-
-
-  <meta property="og:title" content="Your Cart - PARSA Refreshments">
-<meta property="og:description" content="🛒 Almost there! Review your PARSA order – crispy snacks & sweets, freshly made just for you in Islamabad.">
-<meta property="og:image" content="https://parsarefreshments.com/images/cart.webp">
-<meta property="og:url" content="https://parsarefreshments.com/cart">
-<meta property="og:type" content="website">
-
-
-  <!-- Font Awesome (icons) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="" crossorigin="anonymous" />
-  <link rel="stylesheet" href="css/bstyles.css">
-  <link rel="stylesheet" href="css/cart-styles.css">
-
-
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ShoppingCart",
-  "name": "Shopping Cart - PARSA Refreshments",
-  "description": "Review your order of fresh samosas, jalebi, pakoray, chicken rolls, and more from PARSA Refreshments in Islamabad before checkout.",
-  "url": "https://muhammadzainmurtaza.github.io/PARSA/cart.html",
-  "publisher": {
-    "@type": "Organization",
-    "name": "PARSA Refreshments",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://muhammadzainmurtaza.github.io/PARSA/favicon.ico"
-    }
-  },
-  "potentialAction": {
-    "@type": "CheckoutAction",
-    "target": "https://muhammadzainmurtaza.github.io/PARSA/checkout.html",
-    "name": "Proceed to Checkout"
-  },
-  "mainEntity": {
-    "@type": "ItemList",
-    "name": "Cart Items",
-    "itemListElement": [
-      {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Samosa Small",
-    "brand": {
-      "@type": "Brand",
-      "name": "PARSA"
-    },
-    "image": "https://muhammadzainmurtaza.github.io/PARSA/samosa.webp",
-    "description": "Crispy golden small samosas, stuffed with flavorful potatoes and spices. Perfect for snacks, tea time, and parties in Islamabad. Freshly fried in Dalda Banaspati for premium taste.",
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "PKR",
-      "price": "350",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Makhan Jalebi ",
-    "brand": {
-      "@type": "Brand",
-      "name": "PARSA"
-    },
-    "image": "https://muhammadzainmurtaza.github.io/PARSA/jalebi.webp",
-    "description": "Authentic Makhan Jalebi in Islamabad – crispy, juicy, and fried in Dalda for a hygienic and premium taste. A specialty sweet dish perfect for desserts and family gatherings.",
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "PKR",
-      "price": "800",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Pakoray ",
-    "brand": {
-      "@type": "Brand",
-      "name": "PARSA"
-    },
-    "image": "https://muhammadzainmurtaza.github.io/PARSA/pakoray.webp",
-    "description": "Crispy golden pakoras made with gram flour and fresh spices. Perfect evening snack in Islamabad, freshly prepared daily at Parsa Refreshment.",
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "PKR",
-      "price": "800",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Big Samosa",
-    "brand": {
-      "@type": "Brand",
-      "name": "PARSA"
-    },
-    "image": "https://muhammadzainmurtaza.github.io/PARSA/samosa%20big.webp",
-    "description": "Large, crispy samosas with rich spicy filling, making them a filling snack for every craving. Best big samosa in Islamabad, available fresh at Parsa Refreshment.",
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "PKR",
-      "price": "600",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Chicken Roll ",
-    "brand": {
-      "@type": "Brand",
-      "name": "PARSA"
-    },
-    "image": "https://muhammadzainmurtaza.github.io/PARSA/chicken%20roll.webp",
-    "description": "Delicious chicken rolls filled with tender chicken and wrapped in a crunchy layer. A popular fast food snack in Jinnah Garden, Islamabad, loved for its taste and freshness.",
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "PKR",
-      "price": "480",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Shakar Paray ",
-    "brand": {
-      "@type": "Brand",
-      "name": "PARSA"
-    },
-    "image": "https://muhammadzainmurtaza.github.io/PARSA/shakar%20pary.webp",
-    "description": "Sweet and crunchy shakar paray made with love at Parsa Refreshment. Perfect snack for tea or as a light sweet bite in Jinnah Garden, Islamabad.",
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "PKR",
-      "price": "800",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Namak Paray ",
-    "brand": {
-      "@type": "Brand",
-      "name": "PARSA"
-    },
-    "image": "https://muhammadzainmurtaza.github.io/PARSA/namak%20pary.webp",
-    "description": "Crispy namak paray, a traditional Pakistani tea-time snack. Freshly fried in Dalda, making them the best crunchy treat in Islamabad.",
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "PKR",
-      "price": "800",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Frozen Samosa ",
-    "brand": {
-      "@type": "Brand",
-      "name": "PARSA"
-    },
-    "image": "https://muhammadzainmurtaza.github.io/PARSA/frozen%20samosa.webp",
-    "description": "Ready-to-fry frozen samosas – fresh, hygienic, and easy to cook. Convenient snack option in Islamabad, available at affordable prices.",
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "PKR",
-      "price": "240",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Frozen Chicken Roll ",
-    "brand": {
-      "@type": "Brand",
-      "name": "PARSA"
-    },
-    "image": "https://muhammadzainmurtaza.github.io/PARSA/frozen%20chicken%20roll.webp",
-    "description": "Frozen chicken rolls stuffed with chicken and spices, quick to fry and serve. Best frozen rolls in Jinnah Garden, Islamabad for easy homemade snacking.",
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "PKR",
-      "price": "420",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Samosa Patti ",
-    "brand": {
-      "@type": "Brand",
-      "name": "PARSA"
-    },
-    "image": "https://muhammadzainmurtaza.github.io/PARSA/samosa%20patti.webp",
-    "description": "Fresh samosa patti sheets made with fine flour, perfect for wrapping your own samosas at home. Hygienic and high quality, available in Islamabad.",
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "PKR",
-      "price": "400",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock"
-    }
-    ]
-  }
-  }
-}
-</script>
-
-
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/app.css">
 </head>
-
 <body>
+  <header id="site-header"></header>
+  <div id="shop-status-banner"></div>
 
-  <nav class="navbar">
-    <a href="menu.html" aria-label="Back to Menu"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAAAjCAYAAAAe2bNZAAAACXBIWXMAAAsTAAALEwEAmpwYAAADqklEQVR4nO2XT0wcVRzHX8i+GRBWakFmdnZ3djMzGFiDuNhgbLuskBhrJI0Ca3cXkAMGZFkOVeN768FpUw6kSRNPVSypaBsv1Xjw1LSorfFQA4mHhpImRiUxHPijMSGmFPyZN4iwMLvzp97km7xMZnfmN5/5zu/3y+8htK997dXtSKTiR0WpRP+lxBx6VMx54j6KuwXCD7Ojcf4Gqja7/o6iHJoNh+Nzqroyp6qrdzUt+kAAgZOoTCD8iEC4myLl1kXKgclaFyh3Q6B8NqSj0jwgVX1+TlWBrVlF6XMNIlLcJxA8XwDAdAkU/yJS3LsVAxAqmVXV3JyijN7VNN4xRERHnEi4i04g9kAR7vJOlwDpJb+1dDr7TNoI4kWCv7L70NrXvdB+JAT+N0tN/sdT7MVY3N/jCW0l1vnn4uHj3oIPZ8RLRztP/vpU+0PsXCDch3ZBtEwFDD0Rgi8kCU40M6AyM4cm/31WJGGAFdTCcz3lyy2dU0ttCb9I8KtOHGEg5+UgfBoIAH08BJG+A+bXE9zj6POEdFS6mXw2HBnyQqYxBOOyDJcCAXi3PghNqYOm1x4a06B5rHaBVaVtGIHwI25A9LrCIIaDejVoehWwvmQfhnLfWoE89s+n+cAmyK7c+cZ+Z6UFG9rmGw4+vAckmn7ESbmvSxRVWbuS41udgjSl7TmSt3KeuCVMDcHpYiDZRhk+CQbgciAAp+pdglAOaihO2cgXPmskp16Vd7OPcNDRHIYvJQk+8/uNEo4fk1yBGHlD+ay1MxSnXpk4Bht/bcCL52N5AcLZcuhvkuFzv7TtTLc7Z4S3cdLaGcI/Gzkjwdlrp41S3B1EGS6HgahswFz1+dwDEU+LJcyVK89Ek+8FN6QcXzDQTqCPgy4cItx9y2qCH3rK16aTK/dnUjA62VA0oJrZBBqXgy6A8NeWrsB0onJtJrXKYM5diloG3QaSHQJ5MsiO7n2fjP5xq+s1+R1+vrv7gC2gQUdA+Cc2miAnEinutZsDSsYLg0/K8L7MelAQcvUy1PVXmvcXgtPIjQTKjdsGGq4wHDoXDsNLT4fA/5bZgMV9BLct5piiIyfFU3aB1IwXXjhaAITg64vfvdy2NpNcAtBL3AMRbsJxH8lfF1gcmB7A96bTDehBJRLcY3fg2loCwT+7zhEzrbR2hLbmVWMCJPwwm0eK7ZtYH2Hl67hqLGFiXXeWY4kTu39nO0fW0tmbM0B29OU8MVtzilstFttO7Ov/qL8B8x3IPRtYt+QAAAAASUVORK5CYII=" alt="back"></a>
-    <div class="brand">Your Cart</div>
-    <button onclick="clearCart()" aria-label="Clear Cart"><svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="24" height="24" viewBox="0,0,256,256">
-<g fill="#bb0d0d" fill-rule="nonzero" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="" stroke-dashoffset="0" font-family="none" font-weight="none" font-size="none" text-anchor="none" style="mix-blend-mode: normal"><g transform="scale(10.66667,10.66667)"><path d="M10,2l-1,1h-5v2h16v-2h-5l-1,-1zM5,7v13c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2v-13zM8,9h2v11h-2zM14,9h2v11h-2z"></path></g></g>
-</svg></button>
-  </nav>
+  <main class="container">
+    <a href="menu.html" class="breadcrumb-back"><i class="fas fa-arrow-left"></i> Add More Snacks from Menu</a>
 
-  <div id="cart-view">
-    <!-- Cart content is rendered here -->
-  </div>
-
-  <div class="add-more-section">
-  <h3>Add More</h3>
-
-  
-  <div class="add-more-carousel" id="add-more-carousel">
-    
-    <!-- More items... -->
-  </div>
-</div>
-<script>
-  const carousel2 = document.getElementById("add-more-carousel");
-
-  let autoSlideInterval2;
-  const scrollAmount2 = 180; // card width
-
-  function startAutoSlide2() {
-    autoSlideInterval2 = setInterval(() => {
-      carousel2.scrollBy({ left: scrollAmount2, behavior: "smooth" });
-
-      // Reset to start when reaching end
-      if (carousel2.scrollLeft + carousel2.clientWidth >= carousel2.scrollWidth - 5) {
-        carousel2.scrollTo({ left: 0, behavior: "smooth" });
-      }
-    }, 3000); // keep your 3s interval
-  }
-
-  function stopAutoSlide2() {
-    clearInterval(autoSlideInterval2);
-  }
-
-  function resumeAutoSlide2() {
-    stopAutoSlide2();
-    startAutoSlide2();
-  }
-
-  // Pause on hover (desktop)
-  carousel2.addEventListener("mouseenter", stopAutoSlide2);
-  carousel2.addEventListener("mouseleave", resumeAutoSlide2);
-
-  // Pause on touch (mobile/tablet)
-  carousel2.addEventListener("touchstart", stopAutoSlide2);
-  carousel2.addEventListener("touchend", resumeAutoSlide2);
-
-  // Start initially
-  startAutoSlide2();
-</script>
-
-
-  <div class="checkout-bar" id="checkout-bar" style="display: none;">
-  <div class="checkout-subtotal" id="checkout-subtotal">
-    <span>Subtotal</span>
-    <strong>Rs. 0</strong>
-  </div>
-  <button class="checkout-btn" onclick="placeOrder()">
-    Place Order
-  </button>
-</div>
-
-
-  <!-- Order Modal -->
-  <div id="order-modal" class="modal">
-    <div class="modal-content">
-      <span class="close-btn" onclick="closeModal()">&times;</span>
-      <h2>What is your name?</h2>
-      <form id="order-form">
-        <input type="text" id="customer-name" placeholder="Your Name" required>
-        <button type="submit">Submit Order</button>
-      </form>
+    <div id="cart-empty-view" class="panel-card" style="text-align:center;padding:42px 20px;margin-top:14px;" hidden>
+      <i class="fas fa-shopping-bag" style="font-size:3rem;color:var(--brand-orange);margin-bottom:12px;"></i>
+      <h1 style="margin:0 0 8px;font-size:1.4rem;">Your cart is empty</h1>
+      <p style="margin:0 0 18px;color:var(--muted);">Looks like you haven't added any fresh snacks yet.</p>
+      <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;">
+        <a href="menu.html" class="btn btn-primary"><i class="fas fa-utensils"></i> Browse Menu</a>
+        <a href="order-status.html" class="btn btn-outline"><i class="fas fa-receipt"></i> Track Recent Order</a>
+      </div>
     </div>
-  </div>
 
-<script>
-  const allItems = [
-  { name: 'Big Samosa', price:600, baseUnit: 12, unitType: 'pcs', variant:'card--sunset', img:'samosa big.webp' },
-  { name: 'Small Samosa', price:350, baseUnit: 12, unitType: 'pcs', variant:'card--yellow', img:'samosa.webp' },
-  { name: 'Makhan Jalebi', price:800, baseUnit: 1, unitType: 'kg', variant:'card--orange', img:'jalebi.webp' },
-  { name: 'Pakoray', price:800, baseUnit: 1, unitType: 'kg', variant:'card--golden', img:'pakoray.webp' },
-  { name: 'Chicken Roll', price:480, baseUnit: 6, unitType: 'pcs', variant:'card--spice', img:'chicken roll.webp' },
-  { name: 'Namak Paray', price:800, baseUnit: 1, unitType: 'kg', variant:'card--lavender', img:'namak pary.webp' },
-  { name: 'Shakar Paray', price:800, baseUnit: 1, unitType: 'kg', variant:'card--leaf', img:'shakar pary.webp' },
-  { name: 'Frozen Chicken Roll', price:420, baseUnit: 6, unitType: 'pcs', variant:'card--mint', img:'frozen chicken roll.webp' },
-  { name: 'Frozen Samosa', price:240, baseUnit: 12, unitType: 'pcs', variant:'card--mint-2', img:'frozen samosa.webp' },
-  { name: 'Samosa Patti', price:400, baseUnit: 1, unitType: 'kg', variant:'card--rose', img:'samosa patti.webp' }
-];
+    <div id="cart-checkout-view" class="checkout-grid" hidden>
+      <!-- LEFT: CART ITEMS + ADD MORE -->
+      <div>
+        <section class="panel-card">
+          <div class="panel-title">
+            <span><i class="fas fa-shopping-bag" style="color:var(--brand-green);margin-right:6px;"></i> Your Order</span>
+            <button type="button" id="btn-clear-cart" class="btn" style="padding:5px 12px;font-size:0.8rem;background:#ffebee;color:#b71c1c;">
+              <i class="fas fa-trash-alt"></i> Clear
+            </button>
+          </div>
+          <div id="cart-items-list"></div>
+        </section>
 
+        <section class="panel-card" id="add-more-panel" style="margin-top:16px;">
+          <h3 class="panel-title" style="font-size:1.02rem;">Complete Your Order With</h3>
+          <div id="add-more-strip" class="add-more-strip"></div>
+        </section>
+      </div>
 
-  const cartView = document.getElementById('cart-view');
-  const checkoutBar = document.getElementById('checkout-bar');
-  const checkoutSubtotal = document.getElementById('checkout-subtotal');
-  const addMoreCarousel = document.getElementById('add-more-carousel');
-  const orderModal = document.getElementById('order-modal');
-  const orderForm = document.getElementById('order-form');
-  const DELIVERY_FEE = 150;
-  const OWNER_WHATSAPP = '923293537676'; // IMPORTANT: Replace with your WhatsApp number including country code
+      <!-- RIGHT: EXPRESS CHECKOUT -->
+      <section class="panel-card">
+        <h1 class="panel-title" style="font-size:1.25rem;">Express Checkout</h1>
 
-  function getCart() {
-    return JSON.parse(localStorage.getItem('cart') || '[]');
-  }
-
-  function saveCart(cart) {
-    localStorage.setItem('cart', JSON.stringify(cart));
-    renderCart();
-    renderAddMoreCarousel();
-  }
-
-  function updateQuantity(name, delta) {
-  let cart = getCart();
-  const itemIndex = cart.findIndex(item => item.name === name);
-  if (itemIndex > -1) {
-    cart[itemIndex].qty += delta;
-    if (cart[itemIndex].qty <= 0) {
-      cart.splice(itemIndex, 1);
-    }
-  }
-  saveCart(cart);
-
-  // update unit logic live
-  const itemInfo = allItems.find(i => i.name === name);
-  if (itemInfo) {
-    const cartItem = cart.find(i => i.name === name);
-    if (cartItem) {
-      const totalPrice = itemInfo.price * cartItem.qty;
-      const totalUnits = itemInfo.baseUnit * cartItem.qty;
-      const priceEl = document.getElementById(`cart-price-${name}`);
-      if (priceEl) {
-        priceEl.innerText = `PKR ${totalPrice} /${totalUnits} ${itemInfo.unitType}`;
-      }
-    }
-  }
-}
-
-
-  function removeItem(name) {
-    let cart = getCart().filter(item => item.name !== name);
-    saveCart(cart);
-  }
-
-  function clearCart() {
-    if (confirm('Are you sure you want to clear your cart?')) {
-      saveCart([]);
-    }
-  }
-
-  function addToCart(name, price) {
-    let cart = getCart();
-    const itemIndex = cart.findIndex(item => item.name === name);
-    if (itemIndex > -1) {
-      cart[itemIndex].qty += 1;
-    } else {
-      cart.push({ name, price, qty: 1 });
-    }
-    saveCart(cart);
-  }
-
-  function placeOrder() {
-    orderModal.style.display = 'block';
-  }
-
-  function closeModal() {
-    orderModal.style.display = 'none';
-  }
-
-  function submitOrder(event) {
-    event.preventDefault();
-    const customerNameInput = document.getElementById('customer-name');
-    const customerName = customerNameInput.value.trim();
-    if (!customerName) {
-      alert('Please enter your name.');
-      return;
-    }
-
-    const cart = getCart();
-    let subtotal = 0;
-    
-    const orderDetails = cart.map(item => {
-  const itemTotal = item.price * item.qty;
-  subtotal += itemTotal;
-
-  return `${item.name}  
-   Qty: ${item.qty}  
-   Price: Rs ${itemTotal.toLocaleString()}`;
-}).join('%0A%0A'); // extra line break between items
-
-    const total = subtotal + DELIVERY_FEE;
-
-    const message = `✨ *New Order from:* ${customerName} ✨%0A%0A` +
-`───────────────%0A` +
-`⚡ *Order Details* ⚡%0A` +
-`───────────────%0A` +
-`👉 ${orderDetails}%0A` +
-`───────────────%0A` +
-`*Subtotal:*      Rs ${subtotal.toLocaleString()}%0A` +
-`*Delivery Fee:*  Rs ${DELIVERY_FEE.toLocaleString()}%0A` +
-`───────────────%0A` +
-`*Total:*         Rs ${total.toLocaleString()}%0A%0A` +
-`👍 Thank you for choosing *Parsa*!`;
-
-    const whatsappUrl = `https://wa.me/${OWNER_WHATSAPP}?text=${message}`;
-    
-    orderForm.reset();
-    closeModal();
-
-
-    // Redirect to WhatsApp
-    window.location.href = whatsappUrl;
-
-    // Clear form, cart, and close modal after a short delay
-    setTimeout(() => {
-        customerNameInput.value = '';
-        saveCart([]);
-        closeModal();
-    }, 30);
-  }
-  window.onload = function() {
-    modal.style.display = "none"; 
-  };
-
-  function renderCart() {
-  const cart = getCart();
-  if (cart.length === 0) {
-    cartView.innerHTML = `
-      <div class="cart-container">
-        <div class="empty-cart">
-          <i class="fas fa-shopping-cart"></i>
-          <strong>Your cart is empty</strong>
-          <p>Looks like you haven't added anything yet. Start exploring our menu!</p>
-          <a href="prices.html" class="browse-btn">Browse Menu</a>
+        <div id="shop-closed-alert" class="alert-box alert-warning" hidden>
+          <i class="fas fa-clock"></i> We are currently outside regular hours (7:00 AM – 10:00 PM). You can still submit a pre-order and we will confirm when opening.
         </div>
-      </div>`;
-    checkoutBar.style.display = 'none';
-    return;
-  }
 
-
-    let subtotal = 0;
-    const cartItemsHTML = cart.map(item => {
-      subtotal += item.price * item.qty;
-      const itemInfo = allItems.find(i => i.name === item.name) || {};
-      return `
-        <div class="cart-item ${itemInfo.variant || ''}">
-          <div class="cart-item-name">${item.name}</div>
-          <div class="qty-controls">
-            <button onclick="updateQuantity('${item.name}', -1)">-</button>
-            <span>${item.qty}</span>
-            <button onclick="updateQuantity('${item.name}', 1)">+</button>
-            <div class="price" id="cart-price-${item.name}">
-  PKR ${item.price * item.qty} /${(itemInfo.baseUnit || 1) * item.qty} ${itemInfo.unitType || ''}
-</div>
-
+        <form id="checkout-form" novalidate>
+          <!-- Fulfillment Toggle -->
+          <div class="segmented-toggle" role="group" aria-label="Delivery or Pickup">
+            <button type="button" class="seg-btn active" data-fulfillment="delivery">
+              <i class="fas fa-motorcycle"></i> Delivery
+            </button>
+            <button type="button" class="seg-btn" data-fulfillment="pickup">
+              <i class="fas fa-store"></i> Self-Pickup (Free)
+            </button>
           </div>
-          <div class="item-image-container">
-            <img src="${itemInfo.img || ''}" alt="${item.name} from Parsa Refreshment in Jinnah Garden, also serving Soan Garden, Naval Anchorage, PWD and Gulberg Green Islamabad">
 
+          <div class="two-col-fields">
+            <div class="field-group">
+              <label for="cust-name">Full Name *</label>
+              <input type="text" id="cust-name" class="field-input" placeholder="e.g. Ali Hassan" required>
+            </div>
+            <div class="field-group">
+              <label for="cust-phone">Mobile Number *</label>
+              <input type="tel" id="cust-phone" class="field-input" placeholder="03XX-XXXXXXX" required>
+            </div>
           </div>
-          <button class="remove-btn" onclick="removeItem('${item.name}')" aria-label="Remove ${item.name}">
-            <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"></path></svg>
+
+          <!-- Delivery Fields -->
+          <div id="delivery-fields">
+            <div class="field-group">
+              <label for="delivery-area">Delivery Area *</label>
+              <select id="delivery-area" class="field-select"></select>
+            </div>
+
+            <div class="field-group">
+              <label for="delivery-address">House / Flat &amp; Street Address *</label>
+              <input type="text" id="delivery-address" class="field-input" placeholder="e.g. House 14, Street 6, Block C" required>
+            </div>
+
+            <div class="two-col-fields">
+              <div class="field-group">
+                <label for="delivery-landmark">Nearby Landmark (Optional)</label>
+                <input type="text" id="delivery-landmark" class="field-input" placeholder="e.g. Near Masjid / Main Gate">
+              </div>
+              <div class="field-group">
+                <label>GPS Pin for Rider (Optional)</label>
+                <button type="button" id="btn-gps-pin" class="btn btn-outline" style="width:100%;border-radius:12px;padding:9px 12px;font-size:0.86rem;">
+                  <i class="fas fa-map-pin"></i> Pin My Location
+                </button>
+                <small id="gps-status" style="display:block;margin-top:4px;color:var(--muted);font-size:0.75rem;"></small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pickup Notice -->
+          <div id="pickup-info-box" class="alert-box alert-info" hidden>
+            <i class="fas fa-store"></i> <strong>Pickup Location:</strong> <span id="pickup-address-text"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="order-notes">Kitchen / Delivery Instructions (Optional)</label>
+            <textarea id="order-notes" rows="2" class="field-textarea" placeholder="e.g. Extra green chutney, call when outside gate..."></textarea>
+          </div>
+
+          <!-- Payment Method -->
+          <div class="field-group">
+            <label>Payment Method *</label>
+
+            <label class="payment-option selected" data-pay-card="cod">
+              <input type="radio" name="paymentMethod" value="cod" checked>
+              <div>
+                <strong id="cod-title">Cash on Delivery</strong>
+                <div style="font-size:0.8rem;color:var(--muted);">Pay cash to the rider when your hot snacks arrive.</div>
+              </div>
+            </label>
+
+            <label class="payment-option" data-pay-card="transfer">
+              <input type="radio" name="paymentMethod" value="transfer">
+              <div>
+                <strong>Bank Transfer (via JazzCash / Easypaisa / Bank App)</strong>
+                <div style="font-size:0.8rem;color:var(--muted);">Send to our Allied Bank account from JazzCash, Easypaisa, or any bank app &amp; upload screenshot.</div>
+              </div>
+            </label>
+
+            <div id="transfer-subbox" class="payment-subbox" hidden>
+              <div style="font-size:0.8rem;font-weight:600;color:var(--muted);margin-bottom:6px;">
+                Transfer using your preferred app:
+              </div>
+              <div class="segmented-toggle" id="transfer-channel-toggle" style="margin-bottom:10px;">
+                <button type="button" class="seg-btn active" data-channel="jazzcash">JazzCash App</button>
+                <button type="button" class="seg-btn" data-channel="easypaisa">Easypaisa App</button>
+                <button type="button" class="seg-btn" data-channel="bank">Bank App</button>
+              </div>
+
+              <div id="transfer-account-box"></div>
+
+              <div class="field-group" style="margin-top:10px;margin-bottom:0;">
+                <label for="payment-screenshot">Upload Payment Screenshot *</label>
+                <input type="file" id="payment-screenshot" accept="image/*" class="field-input" style="padding:7px;">
+                <img id="screenshot-preview" class="screenshot-preview" alt="Payment screenshot preview" hidden>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order Summary -->
+          <div style="background:#faf7f2;padding:14px;border-radius:14px;border:1px solid var(--border);margin-bottom:14px;">
+            <div class="summary-line"><span>Subtotal</span> <strong id="sum-subtotal">PKR 0</strong></div>
+            <div class="summary-line"><span>Delivery Fee</span> <strong id="sum-delivery">PKR 0</strong></div>
+            <div id="free-delivery-hint" style="font-size:0.78rem;color:var(--brand-green);margin-top:2px;"></div>
+            <div class="summary-line total"><span>Total Payable</span> <span id="sum-total">PKR 0</span></div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">
+              <i class="fas fa-clock"></i> Estimated time: <span id="sum-eta">30-45 mins</span>
+            </div>
+          </div>
+
+          <div id="checkout-error" class="alert-box alert-error" hidden></div>
+
+          <button type="submit" id="btn-place-order" class="btn btn-primary" style="width:100%;padding:13px;font-size:1rem;">
+            <i class="fas fa-check-circle"></i> Confirm &amp; Place Order
           </button>
-        </div>
-      `;
-    }).join('');
+        </form>
+      </section>
+    </div>
+  </main>
 
-    const total = subtotal + DELIVERY_FEE;
+  <footer class="site-footer">
+    <small>&copy; 2026 PARSA Refreshments — Jinnah Garden, Islamabad.</small>
+  </footer>
 
-    cartView.innerHTML = `
-      <div class="cart-container">
-        ${cartItemsHTML}
-        <div class="pricing-summary">
-          <div><span>Subtotal</span> <span>Rs ${subtotal}</span></div>
-          <div><span>Delivery Fee</span> <span>Rs ${DELIVERY_FEE}</span></div>
-          <div class="total"><span>Total</span> <span>Rs ${total}</span></div>
-        </div>
-      </div>
-    `;
+  <nav id="mobile-bottom-nav"></nav>
 
-    checkoutSubtotal.innerHTML = `<strong>Total: Rs ${total}</strong>`;
-    checkoutBar.style.display = 'flex';
-  }
+  <script src="js/firebase-config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      ParsaUI.renderHeader({ activePage: "cart", showSearch: false });
+      ParsaUI.renderShopBanner();
+      ParsaUI.renderBottomNav("menu");
 
-  function renderAddMoreCarousel() {
-    const cart = getCart();
-    const cartItemNames = cart.map(item => item.name);
-    const itemsToShow = allItems.filter(item => !cartItemNames.includes(item.name));
-    const addMoreSection = document.querySelector('.add-more-section');
+      const settings = ParsaStore.getSettings();
+      const emptyView = document.getElementById("cart-empty-view");
+      const checkoutView = document.getElementById("cart-checkout-view");
+      const cartListEl = document.getElementById("cart-items-list");
+      const addMorePanel = document.getElementById("add-more-panel");
+      const addMoreStrip = document.getElementById("add-more-strip");
 
-    if (itemsToShow.length === 0) {
-      addMoreSection.style.display = 'none';
-      return;
-    }
+      const areaSelect = document.getElementById("delivery-area");
+      const deliveryFields = document.getElementById("delivery-fields");
+      const pickupInfoBox = document.getElementById("pickup-info-box");
+      const pickupAddrText = document.getElementById("pickup-address-text");
+      const codTitle = document.getElementById("cod-title");
 
-    addMoreSection.style.display = 'block';
-    addMoreCarousel.innerHTML = itemsToShow.map(item => `
-      <div class="carousel-item ${item.variant || ''}">
-        <img src="${item.img}" alt="${item.name}">
-        <div>${item.name}</div>
-        <div class="price">PKR ${item.price} ${item.unit}</div>
-        <button class="add-btn" onclick="addToCart('${item.name}', ${item.price})">Add</button>
-      </div>
-    `).join('');
-  }
+      const transferSubbox = document.getElementById("transfer-subbox");
+      const transferAccountBox = document.getElementById("transfer-account-box");
+      const screenshotInput = document.getElementById("payment-screenshot");
+      const screenshotPreview = document.getElementById("screenshot-preview");
+      const errorBox = document.getElementById("checkout-error");
 
-  renderCart();
-  renderAddMoreCarousel();
+      let fulfillmentType = "delivery";
+      let paymentMethod = "cod";
+      let transferChannel = "jazzcash";
+      let screenshotDataUrl = "";
+      let gpsLink = "";
 
-  // Event Listeners
-  orderForm.addEventListener('submit', submitOrder);
-  window.onclick = function(event) {
-    if (event.target == orderModal) {
-      closeModal();
-    }
-  }
-</script>
+      if (!ParsaStore.isShopOpenNow()) {
+        document.getElementById("shop-closed-alert").hidden = false;
+      }
 
+      pickupAddrText.textContent = settings.pickupAddress;
+      document.getElementById("sum-eta").textContent = settings.estimatedDelivery;
+
+      // Populate areas
+      areaSelect.innerHTML = settings.deliveryAreas
+        .map((a) => `<option value="${ParsaUI.escapeHtml(a.id)}">${ParsaUI.escapeHtml(a.name)} (Delivery: PKR ${a.fee})</option>`)
+        .join("");
+
+      function renderTransferAccount() {
+        const liveBank = settings.paymentAccounts?.bank;
+        const fallbackBank = ParsaStore.DEFAULT_SETTINGS.paymentAccounts.bank;
+        const isValidBank =
+          liveBank &&
+          (liveBank.accountNumber || (liveBank.number && !liveBank.number.startsWith("PK00MEZN")));
+        const acct = isValidBank ? liveBank : fallbackBank;
+        const accountNo = acct.accountNumber || acct.number;
+        const bankName = acct.bankName || acct.label || "Allied Bank";
+        const appLabel =
+          transferChannel === "jazzcash"
+            ? "JazzCash App"
+            : transferChannel === "easypaisa"
+            ? "Easypaisa App"
+            : "your Bank App";
+
+        transferAccountBox.innerHTML = `
+          <div class="account-copy-row">
+            <div>
+              <div style="font-size:0.82rem;color:var(--brand-green);font-weight:700;margin-bottom:2px;">
+                <i class="fas fa-university"></i> ${ParsaUI.escapeHtml(bankName)}
+              </div>
+              <strong>Account No:</strong> ${ParsaUI.escapeHtml(accountNo)}<br>
+              <small style="color:var(--muted);">Account Title: <strong>${ParsaUI.escapeHtml(acct.title)}</strong></small><br>
+              <small style="color:var(--muted);">Open <strong>${appLabel}</strong> &rarr; Bank Transfer &rarr; <strong>${ParsaUI.escapeHtml(bankName)}</strong></small>
+            </div>
+            <button type="button" class="copy-mini-btn" id="btn-copy-acct">Copy No.</button>
+          </div>
+        `;
+        document.getElementById("btn-copy-acct").addEventListener("click", () => {
+          navigator.clipboard?.writeText(accountNo).then(() => {
+            ParsaUI.showToast(`${bankName} account number copied!`, "", "");
+          });
+        });
+      }
+      renderTransferAccount();
+
+      function renderTotals() {
+        const totals = ParsaStore.calculateCheckoutTotals(fulfillmentType, areaSelect.value);
+        document.getElementById("sum-subtotal").textContent = ParsaStore.formatPKR(totals.subtotal);
+        document.getElementById("sum-delivery").textContent =
+          fulfillmentType === "pickup"
+            ? "FREE (Pickup)"
+            : totals.deliveryFee === 0
+            ? "FREE"
+            : ParsaStore.formatPKR(totals.deliveryFee);
+        document.getElementById("sum-total").textContent = ParsaStore.formatPKR(totals.total);
+
+        const hintEl = document.getElementById("free-delivery-hint");
+        if (fulfillmentType === "delivery" && totals.amountForFreeDelivery > 0) {
+          hintEl.textContent = `Add ${ParsaStore.formatPKR(totals.amountForFreeDelivery)} more for Free Delivery!`;
+        } else if (fulfillmentType === "delivery") {
+          hintEl.textContent = "You unlocked Free Delivery!";
+        } else {
+          hintEl.textContent = "";
+        }
+
+        const placeBtn = document.getElementById("btn-place-order");
+        if (!totals.meetsMinimum) {
+          placeBtn.textContent = `Minimum Order is PKR ${totals.minimumOrder} (Add PKR ${totals.minimumOrder - totals.subtotal} more)`;
+        } else {
+          placeBtn.innerHTML = `<i class="fas fa-check-circle"></i> Confirm &amp; Place Order (${ParsaStore.formatPKR(totals.total)})`;
+        }
+      }
+
+      function renderCartPage() {
+        const cart = ParsaStore.getCart();
+        if (cart.length === 0) {
+          emptyView.hidden = false;
+          checkoutView.hidden = true;
+          return;
+        }
+
+        emptyView.hidden = true;
+        checkoutView.hidden = false;
+
+        cartListEl.innerHTML = cart
+          .map(
+            (item) => `
+          <div class="cart-row ${ParsaUI.escapeHtml(item.variant)}">
+            <img src="${ParsaUI.escapeHtml(ParsaStore.resolveImageUrl(item.img))}" alt="${ParsaUI.escapeHtml(item.displayName || item.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/brand/parsa-logo.png';">
+            <div class="cart-row-info">
+              <div class="cart-row-name">${ParsaUI.escapeHtml(item.displayName || item.name)} <small style="color:var(--muted);font-weight:500;">${ParsaUI.escapeHtml(item.urduName)}</small></div>
+              <div class="cart-row-sub">${ParsaUI.escapeHtml(item.unitText)} &bull; PKR ${item.price} ${item.isKg ? "/ kg" : item.isPlate ? `/ ${item.plateOption} plate` : "each"}</div>
+              ${item.note ? `<div class="cart-row-note"><i class="fas fa-sticky-note"></i> ${ParsaUI.escapeHtml(item.note)}</div>` : ""}
+            </div>
+            <div class="cart-row-right">
+              <div class="cart-row-price">${ParsaStore.formatPKR(item.lineTotal)}</div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div class="inline-stepper">
+                  <button type="button" class="stepper-btn" data-cart-dec="${ParsaUI.escapeHtml(item.key)}">-</button>
+                  <span class="stepper-qty">${ParsaUI.escapeHtml(item.isKg ? item.unitText : String(item.qty))}</span>
+                  <button type="button" class="stepper-btn" data-cart-inc="${ParsaUI.escapeHtml(item.key)}">+</button>
+                </div>
+                <button type="button" class="icon-btn-trash" data-cart-remove="${ParsaUI.escapeHtml(item.key)}" aria-label="Remove ${ParsaUI.escapeHtml(item.displayName || item.name)}">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        // Add More carousel
+        const inCartIds = new Set(cart.map((c) => c.id));
+        const suggestions = ParsaStore.getProducts().filter((p) => !inCartIds.has(p.id) && p.inStock !== false);
+        if (suggestions.length === 0) {
+          addMorePanel.hidden = true;
+        } else {
+          addMorePanel.hidden = false;
+          addMoreStrip.innerHTML = suggestions
+            .map(
+              (item) => `
+            <div class="add-more-mini ${ParsaUI.escapeHtml(item.variant)}">
+              <img src="${ParsaUI.escapeHtml(ParsaStore.resolveImageUrl(item.img))}" alt="${ParsaUI.escapeHtml(item.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/brand/parsa-logo.png';">
+              <h4>${ParsaUI.escapeHtml(item.name)}</h4>
+              <p>PKR ${item.price} ${ParsaUI.escapeHtml(item.unitLabel)}</p>
+              <button type="button" class="btn-add-quick" data-quick-add="${ParsaUI.escapeHtml(item.id)}" style="padding:5px 12px;font-size:0.78rem;">
+                + Add
+              </button>
+            </div>
+          `
+            )
+            .join("");
+        }
+
+        renderTotals();
+      }
+
+      cartListEl.addEventListener("click", (e) => {
+        const dec = e.target.closest("[data-cart-dec]");
+        const inc = e.target.closest("[data-cart-inc]");
+        const rem = e.target.closest("[data-cart-remove]");
+        if (dec) ParsaStore.stepCartQty(dec.dataset.cartDec, -1);
+        if (inc) ParsaStore.stepCartQty(inc.dataset.cartInc, 1);
+        if (rem) ParsaStore.removeFromCart(rem.dataset.cartRemove);
+        renderCartPage();
+      });
+
+      addMoreStrip.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-quick-add]");
+        if (!btn) return;
+        ParsaStore.addToCart(btn.dataset.quickAdd);
+        renderCartPage();
+      });
+
+      document.getElementById("btn-clear-cart").addEventListener("click", () => {
+        if (confirm("Clear all items from your cart?")) {
+          ParsaStore.clearCart();
+          window.addEventListener("parsa:catalog-updated", () => {
+        Object.assign(settings, ParsaStore.getSettings());
+        renderTransferAccount();
+        renderCartPage();
+      });
+      renderCartPage();
+        }
+      });
+
+      // Fulfillment toggle
+      document.querySelectorAll("[data-fulfillment]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          fulfillmentType = btn.dataset.fulfillment;
+          document.querySelectorAll("[data-fulfillment]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          deliveryFields.hidden = fulfillmentType === "pickup";
+          pickupInfoBox.hidden = fulfillmentType !== "pickup";
+          codTitle.textContent = fulfillmentType === "pickup" ? "Pay Cash at Counter" : "Cash on Delivery";
+          renderTotals();
+        });
+      });
+
+      areaSelect.addEventListener("change", renderTotals);
+
+      // GPS Location button
+      document.getElementById("btn-gps-pin").addEventListener("click", () => {
+        const gpsStatus = document.getElementById("gps-status");
+        if (!navigator.geolocation) {
+          gpsStatus.textContent = "GPS not supported on this browser.";
+          return;
+        }
+        gpsStatus.textContent = "Fetching location...";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            gpsLink = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+            gpsStatus.innerHTML = `<span style="color:var(--brand-green);font-weight:600;"><i class="fas fa-check-circle"></i> Location pinned!</span>`;
+          },
+          () => {
+            gpsStatus.textContent = "Could not access GPS. Please type your full address above.";
+          },
+          { timeout: 8000 }
+        );
+      });
+
+      // Payment method toggle
+      document.querySelectorAll("input[name='paymentMethod']").forEach((radio) => {
+        radio.addEventListener("change", () => {
+          paymentMethod = radio.value;
+          document.querySelectorAll("[data-pay-card]").forEach((el) => {
+            el.classList.toggle("selected", el.dataset.payCard === paymentMethod);
+          });
+          transferSubbox.hidden = paymentMethod !== "transfer";
+        });
+      });
+
+      document.querySelectorAll("[data-channel]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          transferChannel = btn.dataset.channel;
+          document.querySelectorAll("[data-channel]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderTransferAccount();
+        });
+      });
+
+      screenshotInput.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) {
+          screenshotDataUrl = "";
+          screenshotPreview.hidden = true;
+          return;
+        }
+        screenshotDataUrl = await ParsaStore.readFileAsCompressedDataUrl(file);
+        screenshotPreview.src = screenshotDataUrl;
+        screenshotPreview.hidden = false;
+      });
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.hidden = false;
+        errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      document.getElementById("checkout-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errorBox.hidden = true;
+
+        const name = document.getElementById("cust-name").value.trim();
+        const phoneRaw = document.getElementById("cust-phone").value.replace(/[\s-]/g, "");
+        const address = document.getElementById("delivery-address").value.trim();
+        const landmark = document.getElementById("delivery-landmark").value.trim();
+        const notes = document.getElementById("order-notes").value.trim();
+
+        if (!name || name.length < 2) {
+          return showError("Please enter your full name.");
+        }
+        if (!/^(\+92|0)?3\d{9}$/.test(phoneRaw)) {
+          return showError("Please enter a valid Pakistani mobile number (e.g. 0321-5038600).");
+        }
+        if (fulfillmentType === "delivery" && address.length < 6) {
+          return showError("Please enter your full house/flat and street address for delivery.");
+        }
+        if (paymentMethod === "transfer" && !screenshotDataUrl) {
+          return showError("Please upload your Bank Transfer payment screenshot.");
+        }
+
+        const btn = document.getElementById("btn-place-order");
+        btn.disabled = true;
+        btn.textContent = "Submitting Order...";
+
+        try {
+          const order = await ParsaStore.submitOrder({
+            name,
+            phone: phoneRaw,
+            fulfillmentType,
+            areaId: areaSelect.value,
+            address,
+            landmark,
+            gpsLink,
+            notes,
+            paymentMethod,
+            transferChannel,
+            screenshotDataUrl
+          });
+          window.location.href = `order-status.html?orderId=${encodeURIComponent(order.orderId)}`;
+        } catch (err) {
+          btn.disabled = false;
+          renderTotals();
+          showError(err.message || "Could not place order. Please try again.");
+        }
+      });
+
+      window.addEventListener("parsa:catalog-updated", () => {
+        Object.assign(settings, ParsaStore.getSettings());
+        renderTransferAccount();
+        renderCartPage();
+      });
+      renderCartPage();
+    });
+  </script>
 </body>
 </html>
