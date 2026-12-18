@@ -3,83 +3,180 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Explore delicious stories, recipes, and traditions from Parsa Refreshment — the home of Islamabad’s best samosay, makhan jalebi, and more.">
-  <meta name="keywords" content="Parsa Refreshment, Islamabad snacks, samosay, jalebi, pakoray, bakery, refreshments, desi snacks Pakistan">
-  <meta name="author" content="Parsa Refreshment Team">
+  <title>The PARSA Kitchen Journal &amp; Stories | PARSA Refreshments Islamabad</title>
+  <meta name="description" content="Explore delicious stories, kitchen hygiene standards, and traditions from PARSA Refreshments — Islamabad's home for Dalda-fried samosas, Makhan Jalebi, and crispy pakoray.">
+  <meta name="keywords" content="Parsa Refreshment, Islamabad snacks, samosay, makhan jalebi, pakoray, hygienic snacks Islamabad, Jinnah Garden">
+  <meta name="author" content="PARSA Refreshments">
 
-  <title>Parsa Refreshment Blogs | Taste the Story</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/icons/favicon-16x16.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#b71c1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PARSA">
 
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta property="og:title" content="The PARSA Kitchen Journal | PARSA Refreshments Islamabad">
+  <meta property="og:description" content="Explore kitchen hygiene stories, heirloom Makhan Jalebi craft, and snack traditions from PARSA Refreshments.">
+  <meta property="og:image" content="https://www.parsarefreshment.shop/assets/images/blog/makhan-jalebi-hero.jpg">
+  <meta property="og:url" content="https://www.parsarefreshment.shop/blogs/index.html">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
 
-  <!-- Favicon -->
-  <link rel="icon" href="../assets/icons/favicon-32x32.png" type="image/png">
-
-  <!-- CSS -->
-  <link rel="stylesheet" href="css/blog-styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="../css/app.css">
 </head>
 <body>
+  <header id="site-header"></header>
+  <div id="shop-status-banner"></div>
 
-  <!-- HEADER -->
-  <header class="navbar">
-    <div class="logo">
-      <img src="../assets/icons/android-chrome-512x512.png" alt="Parsa Refreshment Logo">
-      <h1>PARSA REFRESHMENT</h1>
+  <main class="container">
+    <!-- EDITORIAL HERO -->
+    <section class="blog-hero" aria-label="PARSA Kitchen Journal">
+      <span class="founder-badge"><i class="fas fa-book-open"></i> PARSA Kitchen Journal</span>
+      <h1>Stories That Taste As Good As Our Snacks</h1>
+      <p>
+        From heirloom Makhan Jalebi batter to why pure Dalda Banaspati keeps every samosa crisp and light — explore the craft behind our Jinnah Garden kitchen.
+      </p>
+    </section>
+
+    <!-- FEATURED STORY -->
+    <article class="blog-featured-card" aria-label="Featured Article">
+      <div class="blog-featured-media">
+        <img src="../assets/images/blog/makhan-jalebi-hero.jpg" alt="Fresh golden Makhan Jalebi prepared at PARSA Refreshments Islamabad">
+      </div>
+      <div class="blog-featured-body">
+        <span class="blog-tag-pill"><i class="fas fa-star"></i> Featured Story &bull; Heritage &amp; Sweets</span>
+        <h2 style="margin:0;font-size:clamp(1.3rem,2.4vw,1.65rem);line-height:1.2;">
+          Makhan Jalebi vs Regular Jalebi: The Sweet Truth Behind the Difference
+        </h2>
+        <p style="margin:0;color:#414843;font-size:0.9rem;line-height:1.6;">
+          Why does one swirl melt softly on the tongue while ordinary street jalebi turns chewy and overly sugary? Discover the 3-ingredient batter secret and zero-reused-oil craft inside PARSA.
+        </p>
+        <div class="blog-card-meta" style="justify-content:flex-start;gap:14px;">
+          <span><i class="far fa-clock"></i> 3 min read</span>
+          <span><i class="fas fa-map-marker-alt"></i> Jinnah Garden, Islamabad</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;">
+          <a href="blog-makhan-jalebi.html" class="btn btn-primary">
+            Read Full Story <i class="fas fa-arrow-right"></i>
+          </a>
+          <a href="../product.html?id=makhan-jalebi" class="btn btn-outline">
+            Order Makhan Jalebi
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <!-- FILTER PILLS -->
+    <div class="blog-filter-bar" role="group" aria-label="Filter journal stories">
+      <button type="button" class="cat-pill active" data-blog-filter="all">All Stories</button>
+      <button type="button" class="cat-pill" data-blog-filter="sweets">Heritage &amp; Sweets</button>
+      <button type="button" class="cat-pill" data-blog-filter="craft">Crispy Craft</button>
+      <button type="button" class="cat-pill" data-blog-filter="hygiene">Kitchen Hygiene</button>
     </div>
-    <nav>
-      <a href="../index.html">Home</a>
-      <a href="../menu.html">Menu</a>
-      <a href="index.html" class="active">Blogs</a>
-      <a href="../contact.html">Contact</a>
-    </nav>
-  </header>
 
-  <!-- HERO SECTION -->
-  <section class="hero">
-    <div class="hero-content">
-      <h2>Stories That Taste As Good As Our Snacks</h2>
-      <p>From crispy samosay to golden jalebi — discover the flavor, tradition, and passion behind Parsa Refreshment.</p>
-    </div>
-  </section>
+    <!-- ARTICLE GRID -->
+    <section class="blog-grid" id="blog-cards-grid" aria-label="All PARSA Articles">
+      <article class="blog-card" data-topic="sweets">
+        <img src="../assets/images/blog/makhan-jalebi-card.jpg" alt="Makhan Jalebi at PARSA Refreshments" class="blog-card-img" loading="lazy">
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <span class="blog-tag-pill">Heritage &amp; Sweets</span>
+            <span>3 min read</span>
+          </div>
+          <h3>Why Makhan Jalebi is Islamabad&rsquo;s Sweetest Love Story</h3>
+          <p>
+            Maida, pure chana besan, dal mash, and pure Dalda Banaspati — discover why regulars call it &ldquo;Makhan&rdquo; Jalebi.
+          </p>
+          <a href="blog-makhan-jalebi.html" class="btn btn-outline" style="width:100%;">
+            Read Article &rarr;
+          </a>
+        </div>
+      </article>
 
-  <!-- BLOG GRID -->
-  <main class="blog-container">
-    <article class="blog-card">
-      <img src="../assets/images/blog/makhan-jalebi-card.jpg" alt="Makhan Jalebi Islamabad">
-      <div class="blog-info">
-        <h3>Why Makhan Jalebi is Islamabad’s Sweetest Love Story</h3>
-        <p>Discover the heritage, craftsmanship, and pure delight behind Parsa’s signature jalebi, fried in premium Dalda...</p>
-        <a href="blog-makhan-jalebi.html" class="read-more">Read More →</a>
+      <article class="blog-card" data-topic="craft">
+        <img src="../assets/images/products/samosa-big.webp" alt="Golden crispy Big Samosa fried in Dalda Banaspati" class="blog-card-img" loading="lazy">
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <span class="blog-tag-pill">Crispy Craft</span>
+            <span>3 min read</span>
+          </div>
+          <h3>Inside the Fold: What Makes a Samosa Crisp Without Being Greasy</h3>
+          <p>
+            From delicate homemade samosa patti and balanced spice blends to temperature-controlled frying in fresh Dalda oil.
+          </p>
+          <a href="blog-crispy-samosas.html" class="btn btn-outline" style="width:100%;">
+            Read Article &rarr;
+          </a>
+        </div>
+      </article>
+
+      <article class="blog-card" data-topic="hygiene">
+        <img src="../assets/images/products/pakoray.webp" alt="Crispy fresh Pakoray platter for Islamabad rainy evenings" class="blog-card-img" loading="lazy">
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <span class="blog-tag-pill">Kitchen Hygiene</span>
+            <span>4 min read</span>
+          </div>
+          <h3>Islamabad Rain, Garam Chai &amp; Fresh Zero-Reuse-Oil Pakoray</h3>
+          <p>
+            Why rainy cravings should never mean stomach heaviness — inside our daily oil rotation promise in Jinnah Garden.
+          </p>
+          <a href="blog-rainy-day-pakoray.html" class="btn btn-outline" style="width:100%;">
+            Read Article &rarr;
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <!-- BOTTOM FUNNEL CTA -->
+    <section class="hero-modern" style="margin-top:28px;padding:24px;">
+      <span class="hero-badge"><i class="fas fa-fire"></i> Fresh Out of the Karahi</span>
+      <h2 style="margin:0 0 6px;font-size:1.3rem;">Craving What You Just Read About?</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:0.9rem;">
+        Order hot samosas, Makhan Jalebi, pakoray, or book a full office/party tray delivered across Islamabad.
+      </p>
+      <div class="hero-actions">
+        <a href="../menu.html" class="btn btn-primary"><i class="fas fa-utensils"></i> Order Fresh Menu</a>
+        <a href="../catering.html" class="btn btn-outline"><i class="fas fa-users"></i> Request Event Catering</a>
       </div>
-    </article>
-
-    <article class="blog-card">
-      <img src="../assets/images/products/samosa-big.webp" alt="Big Samosa Islamabad">
-      <div class="blog-info">
-        <h3>The Perfect Samosa: Crispy, Golden, and Parsa Fresh</h3>
-        <p>What makes our samosay unforgettable? It’s the freshness, crunch, and the touch of love in every fold...</p>
-        <a href="../product.html?id=big-samosa" class="read-more">Order Big Samosa →</a>
-      </div>
-    </article>
-
-    <article class="blog-card">
-      <img src="../assets/images/products/pakoray.webp" alt="Pakoray Islamabad">
-      <div class="blog-info">
-        <h3>Rainy Days and Pakoray — A Match Made in Heaven</h3>
-        <p>Every drizzle deserves a plate of crispy pakoray. Find out why Parsa’s version is a Jinnah Garden favorite...</p>
-        <a href="../product.html?id=mixed-pakoray" class="read-more">Order Mixed Pakoray →</a>
-      </div>
-    </article>
+    </section>
   </main>
 
-  <!-- FOOTER -->
-  <footer>
-    <p>© 2025 Parsa Refreshment — Crafted with Care, Fried with Love ❤️</p>
-    <div class="social">
-      <a href="https://facebook.com/ParsaRefreshment">Facebook</a> |
-      <a href="https://wa.me/923215038600">WhatsApp</a>
-    </div>
+  <footer class="site-footer">
+    <small>&copy; 2026 PARSA Refreshments — Jinnah Garden, Islamabad.</small>
   </footer>
+  <nav id="mobile-bottom-nav"></nav>
 
+  <script src="../js/firebase-config.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      ParsaUI.renderHeader({ activePage: "blog", showSearch: false });
+      ParsaUI.renderShopBanner();
+      ParsaUI.renderBottomNav("home");
+      ParsaUI.renderFloatingCartBar();
+
+      const filterBtns = document.querySelectorAll("[data-blog-filter]");
+      const cards = document.querySelectorAll("#blog-cards-grid .blog-card");
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const topic = btn.dataset.blogFilter;
+          filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          cards.forEach((card) => {
+            const match = topic === "all" || card.dataset.topic === topic;
+            card.style.display = match ? "" : "none";
+          });
+        });
+      });
+
+      window.addEventListener("parsa:catalog-updated", ParsaUI.renderShopBanner);
+    });
+  </script>
 </body>
 </html>

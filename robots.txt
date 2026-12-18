@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin-upload.html
+
+Sitemap: https://www.parsarefreshment.shop/sitemap.xml

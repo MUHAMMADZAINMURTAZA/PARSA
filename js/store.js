@@ -11,7 +11,9 @@
     FAVORITES: "parsa_favorites_v1",
     ORDERS: "parsa_orders_v1",
     CLOUD_PRODUCTS: "parsa_cloud_products_v1",
-    CLOUD_SETTINGS: "parsa_cloud_settings_v1"
+    CLOUD_SETTINGS: "parsa_cloud_settings_v1",
+    CLOUD_REVIEWS: "parsa_cloud_reviews_v1",
+    USER_PROFILE: "parsa_user_profile_v1"
   };
 
   const IMAGE_CACHE_NAME = "parsa-image-cache-v1";
@@ -45,6 +47,11 @@
         number: "10040010153640560013",
         supportedApps: "JazzCash, Easypaisa, or any Bank App"
       }
+    },
+    promoCodes: [],
+    analytics: {
+      metaPixelId: "",
+      ga4Id: ""
     }
   };
 
@@ -354,44 +361,26 @@
       sortOrder: 15
     },
     {
-      id: "gol-gappe-6",
-      name: "Gol Gappe (6 pcs)",
-      urduName: "گول گپے (6 عدد)",
-      categories: ["snacks"],
-      price: 150,
-      baseUnit: 6,
-      unitType: "pcs",
-      unitLabel: "/ 6 pcs",
-      variant: "card--mint-2",
-      img: "assets/images/brand/parsa-logo.png",
-      alt: "Gol Gappe 6 pcs from PARSA Refreshments",
-      shortDesc: "6 crispy puris with spiced chana-aloo filling & chilled khatta pani.",
-      description: "Crispy hygienic gol gappe packed neatly with chana-potato filling, sweet chutney, and tangy spiced pani.",
-      details: ["6 crispy gol gappe", "Packed with separate khatta & meetha pani"],
-      bestSeller: false,
-      inStock: true,
-      visible: true,
-      sortOrder: 16
-    },
-    {
-      id: "gol-gappe-12",
-      name: "Gol Gappe (12 pcs)",
-      urduName: "گول گپے (12 عدد)",
+      id: "gol-gappe",
+      name: "Gol Gappe",
+      urduName: "گول گپے",
       categories: ["snacks"],
       price: 250,
-      baseUnit: 12,
-      unitType: "pcs",
-      unitLabel: "/ 12 pcs",
+      halfPrice: 150,
+      offerHalfDozen: true,
+      baseUnit: 1,
+      unitType: "dozen",
+      unitLabel: "/ dozen",
       variant: "card--leaf",
-      img: "assets/images/brand/parsa-logo.png",
-      alt: "Gol Gappe 12 pcs from PARSA Refreshments",
-      shortDesc: "12 crispy puris with filling & chilled khatta + meetha pani.",
-      description: "Full 12-piece sharing box of crispy gol gappe with spiced potato-chickpea mix and fresh chilled khatta & meetha chutneys.",
-      details: ["12 crispy gol gappe", "Great value sharing pack"],
+      img: "https://i.ibb.co/LDDL30Nj/parsa-gol-gappe-6-pcs-1797526850937.webp",
+      alt: "Fresh Gol Gappe from PARSA Refreshments",
+      shortDesc: "Crispy puris with spiced chana-aloo filling & chilled khatta + meetha pani.",
+      description: "Crispy hygienic gol gappe packed neatly with spiced potato-chickpea mix, sweet chutney, and fresh chilled khatta pani. Choose Half Dozen (6 pcs) or Full Dozen (12 pcs).",
+      details: ["Choose Full Dozen (12 pcs) or Half Dozen (6 pcs)", "Packed with separate khatta & meetha pani"],
       bestSeller: true,
       inStock: true,
       visible: true,
-      sortOrder: 17
+      sortOrder: 16
     },
 
     // ==================== JUICES & SHAKES ====================
@@ -798,12 +787,95 @@
       inStock: true,
       visible: true,
       sortOrder: 37
+    },
+
+    // ==================== COMBOS & FAMILY BOXES ====================
+    {
+      id: "evening-chai-combo",
+      name: "Evening Chai & Samosa Box",
+      urduName: "شام کی چائے باکس",
+      categories: ["combos", "snacks"],
+      price: 490,
+      baseUnit: 1,
+      unitType: "box",
+      unitLabel: "/ box",
+      variant: "card--golden",
+      img: "assets/images/products/samosa-big.webp",
+      alt: "Evening Chai & Samosa Combo Box from PARSA Refreshments",
+      shortDesc: "4 Mini Aloo Samosas + 2 Chicken Veg Rolls + 250g Hot Makhan Jalebi + Chutney.",
+      description: "Our best-value evening snack box for 2-3 people: crispy mini aloo samosas, chicken veg rolls, fresh mint chutney, and warm Makhan Jalebi fried in pure Dalda Banaspati.",
+      details: ["Serves 2-3 people", "Includes 4 Mini Samosas, 2 Chicken Rolls & 250g Jalebi", "Saves compared to single items"],
+      bestSeller: true,
+      inStock: true,
+      visible: true,
+      sortOrder: 38
+    },
+    {
+      id: "family-snacker-box",
+      name: "PARSA Family Mega Box",
+      urduName: "فیملی سنیک باکس",
+      categories: ["combos", "snacks"],
+      price: 1250,
+      baseUnit: 1,
+      unitType: "box",
+      unitLabel: "/ box",
+      variant: "card--orange",
+      img: "assets/images/products/chicken-roll.webp",
+      alt: "PARSA Family Mega Snack Box from PARSA Refreshments",
+      shortDesc: "6 Chicken Samosas + 6 Chicken Rolls + 4 Chicken Shami + 500g Makhan Jalebi.",
+      description: "Built for family gatherings and guests — 6 Chicken Samosas, 6 Chicken Veg Rolls, 4 Chicken Shami Kababs, and half kilo hot Makhan Jalebi packed neatly with fresh chutneys.",
+      details: ["Ideal for 5-6 guests", "Packed hot in sealed family boxes", "Fried fresh in Dalda Banaspati"],
+      bestSeller: true,
+      inStock: true,
+      visible: true,
+      sortOrder: 39
+    },
+    {
+      id: "nashta-family-deal",
+      name: "Sunday Family Nashta Pack",
+      urduName: "فیملی ناشتہ پیک",
+      categories: ["combos", "breakfast"],
+      price: 850,
+      baseUnit: 1,
+      unitType: "box",
+      unitLabel: "/ box",
+      variant: "card--sunset",
+      img: "assets/images/brand/parsa-logo.png",
+      alt: "Sunday Family Halwa Puri Nashta Pack from PARSA Refreshments",
+      shortDesc: "8 Hot Puris + Family Lahori Chane + 500g Fresh Sooji Halwa.",
+      description: "A complete family breakfast box: 8 light, puffy golden puris served with rich Lahori chane and half kilo aromatic suji halwa.",
+      details: ["Feeds 4 people generously", "Morning specialty (7 AM onwards)", "Hot & hygienic sealed packing"],
+      bestSeller: false,
+      inStock: true,
+      visible: true,
+      sortOrder: 40
+    },
+    {
+      id: "freezer-starter-bundle",
+      name: "Home Freezer Combo Pack",
+      urduName: "ہوم فریزر کومبو",
+      categories: ["combos", "frozen"],
+      price: 990,
+      baseUnit: 1,
+      unitType: "box",
+      unitLabel: "/ box",
+      variant: "card--mint",
+      img: "assets/images/products/frozen-samosa.webp",
+      alt: "Home Freezer Combo Pack from PARSA Refreshments",
+      shortDesc: "12 Frozen Samosas + 6 Frozen Chicken Rolls + 1 kg Fresh Samosa Patti.",
+      description: "Stock your home freezer for unexpected guests and tea time: includes 12 ready-to-fry samosas, 6 chicken rolls, and 1 kg easy-to-peel samosa patti.",
+      details: ["Hygienically packed for freezer storage", "Fry crispy in 5 minutes", "Bundle savings included"],
+      bestSeller: false,
+      inStock: true,
+      visible: true,
+      sortOrder: 41
     }
   ];
 
   function loadInitialCatalogState() {
     const cachedProducts = safeParse(STORAGE_KEYS.CLOUD_PRODUCTS, null);
     const cachedSettings = safeParse(STORAGE_KEYS.CLOUD_SETTINGS, null);
+    const cachedReviews = safeParse(STORAGE_KEYS.CLOUD_REVIEWS, []);
     return {
       products:
         Array.isArray(cachedProducts) && cachedProducts.length > 0
@@ -813,6 +885,7 @@
         cachedSettings && typeof cachedSettings === "object"
           ? { ...DEFAULT_SETTINGS, ...cachedSettings }
           : { ...DEFAULT_SETTINGS },
+      reviews: Array.isArray(cachedReviews) ? cachedReviews : [],
       cloudConnected: false
     };
   }
@@ -825,7 +898,10 @@
     app: null,
     auth: null,
     db: null,
-    sdk: null
+    sdk: null,
+    currentUser: null,
+    userProfile: null,
+    authUnsub: null
   };
 
   const LEGACY_IMAGE_MAP = {
@@ -875,7 +951,10 @@
         uniqueExternal.map(async (url) => {
           const hit = await cache.match(url);
           if (!hit) {
-            await cache.add(new Request(url, { mode: "no-cors" }));
+            const res = await fetch(url, { mode: "no-cors" });
+            if (res) {
+              await cache.put(url, res);
+            }
           }
         })
       );
@@ -911,19 +990,53 @@
         fb.auth = authMod.getAuth(fb.app);
         fb.db = fsMod.getFirestore(fb.app);
 
+        try {
+          await authMod.getRedirectResult(fb.auth);
+        } catch (redirectErr) {
+          console.warn("Google redirect check:", redirectErr?.message || redirectErr);
+        }
+
         await new Promise((resolve) => {
-          const unsub = authMod.onAuthStateChanged(fb.auth, async (user) => {
-            unsub();
-            if (user) {
-              resolve(user);
-            } else {
-              try {
-                const cred = await authMod.signInAnonymously(fb.auth);
-                resolve(cred.user);
-              } catch (authErr) {
-                console.warn("Firebase guest sign-in skipped:", authErr.message);
-                resolve(null);
+          let resolvedOnce = false;
+          let guestInFlight = false;
+          if (typeof fb.authUnsub === "function") fb.authUnsub();
+
+          fb.authUnsub = authMod.onAuthStateChanged(fb.auth, async (user) => {
+            if (!user) {
+              fb.currentUser = null;
+              fb.userProfile = null;
+              dispatchAuthChanged();
+              if (!guestInFlight) {
+                guestInFlight = true;
+                try {
+                  await authMod.signInAnonymously(fb.auth);
+                } catch (authErr) {
+                  console.warn("Firebase guest sign-in skipped:", authErr.message);
+                  if (!resolvedOnce) {
+                    resolvedOnce = true;
+                    resolve(null);
+                  }
+                } finally {
+                  guestInFlight = false;
+                }
               }
+              return;
+            }
+
+            if (user.isAnonymous) {
+              fb.currentUser = null;
+              fb.userProfile = null;
+              dispatchAuthChanged();
+            } else {
+              fb.currentUser = normalizeFirebaseUser(user);
+              fb.userProfile = loadCachedProfileForUid(user.uid);
+              dispatchAuthChanged();
+              syncUserProfileFromCloud(user).catch(() => {});
+            }
+
+            if (!resolvedOnce) {
+              resolvedOnce = true;
+              resolve(user);
             }
           });
         });
@@ -982,10 +1095,35 @@
             catalogState.settings = { ...DEFAULT_SETTINGS, ...docSnap.data() };
             catalogState.cloudConnected = true;
             safeSave(STORAGE_KEYS.CLOUD_SETTINGS, catalogState.settings);
+            initAnalyticsFromSettings();
             dispatchCatalogUpdate();
           }
         },
         (err) => console.warn("Live settings listener warning:", err.message)
+      );
+
+      const reviewsQ = fsMod.query(
+        fsMod.collection(fb.db, "reviews"),
+        fsMod.where("visible", "==", true)
+      );
+
+      fsMod.onSnapshot(
+        reviewsQ,
+        (snap) => {
+          const list = [];
+          snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            list.push({
+              ...data,
+              createdAt: normalizeOrderTimestamp(data.createdAt)
+            });
+          });
+          list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+          catalogState.reviews = list;
+          safeSave(STORAGE_KEYS.CLOUD_REVIEWS, list.slice(0, 20));
+          global.dispatchEvent(new CustomEvent("parsa:reviews-updated"));
+        },
+        (err) => console.warn("Live reviews listener warning:", err.message)
       );
     } catch (err) {
       console.warn("Could not start catalog listeners:", err);
@@ -995,6 +1133,346 @@
   function dispatchCatalogUpdate() {
     global.dispatchEvent(new CustomEvent("parsa:catalog-updated"));
     global.dispatchEvent(new CustomEvent("parsa:cart-updated", { detail: getCartSummary() }));
+  }
+
+  function dispatchAuthChanged() {
+    global.dispatchEvent(
+      new CustomEvent("parsa:auth-changed", {
+        detail: {
+          user: fb.currentUser,
+          profile: fb.userProfile
+        }
+      })
+    );
+  }
+
+  function normalizeFirebaseUser(user) {
+    if (!user || user.isAnonymous) return null;
+    return {
+      uid: user.uid,
+      isAnonymous: false,
+      displayName: user.displayName || "",
+      email: user.email || "",
+      photoUrl: user.photoURL || "",
+      provider: user.providerData?.[0]?.providerId || "google.com"
+    };
+  }
+
+  function loadCachedProfileForUid(uid) {
+    if (!uid) return null;
+    const saved = safeParse(STORAGE_KEYS.USER_PROFILE, null);
+    if (saved && saved.uid === uid) return saved;
+    return null;
+  }
+
+  async function syncUserProfileFromCloud(user) {
+    if (!user || user.isAnonymous || !fb.db || !fb.sdk) return null;
+    const { fsMod } = fb.sdk;
+    const userRef = fsMod.doc(fb.db, "users", user.uid);
+    const baseMeta = {
+      uid: user.uid,
+      displayName: user.displayName || "",
+      email: user.email || "",
+      photoUrl: user.photoURL || ""
+    };
+
+    try {
+      const snap = await fsMod.getDoc(userRef);
+      if (snap.exists()) {
+        const merged = {
+          ...baseMeta,
+          ...snap.data(),
+          displayName: snap.data().displayName || baseMeta.displayName,
+          email: baseMeta.email || snap.data().email || "",
+          photoUrl: baseMeta.photoUrl || snap.data().photoUrl || ""
+        };
+        fb.userProfile = merged;
+        safeSave(STORAGE_KEYS.USER_PROFILE, merged);
+        dispatchAuthChanged();
+        return merged;
+      }
+
+      const initialProfile = {
+        ...baseMeta,
+        phone: "",
+        areaId: "",
+        block: "",
+        street: "",
+        houseNumber: "",
+        landmark: "",
+        updatedAt: fsMod.serverTimestamp()
+      };
+      await fsMod.setDoc(userRef, initialProfile, { merge: true });
+      const localCopy = { ...initialProfile, updatedAt: new Date().toISOString() };
+      fb.userProfile = localCopy;
+      safeSave(STORAGE_KEYS.USER_PROFILE, localCopy);
+      dispatchAuthChanged();
+      return localCopy;
+    } catch (err) {
+      console.warn("Profile sync skipped:", err?.message || err);
+      return fb.userProfile;
+    }
+  }
+
+  function sanitizeSavedAddresses(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    const cleaned = [];
+    const seenIds = new Set();
+    for (const item of rawList.slice(0, 8)) {
+      if (!item || typeof item !== "object") continue;
+      const block = String(item.block || "").trim().slice(0, 60);
+      const street = String(item.street || "").trim().slice(0, 60);
+      const houseNumber = String(item.houseNumber || "").trim().slice(0, 60);
+      if (!block && !street && !houseNumber) continue;
+      const id = String(item.id || `addr_${cleaned.length + 1}`).trim().slice(0, 40) || `addr_${cleaned.length + 1}`;
+      if (seenIds.has(id)) continue;
+      seenIds.add(id);
+      cleaned.push({
+        id,
+        label: String(item.label || "Home").trim().slice(0, 30) || "Home",
+        areaId: String(item.areaId || "jinnah-garden").trim().slice(0, 50),
+        block,
+        street,
+        houseNumber,
+        landmark: String(item.landmark || "").trim().slice(0, 150),
+        phone: String(item.phone || "").trim().slice(0, 25)
+      });
+    }
+    return cleaned;
+  }
+
+  async function saveUserProfile(fields = {}) {
+    const account = getCurrentUser();
+    if (!account || !account.uid) return null;
+
+    const current = getUserProfile() || {};
+    const nextAddresses =
+      fields.savedAddresses !== undefined
+        ? sanitizeSavedAddresses(fields.savedAddresses)
+        : sanitizeSavedAddresses(current.savedAddresses);
+
+    let defaultAddressId = String(
+      fields.defaultAddressId !== undefined ? fields.defaultAddressId : current.defaultAddressId || ""
+    ).trim().slice(0, 50);
+    if (nextAddresses.length > 0 && !nextAddresses.some((a) => a.id === defaultAddressId)) {
+      defaultAddressId = nextAddresses[0].id;
+    }
+
+    const defaultAddr = nextAddresses.find((a) => a.id === defaultAddressId) || null;
+    const merged = {
+      uid: account.uid,
+      displayName: (fields.displayName ?? current.displayName ?? account.displayName ?? "").trim(),
+      email: (account.email || current.email || "").trim(),
+      photoUrl: (account.photoUrl || current.photoUrl || "").trim(),
+      phone: (fields.phone ?? current.phone ?? defaultAddr?.phone ?? "").trim(),
+      areaId: (fields.areaId ?? defaultAddr?.areaId ?? current.areaId ?? "").trim(),
+      block: (fields.block ?? defaultAddr?.block ?? current.block ?? "").trim(),
+      street: (fields.street ?? defaultAddr?.street ?? current.street ?? "").trim(),
+      houseNumber: (fields.houseNumber ?? defaultAddr?.houseNumber ?? current.houseNumber ?? "").trim(),
+      landmark: (fields.landmark ?? defaultAddr?.landmark ?? current.landmark ?? "").trim(),
+      savedAddresses: nextAddresses,
+      defaultAddressId
+    };
+
+    fb.userProfile = { ...merged, updatedAt: new Date().toISOString() };
+    safeSave(STORAGE_KEYS.USER_PROFILE, fb.userProfile);
+
+    if (fb.active && fb.db && fb.sdk) {
+      try {
+        const { fsMod } = fb.sdk;
+        await fsMod.setDoc(
+          fsMod.doc(fb.db, "users", account.uid),
+          {
+            ...merged,
+            updatedAt: fsMod.serverTimestamp()
+          },
+          { merge: true }
+        );
+      } catch (err) {
+        console.warn("Could not save cloud profile:", err?.message || err);
+      }
+    }
+
+    dispatchAuthChanged();
+    return fb.userProfile;
+  }
+
+  function getSavedAddresses() {
+    const profile = getUserProfile();
+    if (!profile) return [];
+    const list = sanitizeSavedAddresses(profile.savedAddresses);
+    if (list.length > 0) {
+      const defId = profile.defaultAddressId || list[0].id;
+      return list.map((addr) => ({ ...addr, isDefault: addr.id === defId }));
+    }
+    if (profile.block || profile.street || profile.houseNumber) {
+      return [
+        {
+          id: "default",
+          label: "Home",
+          areaId: profile.areaId || "jinnah-garden",
+          block: profile.block || "",
+          street: profile.street || "",
+          houseNumber: profile.houseNumber || "",
+          landmark: profile.landmark || "",
+          phone: profile.phone || "",
+          isDefault: true
+        }
+      ];
+    }
+    return [];
+  }
+
+  async function upsertSavedAddress(entry) {
+    const existing = getSavedAddresses();
+    const id = String(entry?.id || `addr_${Date.now().toString(36)}`).trim().slice(0, 40);
+    const clean = {
+      id,
+      label: String(entry?.label || "Home").trim().slice(0, 30) || "Home",
+      areaId: String(entry?.areaId || "jinnah-garden").trim().slice(0, 50),
+      block: String(entry?.block || "").trim().slice(0, 60),
+      street: String(entry?.street || "").trim().slice(0, 60),
+      houseNumber: String(entry?.houseNumber || "").trim().slice(0, 60),
+      landmark: String(entry?.landmark || "").trim().slice(0, 150),
+      phone: String(entry?.phone || "").trim().slice(0, 25)
+    };
+    const idx = existing.findIndex((a) => a.id === id);
+    const nextList = existing.map(({ isDefault, ...rest }) => rest);
+    if (idx > -1) {
+      nextList[idx] = clean;
+    } else {
+      nextList.unshift(clean);
+    }
+    const makeDefault = Boolean(entry?.makeDefault) || existing.length === 0;
+    const currentDef = getUserProfile()?.defaultAddressId;
+    const defaultAddressId = makeDefault ? clean.id : (currentDef || clean.id);
+    const defObj = nextList.find((a) => a.id === defaultAddressId) || clean;
+    return saveUserProfile({
+      savedAddresses: nextList,
+      defaultAddressId,
+      areaId: defObj.areaId,
+      block: defObj.block,
+      street: defObj.street,
+      houseNumber: defObj.houseNumber,
+      landmark: defObj.landmark,
+      ...(clean.phone ? { phone: clean.phone } : {})
+    });
+  }
+
+  async function deleteSavedAddress(addressId) {
+    const remaining = getSavedAddresses()
+      .filter((a) => a.id !== addressId)
+      .map(({ isDefault, ...rest }) => rest);
+    const nextDef = remaining[0] || null;
+    return saveUserProfile({
+      savedAddresses: remaining,
+      defaultAddressId: nextDef ? nextDef.id : "",
+      areaId: nextDef ? nextDef.areaId : "",
+      block: nextDef ? nextDef.block : "",
+      street: nextDef ? nextDef.street : "",
+      houseNumber: nextDef ? nextDef.houseNumber : "",
+      landmark: nextDef ? nextDef.landmark : ""
+    });
+  }
+
+  async function setDefaultSavedAddress(addressId) {
+    const list = getSavedAddresses().map(({ isDefault, ...rest }) => rest);
+    const target = list.find((a) => a.id === addressId);
+    if (!target) return getUserProfile();
+    return saveUserProfile({
+      savedAddresses: list,
+      defaultAddressId: target.id,
+      areaId: target.areaId,
+      block: target.block,
+      street: target.street,
+      houseNumber: target.houseNumber,
+      landmark: target.landmark,
+      ...(target.phone ? { phone: target.phone } : {})
+    });
+  }
+
+  function getCurrentUser() {
+    if (fb.currentUser && !fb.currentUser.isAnonymous) {
+      return fb.currentUser;
+    }
+    if (fb.auth?.currentUser && !fb.auth.currentUser.isAnonymous) {
+      fb.currentUser = normalizeFirebaseUser(fb.auth.currentUser);
+      return fb.currentUser;
+    }
+    return null;
+  }
+
+  function isSignedIn() {
+    return Boolean(getCurrentUser());
+  }
+
+  function getUserProfile() {
+    const account = getCurrentUser();
+    if (!account) return null;
+    if (fb.userProfile && fb.userProfile.uid === account.uid) {
+      return fb.userProfile;
+    }
+    const cached = loadCachedProfileForUid(account.uid);
+    if (cached) {
+      fb.userProfile = cached;
+      return cached;
+    }
+    return {
+      uid: account.uid,
+      displayName: account.displayName || "",
+      email: account.email || "",
+      photoUrl: account.photoUrl || ""
+    };
+  }
+
+  async function signInWithGoogle() {
+    const ready = await initFirebase();
+    if (!ready || !fb.auth || !fb.sdk?.authMod) {
+      throw new Error(
+        "Google Sign-In requires opening the website on https:// or http://localhost."
+      );
+    }
+
+    const { authMod } = fb.sdk;
+    const provider = new authMod.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    try {
+      const result = await authMod.signInWithPopup(fb.auth, provider);
+      await result.user.getIdToken(true);
+      fb.currentUser = normalizeFirebaseUser(result.user);
+      await syncUserProfileFromCloud(result.user);
+      dispatchAuthChanged();
+      return fb.currentUser;
+    } catch (err) {
+      const code = err?.code || "";
+      if (code === "auth/popup-blocked") {
+        await authMod.signInWithRedirect(fb.auth, provider);
+        return null;
+      }
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        throw new Error("Google sign-in was cancelled. Please try again.");
+      }
+      if (code === "auth/unauthorized-domain") {
+        throw new Error(
+          "This website domain is not yet authorized for Google Sign-In in Firebase Auth."
+        );
+      }
+      throw new Error(err?.message || "Could not sign in with Google. Please try again.");
+    }
+  }
+
+  async function signOutAccount() {
+    await initFirebase();
+    fb.currentUser = null;
+    fb.userProfile = null;
+    try {
+      localStorage.removeItem(STORAGE_KEYS.USER_PROFILE);
+    } catch {}
+    if (fb.auth && fb.sdk?.authMod) {
+      await fb.sdk.authMod.signOut(fb.auth);
+    }
+    dispatchAuthChanged();
   }
 
   function safeParse(key, fallback) {
@@ -1087,7 +1565,13 @@
     return custom > 0 ? custom : single * 2;
   }
 
-  function getUnitConfig(product, plateOption = "single") {
+  function getHalfDozenPrice(product) {
+    const full = Number(product?.price || 0);
+    const custom = Number(product?.halfPrice);
+    return custom > 0 ? custom : Math.round(full / 2);
+  }
+
+  function getUnitConfig(product, sizeOption = "") {
     const unitType = String(product?.unitType || "pc").toLowerCase();
     const basePrice = Number(product?.price || 0);
     const baseUnit = Number(product?.baseUnit || 1) || 1;
@@ -1099,7 +1583,9 @@
         isKg: true,
         isPlate: false,
         isDozen: false,
-        plateOption: "",
+        hasChoices: false,
+        choices: [],
+        activeOption: "",
         step: 0.25,
         minQty: 0.25,
         unitPrice: perKgPrice,
@@ -1108,17 +1594,50 @@
     }
 
     if (unitType === "plate") {
-      const chosen = plateOption === "double" ? "double" : "single";
+      const allowDouble = product?.offerDoublePlate !== false;
+      const chosen = allowDouble && sizeOption === "double" ? "double" : "single";
+      const dblPrice = getDoublePlatePrice(product);
       return {
         unitType,
         isKg: false,
         isPlate: true,
         isDozen: false,
-        plateOption: chosen,
+        hasChoices: allowDouble,
+        choices: allowDouble
+          ? [
+              { key: "single", shortLabel: "Single", fullLabel: "Single Plate", unitSuffix: "/ single plate", price: basePrice },
+              { key: "double", shortLabel: "Double", fullLabel: "Double Plate", unitSuffix: "/ double plate", price: dblPrice }
+            ]
+          : [],
+        activeOption: chosen,
         step: 1,
         minQty: 1,
-        unitPrice: chosen === "double" ? getDoublePlatePrice(product) : basePrice,
-        minPrice: chosen === "double" ? getDoublePlatePrice(product) : basePrice
+        unitPrice: chosen === "double" ? dblPrice : basePrice,
+        minPrice: chosen === "double" ? dblPrice : basePrice
+      };
+    }
+
+    if (unitType === "dozen") {
+      const allowHalf = product?.offerHalfDozen !== false;
+      const chosen = allowHalf && sizeOption === "half" ? "half" : "full";
+      const halfPrice = getHalfDozenPrice(product);
+      return {
+        unitType,
+        isKg: false,
+        isPlate: false,
+        isDozen: true,
+        hasChoices: allowHalf,
+        choices: allowHalf
+          ? [
+              { key: "half", shortLabel: "Half (6 pcs)", fullLabel: "Half Dozen (6 pcs)", unitSuffix: "/ half dozen", price: halfPrice },
+              { key: "full", shortLabel: "Full (12 pcs)", fullLabel: "Full Dozen (12 pcs)", unitSuffix: "/ dozen", price: basePrice }
+            ]
+          : [],
+        activeOption: chosen,
+        step: 1,
+        minQty: 1,
+        unitPrice: chosen === "half" ? halfPrice : basePrice,
+        minPrice: chosen === "half" ? halfPrice : basePrice
       };
     }
 
@@ -1126,8 +1645,10 @@
       unitType,
       isKg: false,
       isPlate: false,
-      isDozen: unitType === "dozen",
-      plateOption: "",
+      isDozen: false,
+      hasChoices: false,
+      choices: [],
+      activeOption: "",
       step: 1,
       minQty: 1,
       unitPrice: basePrice,
@@ -1135,7 +1656,7 @@
     };
   }
 
-  function formatQuantityDisplay(product, qty, plateOption = "single") {
+  function formatQuantityDisplay(product, qty, sizeOption = "") {
     const unitType = String(product?.unitType || "pc").toLowerCase();
     const n = Number(qty || 0);
 
@@ -1148,21 +1669,26 @@
 
     if (unitType === "plate") {
       const count = Math.max(1, Math.round(n));
-      const sizeLabel = plateOption === "double" ? "Double" : "Single";
+      const cfg = getUnitConfig(product, sizeOption);
+      const sizeLabel = cfg.activeOption === "double" ? "Double" : "Single";
       return `${count} ${sizeLabel} ${count === 1 ? "Plate" : "Plates"}`;
     }
 
     if (unitType === "dozen") {
       const count = Math.max(1, Math.round(n));
-      return `${count} ${count === 1 ? "dozen" : "dozens"} (${count * 12} pcs)`;
+      const cfg = getUnitConfig(product, sizeOption);
+      if (cfg.activeOption === "half") {
+        return `${count} Half Dozen (${count * 6} pcs)`;
+      }
+      return `${count} ${count === 1 ? "Full Dozen" : "Dozens"} (${count * 12} pcs)`;
     }
 
     const totalUnits = (Number(product?.baseUnit) || 1) * Math.max(1, Math.round(n));
     return `${totalUnits} ${product?.unitType || "pc"}`;
   }
 
-  function getCartKey(productId, plateOption = "") {
-    return plateOption ? `${productId}::${plateOption}` : productId;
+  function getCartKey(productId, sizeOption = "") {
+    return sizeOption ? `${productId}::${sizeOption}` : productId;
   }
 
   function normalizeCartQty(product, rawQty) {
@@ -1181,24 +1707,30 @@
         const product = getProductById(entry.id);
         if (!product || product.visible === false || product.inStock === false) return null;
 
-        const isPlate = String(product.unitType || "").toLowerCase() === "plate";
-        const plateOption = isPlate
-          ? entry.plateOption === "double"
-            ? "double"
-            : "single"
-          : "";
-        const cfg = getUnitConfig(product, plateOption);
+        const cfg = getUnitConfig(product, entry.plateOption || "");
+        const sizeOption = cfg.activeOption;
         const qty = normalizeCartQty(product, entry.qty);
         const lineTotal = Math.round(cfg.unitPrice * qty);
-        const key = getCartKey(product.id, plateOption);
+        const key = getCartKey(product.id, sizeOption);
+
+        let displayName = product.name;
+        let subUnitSuffix = "each";
+        if (cfg.isPlate) {
+          displayName = `${product.name} (${sizeOption === "double" ? "Double" : "Single"} Plate)`;
+          subUnitSuffix = `/ ${sizeOption} plate`;
+        } else if (cfg.isDozen) {
+          displayName = `${product.name} (${sizeOption === "half" ? "Half Dozen" : "Full Dozen"})`;
+          subUnitSuffix = sizeOption === "half" ? "/ half dozen" : "/ dozen";
+        } else if (cfg.isKg) {
+          subUnitSuffix = "/ kg";
+        }
 
         return {
           key,
           id: product.id,
           name: product.name,
-          displayName: isPlate
-            ? `${product.name} (${plateOption === "double" ? "Double" : "Single"} Plate)`
-            : product.name,
+          displayName,
+          subUnitSuffix,
           urduName: product.urduName || "",
           price: cfg.unitPrice,
           baseUnit: product.baseUnit,
@@ -1207,11 +1739,11 @@
           isKg: cfg.isKg,
           isPlate: cfg.isPlate,
           isDozen: cfg.isDozen,
-          plateOption,
+          plateOption: sizeOption,
           step: cfg.step,
           minQty: cfg.minQty,
           qty,
-          unitText: formatQuantityDisplay(product, qty, plateOption),
+          unitText: formatQuantityDisplay(product, qty, sizeOption),
           lineTotal,
           img: product.img,
           variant: product.variant,
@@ -1236,11 +1768,11 @@
     global.dispatchEvent(new CustomEvent("parsa:cart-updated", { detail: getCartSummary() }));
   }
 
-  function findRawCartIndex(cart, keyOrId, plateOption = "") {
+  function findRawCartIndex(cart, keyOrId, sizeOption = "") {
     if (!keyOrId) return -1;
     let idx = cart.findIndex((item) => (item.key || item.id) === keyOrId);
-    if (idx === -1 && plateOption) {
-      const fullKey = getCartKey(keyOrId, plateOption);
+    if (idx === -1 && sizeOption) {
+      const fullKey = getCartKey(keyOrId, sizeOption);
       idx = cart.findIndex((item) => (item.key || item.id) === fullKey);
     }
     if (idx === -1) {
@@ -1249,31 +1781,26 @@
     return idx;
   }
 
-  function addToCart(productId, qty, note = "", plateOption = "") {
+  function addToCart(productId, qty, note = "", sizeOption = "") {
     const product = getProductById(productId);
     if (!product || product.inStock === false) return null;
 
-    const isPlate = String(product.unitType || "").toLowerCase() === "plate";
-    const resolvedPlate = isPlate
-      ? plateOption === "double"
-        ? "double"
-        : "single"
-      : "";
-    const cfg = getUnitConfig(product, resolvedPlate);
-    const key = getCartKey(productId, resolvedPlate);
+    const cfg = getUnitConfig(product, sizeOption);
+    const resolvedOption = cfg.activeOption;
+    const key = getCartKey(productId, resolvedOption);
     const addQty =
       qty === undefined || qty === null
         ? cfg.minQty
         : normalizeCartQty(product, qty);
 
     const cart = safeParse(STORAGE_KEYS.CART, []);
-    const existingIdx = findRawCartIndex(cart, key, resolvedPlate);
+    const existingIdx = findRawCartIndex(cart, key, resolvedOption);
 
     if (existingIdx > -1) {
       const nextRaw = Number(cart[existingIdx].qty || 0) + addQty;
       cart[existingIdx].qty = normalizeCartQty(product, nextRaw);
       cart[existingIdx].key = key;
-      cart[existingIdx].plateOption = resolvedPlate;
+      cart[existingIdx].plateOption = resolvedOption;
       if (note && note.trim()) {
         cart[existingIdx].note = note.trim();
       }
@@ -1281,20 +1808,29 @@
       cart.push({
         key,
         id: productId,
-        plateOption: resolvedPlate,
+        plateOption: resolvedOption,
         qty: addQty,
         note: (note || "").trim()
       });
     }
     saveCart(cart);
-    return getCart().find((i) => i.key === key);
+    const addedItem = getCart().find((i) => i.key === key);
+    if (addedItem) {
+      trackEvent("AddToCart", {
+        content_ids: [productId],
+        content_name: product.name,
+        value: addedItem.lineTotal,
+        currency: "PKR"
+      });
+    }
+    return addedItem;
   }
 
-  function stepCartQty(keyOrId, direction, plateOption = "") {
+  function stepCartQty(keyOrId, direction, sizeOption = "") {
     const cart = safeParse(STORAGE_KEYS.CART, []);
-    const idx = findRawCartIndex(cart, keyOrId, plateOption);
+    const idx = findRawCartIndex(cart, keyOrId, sizeOption);
     if (idx === -1) {
-      if (direction > 0) return addToCart(keyOrId, undefined, "", plateOption);
+      if (direction > 0) return addToCart(keyOrId, undefined, "", sizeOption);
       return null;
     }
 
@@ -1305,7 +1841,7 @@
       return null;
     }
 
-    const cfg = getUnitConfig(product, cart[idx].plateOption || plateOption);
+    const cfg = getUnitConfig(product, cart[idx].plateOption || sizeOption);
     const delta = direction > 0 ? cfg.step : -cfg.step;
     const nextQty = Number((Number(cart[idx].qty || cfg.minQty) + delta).toFixed(4));
 
@@ -1369,30 +1905,198 @@
     return { items, totalCount, subtotal };
   }
 
-  function calculateCheckoutTotals(fulfillmentType = "delivery", areaId = "jinnah-garden") {
-    const { items, totalCount, subtotal } = getCartSummary();
-    const settings = getSettings();
-    let deliveryFee = 0;
-
-    if (fulfillmentType === "delivery" && totalCount > 0) {
-      const area = settings.deliveryAreas.find((a) => a.id === areaId) || settings.deliveryAreas[0];
-      const baseFee = area ? Number(area.fee) : 150;
-      deliveryFee = subtotal >= settings.freeDeliveryAbove ? 0 : baseFee;
+  function evaluatePromoCode(rawCode, subtotal, fulfillmentType = "delivery", baseDeliveryFee = 0) {
+    const clean = String(rawCode || "").trim().toUpperCase();
+    if (!clean) {
+      return { valid: false, code: "", discount: 0, freeDelivery: false, message: "" };
     }
 
-    const total = subtotal + deliveryFee;
+    const list = Array.isArray(getSettings().promoCodes) ? getSettings().promoCodes : [];
+    const match = list.find(
+      (p) => p && p.active !== false && String(p.code || "").trim().toUpperCase() === clean
+    );
+
+    if (!match) {
+      return {
+        valid: false,
+        code: clean,
+        discount: 0,
+        freeDelivery: false,
+        message: `Promo code "${clean}" is invalid or expired.`
+      };
+    }
+
+    const minReq = Number(match.minOrder) || 0;
+    if (subtotal < minReq) {
+      return {
+        valid: false,
+        code: clean,
+        discount: 0,
+        freeDelivery: false,
+        message: `Add ${formatPKR(minReq - subtotal)} more to use code ${clean} (Min ${formatPKR(minReq)}).`
+      };
+    }
+
+    const type = String(match.type || "flat").toLowerCase();
+    const val = Math.max(0, Number(match.value) || 0);
+    let discount = 0;
+    let freeDelivery = false;
+
+    if (type === "free_delivery") {
+      if (fulfillmentType === "pickup") {
+        return {
+          valid: false,
+          code: clean,
+          discount: 0,
+          freeDelivery: false,
+          message: "Self-Pickup already has FREE delivery!"
+        };
+      }
+      freeDelivery = true;
+      return {
+        valid: true,
+        code: clean,
+        discount: 0,
+        freeDelivery: true,
+        label: match.label || "Free Delivery",
+        message: `${clean} applied — FREE Delivery unlocked!`
+      };
+    }
+
+    if (type === "percent") {
+      discount = Math.round((subtotal * Math.min(90, val)) / 100);
+    } else {
+      discount = Math.round(val);
+    }
+
+    // Never allow total after discount + deliveryFee to drop below PKR 1
+    const maxSafeDiscount = Math.max(0, subtotal + baseDeliveryFee - 1);
+    discount = Math.min(discount, subtotal, maxSafeDiscount);
+
+    return {
+      valid: discount > 0,
+      code: clean,
+      discount,
+      freeDelivery: false,
+      label: match.label || `${formatPKR(discount)} Off`,
+      message: `${clean} applied! You saved ${formatPKR(discount)}.`
+    };
+  }
+
+  function calculateCheckoutTotals(fulfillmentType = "delivery", areaId = "jinnah-garden", rawPromoCode = "") {
+    const { items, totalCount, subtotal } = getCartSummary();
+    const settings = getSettings();
+    const area = settings.deliveryAreas.find((a) => a.id === areaId) || settings.deliveryAreas[0];
+    const standardDeliveryFee = area ? Number(area.fee) : 150;
+    const freeThreshold = Math.max(1, Number(settings.freeDeliveryAbove) || 2500);
+    const remainingForFree = Math.max(0, freeThreshold - subtotal);
+    const freeProgressPercent = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
+
+    let deliveryFee = 0;
+    if (fulfillmentType === "delivery" && totalCount > 0) {
+      deliveryFee = subtotal >= freeThreshold ? 0 : standardDeliveryFee;
+    }
+
+    const promoResult = evaluatePromoCode(rawPromoCode, subtotal, fulfillmentType, deliveryFee);
+    if (promoResult.valid && promoResult.freeDelivery) {
+      deliveryFee = 0;
+    }
+
+    const discount = promoResult.valid ? promoResult.discount : 0;
+    const total = Math.max(0, subtotal - discount + deliveryFee);
     const meetsMinimum = subtotal >= settings.minimumOrder;
 
     return {
       items,
       totalCount,
       subtotal,
+      discount,
+      promoCode: promoResult.valid ? promoResult.code : "",
+      promoResult,
       deliveryFee,
+      standardDeliveryFee,
       total,
       minimumOrder: settings.minimumOrder,
       meetsMinimum,
-      amountForFreeDelivery: Math.max(0, settings.freeDeliveryAbove - subtotal)
+      freeDeliveryAbove: freeThreshold,
+      amountForFreeDelivery: remainingForFree,
+      freeProgressPercent,
+      unlockedFreeDelivery: fulfillmentType === "delivery" && totalCount > 0 && remainingForFree === 0
     };
+  }
+
+  function getOrderBumpCandidates(maxCount = 2, activeBumpKeys = []) {
+    const cart = getCart();
+    const inCartIds = new Set(cart.map((c) => c.id));
+    const bumpSet = new Set(activeBumpKeys || []);
+    const available = getProducts().filter((p) => p.inStock !== false);
+
+    // Preferred pairing add-ons (high satisfaction + boosts order toward Free Delivery)
+    const pairingSpecs = [
+      {
+        id: "makhan-jalebi",
+        plateOption: "",
+        tag: "Sweet Pairing",
+        pitch: "Add 250g hot crispy Makhan Jalebi to end your snack on a sweet note!"
+      },
+      {
+        id: "gol-gappe",
+        plateOption: "half",
+        tag: "Customer Favorite",
+        pitch: "Add 6 crispy Gol Gappe with chilled khatta & meetha pani."
+      },
+      {
+        id: "frozen-samosa",
+        plateOption: "",
+        tag: "Stock Freezer",
+        pitch: "Keep 12 ready-to-fry Frozen Samosas in your freezer for guests!"
+      },
+      {
+        id: "chicken-roll",
+        plateOption: "",
+        tag: "Crispy Add-On",
+        pitch: "Toss in a hot Chicken Veg Roll fried fresh in Dalda."
+      },
+      {
+        id: "shakar-paray",
+        plateOption: "",
+        tag: "Tea-Time Crunch",
+        pitch: "Add 250g crunchy Shakarpare for evening chai."
+      }
+    ];
+
+    const results = [];
+    for (const spec of pairingSpecs) {
+      if (results.length >= maxCount) break;
+      const product = available.find((p) => p.id === spec.id);
+      if (!product) continue;
+
+      const cfg = getUnitConfig(product, spec.plateOption);
+      const bumpKey = getCartKey(product.id, cfg.activeOption);
+      const matchingCart = cart.find((c) => c.key === bumpKey);
+      // Skip items already in cart unless added/toggled through the Order Bump
+      if (inCartIds.has(product.id) && !bumpSet.has(bumpKey)) continue;
+
+      const bumpQty = cfg.minQty;
+      const bumpPrice = Math.round(cfg.unitPrice * bumpQty);
+      const unitText = formatQuantityDisplay(product, bumpQty, cfg.activeOption);
+
+      results.push({
+        id: product.id,
+        key: bumpKey,
+        plateOption: cfg.activeOption,
+        name: product.name,
+        img: product.img,
+        qty: bumpQty,
+        bumpPrice,
+        unitText,
+        tag: spec.tag,
+        pitch: spec.pitch,
+        added: Boolean(matchingCart)
+      });
+    }
+
+    return results;
   }
 
   function getFavorites() {
@@ -1408,6 +2112,9 @@
       favs.push(productId);
     }
     safeSave(STORAGE_KEYS.FAVORITES, favs);
+    if (typeof CustomEvent !== "undefined" && typeof global.dispatchEvent === "function") {
+      global.dispatchEvent(new CustomEvent("parsa:favorites-updated", { detail: { count: favs.length } }));
+    }
     return idx === -1;
   }
 
@@ -1473,10 +2180,40 @@
     return json.data?.display_url || json.data?.url;
   }
 
+  function formatAddressSegment(prefix, rawVal) {
+    const v = String(rawVal || "").trim();
+    if (!v) return "";
+    const lower = v.toLowerCase();
+    const pLower = prefix.toLowerCase();
+    if (
+      lower.startsWith(pLower) ||
+      (pLower === "house" && /^(flat|apt|apartment|plot|home|h\.?|#)/i.test(lower)) ||
+      (pLower === "street" && /^(st\.?|lane|road|rd\.?|gali)/i.test(lower)) ||
+      (pLower === "block" && /^(blk|phase|sector)/i.test(lower))
+    ) {
+      return v;
+    }
+    return `${prefix} ${v}`;
+  }
+
+  function buildFormattedAddress({ houseNumber, street, block, address } = {}) {
+    const h = formatAddressSegment("House", houseNumber);
+    const s = formatAddressSegment("Street", street);
+    const b = formatAddressSegment("Block", block);
+    const parts = [h, s, b].filter(Boolean);
+    if (parts.length > 0) return parts.join(", ");
+    return String(address || "").trim();
+  }
+
   async function submitOrder(payload) {
     await initFirebase();
 
-    const totals = calculateCheckoutTotals(payload.fulfillmentType, payload.areaId);
+    const account = getCurrentUser();
+    if (!account || !fb.auth?.currentUser || fb.auth.currentUser.isAnonymous) {
+      throw new Error("Please sign in with Google before placing an order.");
+    }
+
+    const totals = calculateCheckoutTotals(payload.fulfillmentType, payload.areaId, payload.promoCode || "");
     if (totals.items.length === 0) {
       throw new Error("Your cart is empty.");
     }
@@ -1498,7 +2235,8 @@
     let screenshotUrl = payload.screenshotDataUrl || "";
     let savedToCloud = false;
 
-    const uid = fb.active && fb.auth?.currentUser ? fb.auth.currentUser.uid : "local-guest";
+    const uid = account.uid;
+    const formattedAddress = buildFormattedAddress(payload);
 
     if (fb.active && payload.screenshotDataUrl) {
       try {
@@ -1523,7 +2261,9 @@
       ],
       customer: {
         name: payload.name.trim(),
-        phone: payload.phone.trim()
+        phone: payload.phone.trim(),
+        email: account.email || "",
+        photoUrl: account.photoUrl || ""
       },
       fulfillmentType: payload.fulfillmentType,
       delivery:
@@ -1531,7 +2271,10 @@
           ? {
               areaId: areaObj.id,
               areaName: areaObj.name,
-              address: payload.address.trim(),
+              address: formattedAddress,
+              block: (payload.block || "").trim(),
+              street: (payload.street || "").trim(),
+              houseNumber: (payload.houseNumber || "").trim(),
               landmark: (payload.landmark || "").trim(),
               gpsLink: payload.gpsLink || ""
             }
@@ -1539,10 +2282,14 @@
               areaId: "pickup",
               areaName: "Self-Pickup",
               address: getSettings().pickupAddress,
+              block: "",
+              street: "",
+              houseNumber: "",
               landmark: "",
               gpsLink: ""
             },
       notes: (payload.notes || "").trim(),
+      ...(payload.scheduledSlot ? { scheduledSlot: String(payload.scheduledSlot).trim().slice(0, 80) } : {}),
       payment: {
         method: payload.paymentMethod,
         channel: payload.transferChannel || "",
@@ -1562,6 +2309,8 @@
       pricing: {
         subtotal: totals.subtotal,
         deliveryFee: totals.deliveryFee,
+        ...(totals.discount > 0 ? { discount: totals.discount } : {}),
+        ...(totals.promoCode ? { promoCode: totals.promoCode } : {}),
         total: totals.total,
         currency: "PKR"
       },
@@ -1570,13 +2319,83 @@
 
     if (fb.active && fb.db && fb.sdk) {
       const { fsMod } = fb.sdk;
+      // Ensure Firestore receives the signed-in Google ID token (never a stale anonymous token)
+      try {
+        await fb.auth.currentUser.getIdToken(true);
+      } catch (tokErr) {
+        console.warn("Token refresh warning before order submit:", tokErr?.message || tokErr);
+      }
+      const cleanSubtotal = Math.round(Number(totals.subtotal) || 0);
+      const cleanDeliveryFee = Math.round(Number(totals.deliveryFee) || 0);
+      const cleanDiscount = Math.round(Number(totals.discount) || 0);
+      const cleanTotal = Math.max(1, cleanSubtotal - cleanDiscount + cleanDeliveryFee);
+
+      baseOrderFields.pricing = {
+        subtotal: cleanSubtotal,
+        deliveryFee: cleanDeliveryFee,
+        ...(cleanDiscount > 0 ? { discount: cleanDiscount } : {}),
+        ...(totals.promoCode ? { promoCode: totals.promoCode } : {}),
+        total: cleanTotal,
+        currency: "PKR"
+      };
+
       const cloudOrder = {
         ...baseOrderFields,
         createdAt: fsMod.serverTimestamp(),
         updatedAt: fsMod.serverTimestamp()
       };
-      await fsMod.setDoc(fsMod.doc(fb.db, "orders", orderNumber), cloudOrder);
-      savedToCloud = true;
+      try {
+        await fsMod.setDoc(fsMod.doc(fb.db, "orders", orderNumber), cloudOrder);
+        savedToCloud = true;
+      } catch (writeErr) {
+        let signInProv = "unknown";
+        try {
+          const tokRes = await fb.auth?.currentUser?.getIdTokenResult();
+          signInProv = tokRes?.signInProvider || "none";
+        } catch {}
+        const diag = {
+          code: writeErr?.code,
+          message: writeErr?.message,
+          uid,
+          authUid: fb.auth?.currentUser?.uid,
+          isAnonymous: fb.auth?.currentUser?.isAnonymous,
+          signInProvider: signInProv,
+          email: fb.auth?.currentUser?.email,
+          customer: {
+            nameLen: baseOrderFields.customer.name.length,
+            phoneLen: baseOrderFields.customer.phone.length,
+            emailLen: baseOrderFields.customer.email.length,
+            photoLen: baseOrderFields.customer.photoUrl.length
+          },
+          delivery: baseOrderFields.delivery,
+          payment: baseOrderFields.payment,
+          pricing: baseOrderFields.pricing,
+          itemsCount: baseOrderFields.items.length
+        };
+        console.error("Order Firestore write failed JSON:", JSON.stringify(diag));
+        if (writeErr?.code === "permission-denied") {
+          throw new Error(
+            `Permission denied (${writeErr.message || "code: permission-denied"} | provider: ${signInProv} | anon: ${fb.auth?.currentUser?.isAnonymous}).`
+          );
+        }
+        throw writeErr;
+      }
+    }
+
+    if (payload.saveAddressToProfile !== false) {
+      await saveUserProfile({
+        displayName: payload.name.trim(),
+        phone: payload.phone.trim(),
+        ...(payload.fulfillmentType === "delivery"
+          ? {
+              areaId: areaObj.id,
+              block: (payload.block || "").trim(),
+              street: (payload.street || "").trim(),
+              houseNumber: (payload.houseNumber || "").trim(),
+              landmark: (payload.landmark || "").trim()
+            }
+          : {})
+      });
     }
 
     const localOrderRecord = {
@@ -1591,15 +2410,160 @@
     safeSave(STORAGE_KEYS.ORDERS, orders.slice(0, 25));
 
     clearCart();
+    trackEvent("Purchase", {
+      transaction_id: orderNumber,
+      value: totals.total,
+      currency: "PKR",
+      num_items: totals.totalCount
+    });
     return localOrderRecord;
   }
 
+  function reorderFromOrder(order) {
+    if (!order || !Array.isArray(order.items)) {
+      return { addedCount: 0, skippedNames: [] };
+    }
+    let addedCount = 0;
+    const skippedNames = [];
+
+    order.items.forEach((line) => {
+      const product = getProductById(line.id);
+      if (!product || product.visible === false || product.inStock === false) {
+        skippedNames.push(line.name || line.id);
+        return;
+      }
+      let sizeOption = "";
+      const lowerName = String(line.name || "").toLowerCase();
+      if (product.unitType === "plate" && lowerName.includes("double")) {
+        sizeOption = "double";
+      } else if (product.unitType === "dozen" && lowerName.includes("half")) {
+        sizeOption = "half";
+      }
+      const added = addToCart(product.id, Number(line.qty) || 1, line.note || "", sizeOption);
+      if (added) addedCount++;
+    });
+
+    return { addedCount, skippedNames };
+  }
+
+  async function submitCateringInquiry(payload) {
+    await initFirebase();
+    const inquiryId = `CAT-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-3)}`;
+    const uid = fb.auth?.currentUser?.uid || "local-guest";
+    const cleanRecord = {
+      inquiryId,
+      customerUid: uid,
+      name: String(payload.name || "").trim(),
+      phone: String(payload.phone || "").trim(),
+      eventType: String(payload.eventType || "Office / Family Event").trim(),
+      guestCount: Math.max(10, Math.min(5000, Math.round(Number(payload.guestCount) || 25))),
+      eventDate: String(payload.eventDate || "").trim(),
+      areaName: String(payload.areaName || "Islamabad").trim(),
+      notes: String(payload.notes || "").trim(),
+      status: "new"
+    };
+
+    if (fb.active && fb.db && fb.sdk) {
+      const { fsMod } = fb.sdk;
+      await fsMod.setDoc(fsMod.doc(fb.db, "catering_inquiries", inquiryId), {
+        ...cleanRecord,
+        createdAt: fsMod.serverTimestamp()
+      });
+    }
+
+    trackEvent("Lead", {
+      content_name: cleanRecord.eventType,
+      value: cleanRecord.guestCount,
+      currency: "PKR"
+    });
+    return { ...cleanRecord, createdAt: new Date().toISOString() };
+  }
+
+  const analyticsState = {
+    initializedMetaId: "",
+    initializedGa4Id: ""
+  };
+
+  function initAnalyticsFromSettings() {
+    if (typeof document === "undefined") return;
+    const cfgAnalytics = global.PARSA_CONFIG?.analytics || {};
+    const liveAnalytics = getSettings().analytics || {};
+    const metaPixelId = String(liveAnalytics.metaPixelId || cfgAnalytics.metaPixelId || "").trim();
+    const ga4Id = String(liveAnalytics.ga4Id || cfgAnalytics.ga4Id || "").trim();
+
+    if (metaPixelId && analyticsState.initializedMetaId !== metaPixelId) {
+      analyticsState.initializedMetaId = metaPixelId;
+      if (!global.fbq) {
+        !(function (f, b, e, v, n, t, s) {
+          if (f.fbq) return;
+          n = f.fbq = function () {
+            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n;
+          n.push = n;
+          n.loaded = !0;
+          n.version = "2.0";
+          n.queue = [];
+          t = b.createElement(e);
+          t.async = !0;
+          t.src = v;
+          s = b.getElementsByTagName(e)[0];
+          s?.parentNode?.insertBefore(t, s);
+        })(global, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+      }
+      try {
+        global.fbq("init", metaPixelId);
+        global.fbq("track", "PageView");
+      } catch {}
+    }
+
+    if (ga4Id && analyticsState.initializedGa4Id !== ga4Id) {
+      analyticsState.initializedGa4Id = ga4Id;
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`;
+      document.head?.appendChild(script);
+      global.dataLayer = global.dataLayer || [];
+      global.gtag =
+        global.gtag ||
+        function () {
+          global.dataLayer.push(arguments);
+        };
+      try {
+        global.gtag("js", new Date());
+        global.gtag("config", ga4Id);
+      } catch {}
+    }
+  }
+
+  function trackEvent(eventName, params = {}) {
+    try {
+      if (typeof global.fbq === "function") {
+        global.fbq("track", eventName, params);
+      }
+      if (typeof global.gtag === "function") {
+        const gaMap = {
+          ViewContent: "view_item",
+          AddToCart: "add_to_cart",
+          InitiateCheckout: "begin_checkout",
+          Purchase: "purchase",
+          Lead: "generate_lead"
+        };
+        global.gtag("event", gaMap[eventName] || eventName, params);
+      }
+    } catch {}
+  }
+
   function getOrders() {
-    return safeParse(STORAGE_KEYS.ORDERS, []);
+    const account = getCurrentUser();
+    if (!account) return [];
+    return safeParse(STORAGE_KEYS.ORDERS, []).filter(
+      (o) => o && o.customerUid === account.uid
+    );
   }
 
   function getOrderById(orderId) {
-    if (!orderId) return null;
+    if (!orderId || !isSignedIn()) return null;
     const clean = orderId.trim().toUpperCase();
     return getOrders().find((o) => o.orderId.toUpperCase() === clean) || null;
   }
@@ -1610,10 +2574,76 @@
     return ts;
   }
 
+  function normalizeOrderDoc(data) {
+    return {
+      ...data,
+      createdAt: normalizeOrderTimestamp(data.createdAt),
+      updatedAt: normalizeOrderTimestamp(data.updatedAt)
+    };
+  }
+
+  async function watchAccountOrders(onUpdate) {
+    await initFirebase();
+    const account = getCurrentUser();
+    if (!account) {
+      onUpdate([]);
+      return () => {};
+    }
+
+    const localOrders = getOrders();
+    if (localOrders.length > 0) {
+      onUpdate(localOrders);
+    }
+
+    if (fb.active && fb.db && fb.sdk) {
+      const { fsMod } = fb.sdk;
+      const q = fsMod.query(
+        fsMod.collection(fb.db, "orders"),
+        fsMod.where("customerUid", "==", account.uid)
+      );
+      return fsMod.onSnapshot(
+        q,
+        (snap) => {
+          const cloudOrders = [];
+          snap.forEach((docSnap) => {
+            cloudOrders.push(normalizeOrderDoc(docSnap.data()));
+          });
+          cloudOrders.sort(
+            (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+
+          const otherAccountLocal = safeParse(STORAGE_KEYS.ORDERS, []).filter(
+            (o) => o && o.customerUid !== account.uid
+          );
+          safeSave(
+            STORAGE_KEYS.ORDERS,
+            [...cloudOrders.slice(0, 25), ...otherAccountLocal.slice(0, 15)]
+          );
+          onUpdate(cloudOrders);
+        },
+        (err) => {
+          console.warn("Account orders listener warning:", err.message);
+          onUpdate(getOrders());
+        }
+      );
+    }
+
+    return () => {};
+  }
+
   async function watchOrder(orderId, onUpdate) {
     await initFirebase();
+    const account = getCurrentUser();
+    if (!account) {
+      onUpdate(null, { reason: "auth_required" });
+      return () => {};
+    }
+
     const cleanId = (orderId || "").trim().toUpperCase();
-    if (!cleanId) return () => {};
+    if (!cleanId) {
+      onUpdate(null, { reason: "empty" });
+      return () => {};
+    }
 
     const localCopy = getOrderById(cleanId);
     if (localCopy) onUpdate(localCopy);
@@ -1625,19 +2655,178 @@
         (docSnap) => {
           if (docSnap.exists()) {
             const data = docSnap.data();
-            const normalized = {
-              ...data,
-              createdAt: normalizeOrderTimestamp(data.createdAt),
-              updatedAt: normalizeOrderTimestamp(data.updatedAt)
-            };
-            onUpdate(normalized);
+            if (data.customerUid !== account.uid) {
+              onUpdate(null, { reason: "forbidden" });
+              return;
+            }
+            onUpdate(normalizeOrderDoc(data));
+          } else if (!localCopy) {
+            onUpdate(null, { reason: "not_found" });
           }
         },
-        (err) => console.warn("Order watch warning:", err.message)
+        (err) => {
+          console.warn("Order watch warning:", err.message);
+          if (!localCopy) {
+            onUpdate(null, { reason: "denied_or_missing", message: err.message });
+          }
+        }
       );
     }
 
     return () => {};
+  }
+
+  function getReviews() {
+    return Array.isArray(catalogState.reviews) ? catalogState.reviews : [];
+  }
+
+  function getReviewsForProduct(product) {
+    const all = getReviews().filter((r) => r && r.visible !== false);
+    if (!product || !product.name) {
+      return { matching: [], fallback: all.slice(0, 3), allCount: all.length };
+    }
+    const cleanName = String(product.name).trim().toLowerCase();
+    const matching = all.filter((r) => {
+      const summary = String(r.itemsSummary || "").toLowerCase();
+      return summary.includes(cleanName);
+    });
+    const matchedIds = new Set(matching.map((r) => r.orderId));
+    const fallback = all.filter((r) => !matchedIds.has(r.orderId)).slice(0, 3);
+    return {
+      matching,
+      fallback,
+      allCount: all.length
+    };
+  }
+
+  function hasReviewedOrder(orderId) {
+    if (!orderId) return false;
+    const clean = String(orderId).trim().toUpperCase();
+    return getReviews().some((r) => String(r.orderId || "").toUpperCase() === clean);
+  }
+
+  function maskGoogleEmail(email) {
+    const clean = String(email || "").trim();
+    if (!clean.includes("@")) return "Verified Google Account";
+    const [local, domain] = clean.split("@");
+    if (local.length <= 2) return `${local[0] || "*"}***@${domain}`;
+    if (local.length <= 5) return `${local.slice(0, 2)}***@${domain}`;
+    return `${local.slice(0, 2)}***${local.slice(-2)}@${domain}`;
+  }
+
+  function getProductNutritionAndPortion(product, qty = 1, sizeOption = "") {
+    const cfg = getUnitConfig(product, sizeOption);
+    const cats = Array.isArray(product?.categories) ? product.categories : [];
+    const nameLower = String(product?.name || "").toLowerCase();
+
+    const isSweet = cats.includes("sweets") || cats.includes("juices") || /jalebi|halwa|barfi|laddu|kalakand|shake|juice|shakar/.test(nameLower);
+    const isSpicy = /chaat|chana|gol gap|pakor|samosa|roll|chane|shami|kabab/.test(nameLower);
+
+    let spiceLabel = "Balanced Savory";
+    let spiceLevel = 1;
+    if (isSweet) {
+      spiceLabel = "Sweet & Mild";
+      spiceLevel = 0;
+    } else if (/chaat|gol gap|pakor|chane/.test(nameLower)) {
+      spiceLabel = "Zesty Medium-Spicy";
+      spiceLevel = 2;
+    } else if (isSpicy) {
+      spiceLabel = "Mild-Medium Spice";
+      spiceLevel = 2;
+    }
+
+    let servesText = "1–2 people";
+    let approxPieces = "";
+    if (cfg.isKg) {
+      const grams = Math.round(Number(qty || 0.25) * 1000);
+      const peopleMin = Math.max(1, Math.round(grams / 220));
+      const peopleMax = Math.max(peopleMin + 1, Math.round(grams / 140));
+      servesText = `${peopleMin}–${peopleMax} people`;
+      approxPieces = `${grams}g fresh weight`;
+    } else if (cfg.isDozen) {
+      const pcs = (cfg.activeOption === "half" ? 6 : 12) * Math.max(1, Math.round(qty || 1));
+      const people = Math.max(1, Math.round(pcs / 6));
+      servesText = `${people}–${people + 1} people`;
+      approxPieces = `${pcs} crisp pieces`;
+    } else if (cfg.isPlate) {
+      const plates = Math.max(1, Math.round(qty || 1));
+      const mult = cfg.activeOption === "double" ? 2 : 1;
+      const servings = plates * mult;
+      servesText = servings === 1 ? "1 person (filling)" : `${servings}–${servings + 1} people`;
+      approxPieces = cfg.activeOption === "double" ? `${plates} Double Plate${plates > 1 ? "s" : ""}` : `${plates} Single Plate${plates > 1 ? "s" : ""}`;
+    } else {
+      const count = Math.max(1, Math.round(qty || 1));
+      servesText = count <= 2 ? "1–2 people" : `${Math.ceil(count / 2)}–${count} people`;
+      approxPieces = `${count} ${product?.unitType || "item"}${count > 1 ? "s" : ""}`;
+    }
+
+    const ingredients = isSweet
+      ? ["Fine Flour / Besan", "Pure Cane Sugar / Milk", "Dalda Banaspati", "Fresh Cardamom"]
+      : ["Fresh Daily Ingredients", "Whole Roasted Spices", "Pure Dalda Banaspati", "Zero Reused Oil"];
+
+    return {
+      spiceLabel,
+      spiceLevel,
+      servesText,
+      approxPieces,
+      cookingOil: cats.includes("juices") ? "Freshly Pressed / Blended" : "100% Pure Dalda Banaspati",
+      prepTime: cats.includes("frozen") ? "Ready in 8 min fry" : "Made Fresh (~10 min)",
+      ingredients
+    };
+  }
+
+  async function submitOrderReview({ order, rating, comment }) {
+    await initFirebase();
+    const account = getCurrentUser();
+    if (!account || !fb.auth?.currentUser || fb.auth.currentUser.isAnonymous) {
+      throw new Error("Please sign in with Google to submit a verified review.");
+    }
+    if (!order || !order.orderId || order.status !== "delivered") {
+      throw new Error("Only delivered orders can be reviewed.");
+    }
+
+    const stars = Math.min(5, Math.max(1, Math.round(Number(rating) || 5)));
+    const cleanComment = String(comment || "").trim();
+    if (cleanComment.length < 5) {
+      throw new Error("Please write a short comment (at least 5 characters).");
+    }
+
+    const itemsSummary = (order.items || [])
+      .map((i) => i.name)
+      .filter(Boolean)
+      .join(", ")
+      .slice(0, 200);
+
+    const baseReview = {
+      orderId: order.orderId,
+      customerUid: account.uid,
+      customerName: (order.customer?.name || account.displayName || "Customer").slice(0, 60),
+      customerPhotoUrl: (account.photoUrl || "").slice(0, 500),
+      customerGoogleId: maskGoogleEmail(account.email).slice(0, 120),
+      areaName: (order.delivery?.areaName || "Islamabad").slice(0, 80),
+      rating: stars,
+      comment: cleanComment.slice(0, 350),
+      itemsSummary,
+      verifiedOrder: true,
+      visible: true
+    };
+
+    if (fb.active && fb.db && fb.sdk) {
+      const { fsMod } = fb.sdk;
+      await fsMod.setDoc(fsMod.doc(fb.db, "reviews", order.orderId), {
+        ...baseReview,
+        createdAt: fsMod.serverTimestamp()
+      });
+    }
+
+    const localEntry = { ...baseReview, createdAt: new Date().toISOString() };
+    catalogState.reviews = [
+      localEntry,
+      ...getReviews().filter((r) => r.orderId !== order.orderId)
+    ];
+    safeSave(STORAGE_KEYS.CLOUD_REVIEWS, catalogState.reviews.slice(0, 20));
+    global.dispatchEvent(new CustomEvent("parsa:reviews-updated"));
+    return localEntry;
   }
 
   function advanceDemoOrderStatus(orderId) {
@@ -1682,6 +2871,7 @@
   }
 
   if (typeof document !== "undefined") {
+    initAnalyticsFromSettings();
     initFirebase();
   }
 
@@ -1695,6 +2885,7 @@
     isShopOpenNow,
     formatTime12h,
     getDoublePlatePrice,
+    getHalfDozenPrice,
     getUnitConfig,
     formatQuantityDisplay,
     getCartKey,
@@ -1706,7 +2897,9 @@
     removeFromCart,
     clearCart,
     getCartSummary,
+    evaluatePromoCode,
     calculateCheckoutTotals,
+    getOrderBumpCandidates,
     getFavorites,
     toggleFavorite,
     isFavorite,
@@ -1714,10 +2907,33 @@
     uploadImageToImgBB,
     resolveImageUrl,
     cacheImageUrls,
+    getCurrentUser,
+    isSignedIn,
+    getUserProfile,
+    saveUserProfile,
+    getSavedAddresses,
+    upsertSavedAddress,
+    deleteSavedAddress,
+    setDefaultSavedAddress,
+    signInWithGoogle,
+    signOutAccount,
+    formatAddressSegment,
+    buildFormattedAddress,
     submitOrder,
+    reorderFromOrder,
+    submitCateringInquiry,
+    initAnalyticsFromSettings,
+    trackEvent,
     getOrders,
     getOrderById,
+    watchAccountOrders,
     watchOrder,
+    getReviews,
+    getReviewsForProduct,
+    maskGoogleEmail,
+    getProductNutritionAndPortion,
+    hasReviewedOrder,
+    submitOrderReview,
     advanceDemoOrderStatus,
     formatPKR
   };

@@ -85,6 +85,7 @@
       getFirestore,
       doc,
       setDoc,
+      deleteDoc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
@@ -182,6 +183,12 @@
           });
           log(`✔ [${i + 1}/${products.length}] ${item.name} — PKR ${item.price} ${item.unitLabel}`);
         }
+
+        // 3. Clean up merged Gol Gappe 6/12 docs if present
+        for (const oldId of ["gol-gappe-6", "gol-gappe-12"]) {
+          await deleteDoc(doc(db, "products", oldId));
+        }
+        log("✔ Cleaned up old gol-gappe-6 / gol-gappe-12 (merged into Gol Gappe dozen)");
 
         log("\n🎉 ALL DONE! All " + products.length + " menu items and shop settings are now live in Firebase Firestore.");
       } catch (err) {

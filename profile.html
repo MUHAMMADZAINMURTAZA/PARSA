@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile &amp; Saved Addresses | PARSA Refreshments</title>
+  <meta name="description" content="Manage your PARSA Refreshments Google profile, mobile number, and saved Home, Shop, and Office delivery addresses for 1-tap checkout in Islamabad.">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#b71c1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PARSA">
+
+  <meta property="og:title" content="My Profile & Saved Addresses | PARSA Refreshments">
+  <meta property="og:description" content="Save Home, Shop, and Office addresses for 1-tap checkout on PARSA Refreshments.">
+  <meta property="og:image" content="https://www.parsarefreshment.shop/assets/images/brand/parsa-og.jpg">
+  <meta property="og:url" content="https://www.parsarefreshment.shop/profile.html">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <div id="shop-status-banner"></div>
+
+  <main class="container" style="margin-top:18px;">
+    <section id="profile-auth-gate" class="panel-card auth-gate-card" style="max-width:520px;margin:20px auto;" hidden>
+      <div class="auth-gate-icon"><i class="fas fa-user-circle"></i></div>
+      <h1 style="margin:0 0 8px;font-size:1.3rem;">Sign in to Manage Your Profile</h1>
+      <p style="margin:0 0 18px;font-size:0.9rem;color:var(--muted);">
+        Sign in with Google to save your phone number and multiple addresses (Home, Shop, Office) for 1-tap checkout.
+      </p>
+      <button type="button" id="btn-profile-google-signin" class="google-btn-full" style="max-width:320px;margin:0 auto;">
+        <span id="profile-google-icon"></span>
+        <span>Sign in with Google</span>
+      </button>
+      <div id="profile-auth-error" class="alert-box alert-error" style="margin-top:12px;margin-bottom:0;" hidden></div>
+    </section>
+
+    <div id="profile-content" hidden>
+      <div class="section-header" style="margin-top:0;">
+        <div>
+          <h1 class="section-title" style="font-size:1.5rem;">My Profile &amp; Address Book</h1>
+          <p class="section-sub">Save Home, Shop, or Office addresses so Express Checkout fills automatically.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="order-status.html" class="btn btn-outline"><i class="fas fa-receipt"></i> My Orders</a>
+          <a href="menu.html" class="btn btn-primary"><i class="fas fa-utensils"></i> Order Snacks</a>
+        </div>
+      </div>
+
+      <div class="profile-layout">
+        <!-- LEFT: PERSONAL DETAILS -->
+        <section class="panel-card">
+          <h2 class="panel-title">Account Details</h2>
+          <div id="profile-identity-card" class="profile-identity-card"></div>
+
+          <form id="profile-basics-form">
+            <div class="field-group">
+              <label for="prof-name">Default Full Name *</label>
+              <input type="text" id="prof-name" class="field-input" placeholder="e.g. Ali Hassan" required>
+            </div>
+            <div class="field-group">
+              <label for="prof-phone">Default Mobile Number</label>
+              <input type="tel" id="prof-phone" class="field-input" placeholder="03XX-XXXXXXX">
+            </div>
+            <button type="submit" id="btn-save-basics" class="btn btn-primary" style="width:100%;">
+              <i class="fas fa-save"></i> Save Profile Details
+            </button>
+          </form>
+        </section>
+
+        <!-- RIGHT: MULTIPLE SAVED ADDRESSES -->
+        <section class="panel-card">
+          <h2 class="panel-title">
+            <span>Saved Delivery Addresses</span>
+            <span id="addr-count-pill" class="verified-pill">0 Saved</span>
+          </h2>
+
+          <div id="saved-addresses-list" class="saved-addr-list"></div>
+
+          <hr style="border:none;border-top:1px dashed var(--border);margin:18px 0;">
+
+          <h3 id="addr-form-title" style="margin:0 0 10px;font-size:1.05rem;">Add New Address</h3>
+          <form id="address-entry-form">
+            <input type="hidden" id="addr-edit-id" value="">
+
+            <div class="field-group">
+              <label>Address Label *</label>
+              <div class="addr-shortcut-pills" style="margin-bottom:8px;">
+                <button type="button" class="addr-shortcut-pill" data-label-preset="Home">Home</button>
+                <button type="button" class="addr-shortcut-pill" data-label-preset="Shop">Shop</button>
+                <button type="button" class="addr-shortcut-pill" data-label-preset="Office">Office</button>
+                <button type="button" class="addr-shortcut-pill" data-label-preset="Family">Family</button>
+              </div>
+              <input type="text" id="addr-label" class="field-input" value="Home" placeholder="e.g. Home, Shop, Office..." required>
+            </div>
+
+            <div class="two-col-fields">
+              <div class="field-group">
+                <label for="addr-area">Delivery Sector / Area *</label>
+                <select id="addr-area" class="field-select"></select>
+              </div>
+              <div class="field-group">
+                <label for="addr-phone">Contact Phone for This Address (Optional)</label>
+                <input type="tel" id="addr-phone" class="field-input" placeholder="03XX-XXXXXXX">
+              </div>
+            </div>
+
+            <div class="three-col-fields">
+              <div class="field-group">
+                <label for="addr-block">Block *</label>
+                <input type="text" id="addr-block" class="field-input" placeholder="e.g. Block C" required>
+              </div>
+              <div class="field-group">
+                <label for="addr-street">Street No. *</label>
+                <input type="text" id="addr-street" class="field-input" placeholder="e.g. Street 6" required>
+              </div>
+              <div class="field-group">
+                <label for="addr-house">House / Shop No. *</label>
+                <input type="text" id="addr-house" class="field-input" placeholder="e.g. House 14" required>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="addr-landmark">Nearby Landmark (Optional)</label>
+              <input type="text" id="addr-landmark" class="field-input" placeholder="e.g. Near Masjid / Main Gate">
+            </div>
+
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;font-weight:600;margin-bottom:14px;cursor:pointer;">
+              <input type="checkbox" id="addr-make-default" checked>
+              <span>Make this my default checkout address</span>
+            </label>
+
+            <div id="addr-form-error" class="alert-box alert-error" hidden></div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" id="btn-save-address" class="btn btn-primary" style="flex:1;">
+                <i class="fas fa-plus-circle"></i> Save Address
+              </button>
+              <button type="button" id="btn-cancel-edit" class="btn btn-outline" hidden>Cancel Edit</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <small>&copy; 2026 PARSA Refreshments — Jinnah Garden, Islamabad.</small>
+  </footer>
+  <nav id="mobile-bottom-nav"></nav>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      ParsaUI.renderHeader({ activePage: "track", showSearch: false });
+      ParsaUI.renderShopBanner();
+      ParsaUI.renderBottomNav("track");
+      ParsaUI.renderFloatingCartBar();
+
+      const authGate = document.getElementById("profile-auth-gate");
+      const contentEl = document.getElementById("profile-content");
+      const googleBtn = document.getElementById("btn-profile-google-signin");
+      const authError = document.getElementById("profile-auth-error");
+      const googleIcon = document.getElementById("profile-google-icon");
+      if (googleIcon) googleIcon.innerHTML = ParsaUI.getGoogleIconSvg(18);
+
+      const areaSelect = document.getElementById("addr-area");
+      const listEl = document.getElementById("saved-addresses-list");
+      const countPill = document.getElementById("addr-count-pill");
+
+      function populateAreas() {
+        const areas = ParsaStore.getSettings().deliveryAreas || [];
+        const currentVal = areaSelect.value;
+        areaSelect.innerHTML = areas
+          .map((a) => `<option value="${ParsaUI.escapeHtml(a.id)}">${ParsaUI.escapeHtml(a.name)} (Delivery: PKR ${a.fee})</option>`)
+          .join("");
+        if (currentVal && areaSelect.querySelector(`option[value="${currentVal}"]`)) {
+          areaSelect.value = currentVal;
+        }
+      }
+      populateAreas();
+
+      function resetAddrForm() {
+        document.getElementById("addr-edit-id").value = "";
+        document.getElementById("addr-form-title").textContent = "Add New Address";
+        document.getElementById("addr-label").value = "Home";
+        document.getElementById("addr-block").value = "";
+        document.getElementById("addr-street").value = "";
+        document.getElementById("addr-house").value = "";
+        document.getElementById("addr-landmark").value = "";
+        document.getElementById("addr-phone").value = "";
+        document.getElementById("btn-save-address").innerHTML = `<i class="fas fa-plus-circle"></i> Save Address`;
+        document.getElementById("btn-cancel-edit").hidden = true;
+        document.getElementById("addr-form-error").hidden = true;
+      }
+
+      function renderProfileUI() {
+        const user = ParsaStore.getCurrentUser();
+        if (!user) {
+          authGate.hidden = false;
+          contentEl.hidden = true;
+          return;
+        }
+        authGate.hidden = true;
+        contentEl.hidden = false;
+
+        const profile = ParsaStore.getUserProfile() || {};
+        const name = profile.displayName || user.displayName || "PARSA Customer";
+        const initial = ParsaUI.escapeHtml((name[0] || "U").toUpperCase());
+        document.getElementById("profile-identity-card").innerHTML = `
+          ${
+            user.photoUrl
+              ? `<img src="${ParsaUI.escapeHtml(user.photoUrl)}" alt="${ParsaUI.escapeHtml(name)}" class="reviewer-modal-avatar" referrerpolicy="no-referrer">`
+              : `<span class="reviewer-modal-avatar reviewer-modal-avatar-fallback">${initial}</span>`
+          }
+          <div style="min-width:0;">
+            <div class="reviewer-modal-badge" style="margin-bottom:4px;">${ParsaUI.getGoogleIconSvg(12)} Verified Google Account</div>
+            <div style="font-weight:800;font-size:1rem;">${ParsaUI.escapeHtml(name)}</div>
+            <div style="font-size:0.82rem;color:var(--muted);word-break:break-all;">${ParsaUI.escapeHtml(user.email || "")}</div>
+          </div>
+        `;
+
+        const nameInput = document.getElementById("prof-name");
+        const phoneInput = document.getElementById("prof-phone");
+        if (!nameInput.matches(":focus")) nameInput.value = name;
+        if (!phoneInput.matches(":focus")) phoneInput.value = profile.phone || "";
+
+        const areas = ParsaStore.getSettings().deliveryAreas || [];
+        const addresses = ParsaStore.getSavedAddresses();
+        countPill.textContent = `${addresses.length} Saved`;
+
+        if (addresses.length === 0) {
+          listEl.innerHTML = `
+            <div class="alert-box alert-info" style="margin:0;">
+              No saved addresses yet. Add your <strong>Home</strong>, <strong>Shop</strong>, or <strong>Office</strong> address below for 1-tap checkout!
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = addresses
+            .map((addr) => {
+              const areaName = areas.find((a) => a.id === addr.areaId)?.name || addr.areaId || "Islamabad";
+              const formatted = ParsaStore.buildFormattedAddress(addr);
+              return `
+                <article class="saved-addr-card ${addr.isDefault ? "is-default" : ""}">
+                  <div class="saved-addr-head">
+                    <strong><i class="fas fa-map-marker-alt" style="color:var(--brand-red);margin-right:4px;"></i> ${ParsaUI.escapeHtml(addr.label)}</strong>
+                    ${
+                      addr.isDefault
+                        ? `<span class="verified-pill"><i class="fas fa-check"></i> Default</span>`
+                        : `<span style="font-size:0.75rem;color:var(--muted);">${ParsaUI.escapeHtml(areaName)}</span>`
+                    }
+                  </div>
+                  <div style="font-size:0.88rem;color:#2f3632;">
+                    <strong>${ParsaUI.escapeHtml(areaName)}</strong> &mdash; ${ParsaUI.escapeHtml(formatted)}
+                  </div>
+                  ${addr.landmark ? `<div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Landmark: ${ParsaUI.escapeHtml(addr.landmark)}</div>` : ""}
+                  ${addr.phone ? `<div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Phone: ${ParsaUI.escapeHtml(addr.phone)}</div>` : ""}
+                  <div class="saved-addr-actions">
+                    ${
+                      addr.isDefault
+                        ? ""
+                        : `<button type="button" class="copy-mini-btn" data-addr-default="${ParsaUI.escapeHtml(addr.id)}">Set Default</button>`
+                    }
+                    <button type="button" class="copy-mini-btn" data-addr-edit="${ParsaUI.escapeHtml(addr.id)}">Edit</button>
+                    <button type="button" class="copy-mini-btn" data-addr-delete="${ParsaUI.escapeHtml(addr.id)}" style="color:var(--brand-red);border-color:#f3c4c4;">Delete</button>
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      document.querySelectorAll("[data-label-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("addr-label").value = btn.dataset.labelPreset || "Home";
+        });
+      });
+
+      document.getElementById("btn-cancel-edit").addEventListener("click", resetAddrForm);
+
+      document.getElementById("profile-basics-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const displayName = document.getElementById("prof-name").value.trim();
+        const phone = document.getElementById("prof-phone").value.trim();
+        if (displayName.length < 2) {
+          return ParsaUI.showToast("Please enter a valid full name.", "", "");
+        }
+        const btn = document.getElementById("btn-save-basics");
+        btn.disabled = true;
+        try {
+          await ParsaStore.saveUserProfile({ displayName, phone });
+          ParsaUI.showToast("Profile details saved!", "Go to Checkout", "cart.html");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("address-entry-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById("addr-form-error");
+        errBox.hidden = true;
+
+        const id = document.getElementById("addr-edit-id").value.trim() || undefined;
+        const label = document.getElementById("addr-label").value.trim() || "Home";
+        const areaId = areaSelect.value;
+        const block = document.getElementById("addr-block").value.trim();
+        const street = document.getElementById("addr-street").value.trim();
+        const houseNumber = document.getElementById("addr-house").value.trim();
+        const landmark = document.getElementById("addr-landmark").value.trim();
+        const phone = document.getElementById("addr-phone").value.trim();
+        const makeDefault = document.getElementById("addr-make-default").checked;
+
+        if (!block || !street || !houseNumber) {
+          errBox.textContent = "Please fill in Block, Street No., and House / Shop No.";
+          errBox.hidden = false;
+          return;
+        }
+
+        const btn = document.getElementById("btn-save-address");
+        btn.disabled = true;
+        try {
+          await ParsaStore.upsertSavedAddress({
+            id,
+            label,
+            areaId,
+            block,
+            street,
+            houseNumber,
+            landmark,
+            phone,
+            makeDefault
+          });
+          resetAddrForm();
+          renderProfileUI();
+          ParsaUI.showToast(`${label} address saved!`, "Use in Checkout", "cart.html");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      listEl.addEventListener("click", async (e) => {
+        const defBtn = e.target.closest("[data-addr-default]");
+        const editBtn = e.target.closest("[data-addr-edit]");
+        const delBtn = e.target.closest("[data-addr-delete]");
+
+        if (defBtn) {
+          await ParsaStore.setDefaultSavedAddress(defBtn.dataset.addrDefault);
+          renderProfileUI();
+          ParsaUI.showToast("Default address updated!", "", "");
+        } else if (editBtn) {
+          const target = ParsaStore.getSavedAddresses().find((a) => a.id === editBtn.dataset.addrEdit);
+          if (!target) return;
+          document.getElementById("addr-edit-id").value = target.id;
+          document.getElementById("addr-form-title").textContent = `Edit "${target.label}" Address`;
+          document.getElementById("addr-label").value = target.label;
+          if (target.areaId && areaSelect.querySelector(`option[value="${target.areaId}"]`)) {
+            areaSelect.value = target.areaId;
+          }
+          document.getElementById("addr-block").value = target.block || "";
+          document.getElementById("addr-street").value = target.street || "";
+          document.getElementById("addr-house").value = target.houseNumber || "";
+          document.getElementById("addr-landmark").value = target.landmark || "";
+          document.getElementById("addr-phone").value = target.phone || "";
+          document.getElementById("addr-make-default").checked = Boolean(target.isDefault);
+          document.getElementById("btn-save-address").innerHTML = `<i class="fas fa-save"></i> Update Address`;
+          document.getElementById("btn-cancel-edit").hidden = false;
+          document.getElementById("address-entry-form").scrollIntoView({ behavior: "smooth", block: "center" });
+        } else if (delBtn) {
+          await ParsaStore.deleteSavedAddress(delBtn.dataset.addrDelete);
+          renderProfileUI();
+          ParsaUI.showToast("Address removed.", "", "");
+        }
+      });
+
+      googleBtn.addEventListener("click", async () => {
+        authError.hidden = true;
+        googleBtn.disabled = true;
+        try {
+          await ParsaStore.signInWithGoogle();
+          renderProfileUI();
+        } catch (err) {
+          authError.textContent = err?.message || "Google Sign-In failed.";
+          authError.hidden = false;
+        } finally {
+          googleBtn.disabled = false;
+        }
+      });
+
+      window.addEventListener("parsa:auth-changed", renderProfileUI);
+      window.addEventListener("parsa:catalog-updated", () => {
+        ParsaUI.renderShopBanner();
+        populateAreas();
+      });
+      ParsaStore.initFirebase().then(renderProfileUI);
+      renderProfileUI();
+    });
+  </script>
+</body>
+</html>

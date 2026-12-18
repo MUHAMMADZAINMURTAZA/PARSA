@@ -8,7 +8,18 @@
   "auth": {
     "providers": {
       "anonymous": true,
-      "emailPassword": true
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "PARSA Refreshments",
+        "supportEmail": "mz298814@gmail.com",
+        "authorizedRedirectUris": [
+          "https://parsa-b3ca2.firebaseapp.com/__/auth/handler",
+          "https://parsa-b3ca2.web.app/__/auth/handler",
+          "https://www.parsarefreshment.shop/__/auth/handler",
+          "https://parsarefreshment.shop/__/auth/handler",
+          "http://localhost"
+        ]
+      }
     }
   }
 }

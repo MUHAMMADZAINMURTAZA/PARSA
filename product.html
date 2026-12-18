@@ -10,6 +10,17 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
   <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#b71c1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PARSA">
+
+  <meta property="og:title" content="Fresh Hygienic Snacks | PARSA Refreshments Islamabad">
+  <meta property="og:description" content="Prepared fresh to order in pure Dalda Banaspati with live delivery tracking in Jinnah Garden & nearby Islamabad sectors.">
+  <meta property="og:image" content="https://www.parsarefreshment.shop/assets/images/brand/parsa-og.jpg">
+  <meta property="og:url" content="https://www.parsarefreshment.shop/product.html">
+  <meta property="og:type" content="product">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -24,6 +35,8 @@
     <a href="menu.html" class="breadcrumb-back"><i class="fas fa-arrow-left"></i> Back to Full Menu</a>
 
     <div id="product-detail-root"></div>
+
+    <section class="product-reviews-section" id="product-reviews-section" aria-labelledby="product-reviews-title"></section>
 
     <section style="margin-top:34px;">
       <div class="section-header">
@@ -55,7 +68,7 @@
       const root = document.getElementById("product-detail-root");
       const relatedGrid = document.getElementById("related-products-grid");
       let quantity = null;
-      let plateOption = "single";
+      let sizeOption = "";
       let specialNote = "";
 
       function renderDetailPage() {
@@ -67,7 +80,8 @@
           return;
         }
 
-        const cfg = ParsaStore.getUnitConfig(product, plateOption);
+        const cfg = ParsaStore.getUnitConfig(product, sizeOption);
+        sizeOption = cfg.activeOption;
         if (quantity === null) {
           quantity = cfg.minQty;
         } else if (cfg.isKg) {
@@ -77,14 +91,19 @@
         }
 
         document.title = `${product.name} | PARSA Refreshments Islamabad`;
+        ParsaStore.trackEvent("ViewContent", {
+          content_ids: [product.id],
+          content_name: product.name,
+          value: cfg.unitPrice,
+          currency: "PKR"
+        });
 
         const outOfStock = product.inStock === false;
-        const doublePrice = ParsaStore.getDoublePlatePrice(product);
         const totalPrice = Math.round(cfg.unitPrice * quantity);
         const qtyDisplay = cfg.isKg
           ? ParsaStore.formatQuantityDisplay(product, quantity)
           : String(quantity);
-        const totalText = ParsaStore.formatQuantityDisplay(product, quantity, plateOption);
+        const totalText = ParsaStore.formatQuantityDisplay(product, quantity, sizeOption);
 
         root.innerHTML = `
           <div class="product-detail-layout">
@@ -95,6 +114,7 @@
             <div class="product-info-card">
               <h1>${ParsaUI.escapeHtml(product.name)}</h1>
               <div class="product-urdu-lg">${ParsaUI.escapeHtml(product.urduName)}</div>
+              <div id="detail-rating-slot"></div>
 
               <div class="product-price-lg" id="detail-price-display">
                 PKR ${totalPrice.toLocaleString("en-PK")} <span style="font-size:0.9rem;color:var(--muted);font-weight:600;">(${ParsaUI.escapeHtml(totalText)})</span>
@@ -103,13 +123,17 @@
               <p style="color:#4b524d;margin:0 0 14px;">${ParsaUI.escapeHtml(product.description)}</p>
 
               ${
-                cfg.isPlate
+                cfg.hasChoices
                   ? `
                 <div class="field-group">
-                  <label>Select Plate Size</label>
-                  <div class="segmented-toggle" style="max-width:340px;">
-                    <button type="button" class="seg-btn ${plateOption === "single" ? "active" : ""}" data-detail-plate="single">Single (PKR ${product.price})</button>
-                    <button type="button" class="seg-btn ${plateOption === "double" ? "active" : ""}" data-detail-plate="double">Double (PKR ${doublePrice})</button>
+                  <label>${cfg.isPlate ? "Select Plate Size" : "Select Dozen Size"}</label>
+                  <div class="segmented-toggle" style="max-width:360px;">
+                    ${cfg.choices
+                      .map(
+                        (c) =>
+                          `<button type="button" class="seg-btn ${sizeOption === c.key ? "active" : ""}" data-detail-option="${ParsaUI.escapeHtml(c.key)}">${ParsaUI.escapeHtml(c.shortLabel)} (PKR ${c.price})</button>`
+                      )
+                      .join("")}
                   </div>
                 </div>
               `
@@ -149,11 +173,31 @@
               </div>
 
               <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
-                <button type="button" id="btn-add-detail" class="btn btn-primary" ${outOfStock ? "disabled" : ""} style="flex:1;min-width:200px;">
+                <button type="button" id="btn-add-detail" class="btn btn-primary" ${outOfStock ? "disabled" : ""} style="flex:1;min-width:185px;">
                   <i class="fas fa-shopping-bag"></i> ${outOfStock ? "Currently Sold Out" : "Add to Cart"}
                 </button>
                 <a href="cart.html" class="btn btn-outline">View Cart</a>
+                <a id="btn-wa-share-product" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp" style="padding:10px 14px;" title="Share this snack on WhatsApp">
+                  <i class="fab fa-whatsapp"></i> Share
+                </a>
               </div>
+
+              <div class="product-trust-strip" aria-label="PARSA Quality &amp; Delivery Guarantees">
+                <div class="product-trust-item">
+                  <i class="fas fa-fire"></i>
+                  Pure Dalda<br>Fresh Batch
+                </div>
+                <div class="product-trust-item">
+                  <i class="fas fa-motorcycle"></i>
+                  30-45 Min<br>Local Delivery
+                </div>
+                <div class="product-trust-item">
+                  <i class="fas fa-box-open"></i>
+                  <a href="menu.html?category=combos" style="color:var(--brand-green);text-decoration:underline;">Save More<br>With Combos</a>
+                </div>
+              </div>
+
+              <div id="detail-nutrition-slot" class="nutrition-guide-card" aria-label="Interactive Portion, Spice &amp; Ingredients Guide"></div>
 
               ${
                 Array.isArray(product.details) && product.details.length
@@ -171,11 +215,56 @@
         const qtyValEl = document.getElementById("qty-val");
         const priceEl = document.getElementById("detail-price-display");
         const unitEl = document.getElementById("unit-total-text");
+        const nutritionSlot = document.getElementById("detail-nutrition-slot");
+        const waShareBtn = document.getElementById("btn-wa-share-product");
+
+        if (waShareBtn) {
+          const shareUrl = `https://www.parsarefreshment.shop/product.html?id=${encodeURIComponent(product.id)}`;
+          const shareText = `Look at ${product.name} (${ParsaStore.formatPKR(cfg.unitPrice)}) from PARSA Refreshments Jinnah Garden: ${shareUrl}`;
+          waShareBtn.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+        }
+
+        function renderNutritionGuide() {
+          if (!nutritionSlot || !ParsaStore.getProductNutritionAndPortion) return;
+          const info = ParsaStore.getProductNutritionAndPortion(product, quantity, sizeOption);
+          const dots = [0, 1, 2]
+            .map((idx) => `<span class="spice-dot ${idx < info.spiceLevel ? "active" : ""}"></span>`)
+            .join("");
+
+          nutritionSlot.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:0.88rem;"><i class="fas fa-leaf" style="color:var(--brand-green);margin-right:5px;"></i> Interactive Portion &amp; Ingredient Guide</strong>
+              <span style="font-size:0.75rem;color:var(--muted);font-weight:600;">${ParsaUI.escapeHtml(info.approxPieces)} selected</span>
+            </div>
+            <div class="nutrition-guide-grid">
+              <div class="nutrition-stat">
+                <small>Estimated Serving Size</small>
+                <strong>${ParsaUI.escapeHtml(info.servesText)}</strong>
+              </div>
+              <div class="nutrition-stat">
+                <small>Taste &amp; Spice Level</small>
+                <strong>${ParsaUI.escapeHtml(info.spiceLabel)} <span class="spice-meter" aria-hidden="true">${dots}</span></strong>
+              </div>
+              <div class="nutrition-stat">
+                <small>Cooking Medium</small>
+                <strong>${ParsaUI.escapeHtml(info.cookingOil)}</strong>
+              </div>
+              <div class="nutrition-stat">
+                <small>Kitchen Prep</small>
+                <strong>${ParsaUI.escapeHtml(info.prepTime)}</strong>
+              </div>
+            </div>
+            <div class="ingredient-chips">
+              ${info.ingredients.map((ing) => `<span class="ingredient-chip">${ParsaUI.escapeHtml(ing)}</span>`).join("")}
+            </div>
+          `;
+        }
+        renderNutritionGuide();
 
         function updateQtyDisplay() {
-          const activeCfg = ParsaStore.getUnitConfig(product, plateOption);
+          const activeCfg = ParsaStore.getUnitConfig(product, sizeOption);
           const pTotal = Math.round(activeCfg.unitPrice * quantity);
-          const text = ParsaStore.formatQuantityDisplay(product, quantity, plateOption);
+          const text = ParsaStore.formatQuantityDisplay(product, quantity, sizeOption);
           qtyValEl.textContent = activeCfg.isKg
             ? ParsaStore.formatQuantityDisplay(product, quantity)
             : String(quantity);
@@ -184,13 +273,14 @@
           root.querySelectorAll("[data-detail-kg]").forEach((btn) => {
             btn.classList.toggle("active", Math.abs(quantity - Number(btn.dataset.detailKg)) < 0.01);
           });
+          renderNutritionGuide();
         }
 
-        root.querySelectorAll("[data-detail-plate]").forEach((btn) => {
+        root.querySelectorAll("[data-detail-option]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            plateOption = btn.dataset.detailPlate === "double" ? "double" : "single";
-            root.querySelectorAll("[data-detail-plate]").forEach((b) => {
-              b.classList.toggle("active", b.dataset.detailPlate === plateOption);
+            sizeOption = btn.dataset.detailOption || "";
+            root.querySelectorAll("[data-detail-option]").forEach((b) => {
+              b.classList.toggle("active", b.dataset.detailOption === sizeOption);
             });
             updateQtyDisplay();
           });
@@ -225,20 +315,104 @@
             product.id,
             quantity,
             specialNote,
-            cfg.isPlate ? plateOption : ""
+            sizeOption
           );
-          const msgUnit = added?.unitText || ParsaStore.formatQuantityDisplay(product, quantity, plateOption);
+          const msgUnit = added?.unitText || ParsaStore.formatQuantityDisplay(product, quantity, sizeOption);
           ParsaUI.showToast(`Added ${product.name} (${msgUnit}) to cart`, "Checkout Now", "cart.html");
         });
 
         // Related products
         const related = allProducts.filter((p) => p.id !== product.id).slice(0, 3);
         relatedGrid.innerHTML = related.map((p) => ParsaUI.buildProductCardHTML(p)).join("");
+        renderProductReviews(product);
+      }
+
+      function renderProductReviews(activeProduct) {
+        const allProducts = ParsaStore.getProducts();
+        const product = activeProduct || ParsaStore.getProductById(requestedId) || allProducts[0];
+        const reviewsSec = document.getElementById("product-reviews-section");
+        const ratingSlot = document.getElementById("detail-rating-slot");
+        if (!reviewsSec || !product) return;
+
+        const { matching, fallback, allCount } = ParsaStore.getReviewsForProduct(product);
+        const list = matching.length > 0 ? matching.slice(0, 6) : fallback;
+        const isProductSpecific = matching.length > 0;
+
+        if (ratingSlot) {
+          if (list.length > 0) {
+            const sourceList = isProductSpecific ? matching : list;
+            const avg = (
+              sourceList.reduce((sum, r) => sum + Math.min(5, Math.max(1, Number(r.rating) || 5)), 0) /
+              sourceList.length
+            ).toFixed(1);
+            ratingSlot.innerHTML = `
+              <a href="#product-reviews-section" class="product-rating-summary">
+                <span class="stars">&#9733;</span>
+                <span>${avg} / 5</span>
+                <span>&bull;</span>
+                <span>${isProductSpecific ? `${matching.length} Verified ${ParsaUI.escapeHtml(product.name)} Review${matching.length === 1 ? "" : "s"}` : `${allCount} Verified Shop Review${allCount === 1 ? "" : "s"}`}</span>
+              </a>
+            `;
+          } else {
+            ratingSlot.innerHTML = `
+              <span class="product-rating-summary">
+                <i class="fas fa-shield-alt" style="color:var(--brand-green);"></i>
+                <span>100% Dalda Hygienic Kitchen</span>
+              </span>
+            `;
+          }
+        }
+
+        const heading = isProductSpecific
+          ? `Verified Reviews for ${ParsaUI.escapeHtml(product.name)}`
+          : `Verified PARSA Customer Reviews`;
+        const subNote = isProductSpecific
+          ? `Real feedback from Islamabad customers who ordered ${ParsaUI.escapeHtml(product.name)}.`
+          : `Customers have not singled out ${ParsaUI.escapeHtml(product.name)} yet — here is what local buyers say about recent PARSA orders.`;
+
+        if (list.length === 0) {
+          reviewsSec.innerHTML = `
+            <div class="section-header" style="margin:0 0 10px;">
+              <div>
+                <h2 id="product-reviews-title" class="section-title" style="margin:0;">${heading}</h2>
+                <p class="section-sub" style="margin:4px 0 0;">Freshness, taste, and hygiene verified by real PARSA customers.</p>
+              </div>
+              <a href="order-status.html" class="section-link">Rate Your Order <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="reviews-grid">
+              <article class="review-card">
+                <div class="review-stars"><i class="fas fa-shield-alt" style="color:var(--brand-green);"></i> Hygiene First</div>
+                <p class="review-comment">Every order of ${ParsaUI.escapeHtml(product.name)} is prepared fresh using pure Dalda Banaspati with daily oil rotation.</p>
+                <div class="review-meta"><span>PARSA Kitchen Guarantee</span><span class="verified-pill">Verified Standard</span></div>
+              </article>
+              <article class="review-card">
+                <div class="review-stars"><i class="fas fa-star" style="color:#f59e0b;"></i> Be the First to Review</div>
+                <p class="review-comment">Once your order arrives, open Track Order and tap Rate Your Order to share your honest review right here.</p>
+                <div class="review-meta"><span>Verified Buyers Only</span><a href="order-status.html" style="color:var(--brand-green);font-weight:700;text-decoration:none;">Track &amp; Rate &rarr;</a></div>
+              </article>
+            </div>
+          `;
+          return;
+        }
+
+        reviewsSec.innerHTML = `
+          <div class="section-header" style="margin:0 0 12px;">
+            <div>
+              <h2 id="product-reviews-title" class="section-title" style="margin:0;">${heading}</h2>
+              <p class="section-sub" style="margin:4px 0 0;">${subNote}</p>
+            </div>
+            <a href="order-status.html" class="section-link">Rate a Delivered Order <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div class="reviews-grid">
+            ${list.map((r) => ParsaUI.buildReviewCardHTML(r, { showItems: true })).join("")}
+          </div>
+        `;
       }
 
       ParsaUI.bindProductGridEvents(relatedGrid);
       window.addEventListener("parsa:cart-updated", () => ParsaUI.refreshGridSteppers(relatedGrid));
       window.addEventListener("parsa:catalog-updated", renderDetailPage);
+      window.addEventListener("parsa:reviews-updated", () => renderProductReviews());
       renderDetailPage();
     });
   </script>

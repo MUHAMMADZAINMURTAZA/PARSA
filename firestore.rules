@@ -55,7 +55,53 @@ rules_version = '2';
 //   - phoneTel: string (5..25)
 //   - deliveryAreas: list<map> (1..30)
 //   - paymentAccounts: map
+//   - promoCodes: list<map> (optional, 0..20)
+//   - analytics: map (optional { metaPixelId, ga4Id })
 //   - updatedAt: timestamp
+//
+// Collection: catering_inquiries
+// Document ID: {inquiryId}
+// Fields:
+//   - inquiryId: string (required, 5..40)
+//   - customerUid: string (required, == request.auth.uid)
+//   - name: string (required, 2..80)
+//   - phone: string (required, 7..25)
+//   - eventType: string (required, 2..60)
+//   - guestCount: number (required, 10..5000)
+//   - eventDate: string (optional, 0..40)
+//   - areaName: string (required, 1..80)
+//   - notes: string (optional, 0..600)
+//   - status: string (required, "new"|"contacted"|"booked"|"closed")
+//   - createdAt: timestamp (required, == request.time on create)
+//
+// Collection: users
+// Document ID: {uid}
+// Fields:
+//   - uid: string (required, == request.auth.uid, immutable)
+//   - displayName: string (optional, 0..100)
+//   - email: string (optional, 0..150)
+//   - photoUrl: string (optional, 0..500)
+//   - phone: string (optional, 0..25)
+//   - areaId: string (optional, 0..50)
+//   - block: string (optional, 0..60)
+//   - street: string (optional, 0..60)
+//   - houseNumber: string (optional, 0..60)
+//   - landmark: string (optional, 0..150)
+//   - updatedAt: timestamp (required)
+//
+// Collection: reviews
+// Document ID: {orderId} (one verified review per delivered order)
+// Fields:
+//   - orderId: string (required, 5..30, == document id)
+//   - customerUid: string (required, == request.auth.uid)
+//   - customerName: string (required, 2..60)
+//   - areaName: string (required, 1..80)
+//   - rating: number (required, 1..5)
+//   - comment: string (required, 5..350)
+//   - itemsSummary: string (optional, 0..200)
+//   - verifiedOrder: bool (required, == true)
+//   - visible: bool (required)
+//   - createdAt: timestamp (required, == request.time on create)
 //
 // Collection: orders
 // Document ID: {orderId} (e.g. "PARSA-1042")
@@ -66,13 +112,13 @@ rules_version = '2';
 //   - updatedAt: timestamp (required)
 //   - status: string (required, valid enum & transitions)
 //   - statusHistory: list<map> (required, 1..15 items)
-//   - customer: map { name, phone } (required, immutable)
+//   - customer: map { name, phone, email?, photoUrl? } (required, immutable)
 //   - fulfillmentType: string ("delivery" | "pickup", immutable)
-//   - delivery: map { areaId, areaName, address, landmark, gpsLink } (required, immutable)
+//   - delivery: map { areaId, areaName, address, block?, street?, houseNumber?, landmark, gpsLink } (required, immutable)
 //   - notes: string (0..500, immutable)
 //   - payment: map { method, channel, status, screenshotUrl } (required)
 //   - items: list<map> (required, 1..50 items, immutable)
-//   - pricing: map { subtotal, deliveryFee, total, currency } (required, immutable)
+//   - pricing: map { subtotal, deliveryFee, discount?, promoCode?, total, currency } (required, immutable)
 //   - source: string (1..30)
 //
 // ===============================================================
@@ -83,6 +129,15 @@ service cloud.firestore {
     // ---------- Helper Functions ----------
     function isAuthenticated() {
       return request.auth != null;
+    }
+
+    function isRegisteredUser() {
+      return isAuthenticated() && (
+        request.auth.token.firebase.sign_in_provider != 'anonymous' ||
+        ('email' in request.auth.token &&
+         request.auth.token.email != null &&
+         request.auth.token.email != '')
+      );
     }
 
     function isOwner(userId) {
@@ -164,7 +219,7 @@ service cloud.firestore {
           'shopName', 'tagline', 'isOpen', 'openTime', 'closeTime',
           'estimatedDelivery', 'minimumOrder', 'freeDeliveryAbove',
           'pickupAddress', 'whatsappNumber', 'phoneDisplay', 'phoneTel',
-          'deliveryAreas', 'paymentAccounts', 'updatedAt'
+          'deliveryAreas', 'paymentAccounts', 'promoCodes', 'analytics', 'updatedAt'
         ]) &&
         isValidString(data.shopName, 1, 100) &&
         (!('tagline' in data) || isValidString(data.tagline, 0, 150)) &&
@@ -180,7 +235,63 @@ service cloud.firestore {
         isValidString(data.phoneTel, 5, 25) &&
         data.deliveryAreas is list && data.deliveryAreas.size() >= 1 && data.deliveryAreas.size() <= 30 &&
         data.paymentAccounts is map &&
+        (!('promoCodes' in data) || (data.promoCodes is list && data.promoCodes.size() <= 20)) &&
+        (!('analytics' in data) || data.analytics is map) &&
         data.updatedAt is timestamp;
+    }
+
+    // ---------- Catering Inquiry Validator ----------
+    function isValidCateringInquiry(data, inquiryId) {
+      return hasRequiredFields(data, [
+          'inquiryId', 'customerUid', 'name', 'phone',
+          'eventType', 'guestCount', 'areaName', 'status', 'createdAt'
+        ]) &&
+        hasOnlyAllowedFields(data, [
+          'inquiryId', 'customerUid', 'name', 'phone',
+          'eventType', 'guestCount', 'eventDate', 'areaName', 'notes', 'status', 'createdAt'
+        ]) &&
+        data.inquiryId == inquiryId &&
+        isValidString(data.inquiryId, 5, 40) &&
+        isValidString(data.customerUid, 10, 128) &&
+        isValidString(data.name, 2, 80) &&
+        isValidString(data.phone, 7, 25) &&
+        isValidString(data.eventType, 2, 60) &&
+        data.guestCount is number && data.guestCount >= 10 && data.guestCount <= 5000 &&
+        (!('eventDate' in data) || isValidString(data.eventDate, 0, 40)) &&
+        isValidString(data.areaName, 1, 80) &&
+        (!('notes' in data) || isValidString(data.notes, 0, 600)) &&
+        data.status in ['new', 'contacted', 'booked', 'closed'] &&
+        data.createdAt is timestamp;
+    }
+
+    // ---------- Review Validator ----------
+    function isValidReviewSchema(data, orderId) {
+      return hasRequiredFields(data, [
+          'orderId', 'customerUid', 'customerName', 'areaName',
+          'rating', 'comment', 'verifiedOrder', 'visible', 'createdAt'
+        ]) &&
+        hasOnlyAllowedFields(data, [
+          'orderId', 'customerUid', 'customerName', 'customerPhotoUrl', 'customerGoogleId', 'areaName',
+          'rating', 'comment', 'itemsSummary', 'verifiedOrder', 'visible', 'createdAt',
+          'ownerLiked', 'ownerLikedAt', 'ownerReply', 'ownerRepliedAt'
+        ]) &&
+        data.orderId == orderId &&
+        isValidString(data.orderId, 5, 30) &&
+        isValidString(data.customerUid, 10, 128) &&
+        isValidString(data.customerName, 2, 60) &&
+        (!('customerPhotoUrl' in data) || isValidString(data.customerPhotoUrl, 0, 500)) &&
+        (!('customerGoogleId' in data) || isValidString(data.customerGoogleId, 0, 120)) &&
+        isValidString(data.areaName, 1, 80) &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        isValidString(data.comment, 5, 350) &&
+        (!('itemsSummary' in data) || isValidString(data.itemsSummary, 0, 200)) &&
+        data.verifiedOrder == true &&
+        data.visible is bool &&
+        data.createdAt is timestamp &&
+        (!('ownerLiked' in data) || data.ownerLiked is bool) &&
+        (!('ownerLikedAt' in data) || data.ownerLikedAt == null || data.ownerLikedAt is timestamp) &&
+        (!('ownerReply' in data) || isValidString(data.ownerReply, 0, 350)) &&
+        (!('ownerRepliedAt' in data) || data.ownerRepliedAt == null || data.ownerRepliedAt is timestamp);
     }
 
     // ---------- Order Validators ----------
@@ -193,7 +304,7 @@ service cloud.firestore {
         hasOnlyAllowedFields(data, [
           'orderId', 'customerUid', 'createdAt', 'updatedAt', 'status',
           'statusHistory', 'customer', 'fulfillmentType', 'delivery',
-          'notes', 'payment', 'items', 'pricing', 'source'
+          'scheduledSlot', 'notes', 'payment', 'items', 'pricing', 'source'
         ]) &&
         isValidString(data.orderId, 5, 30) &&
         isValidString(data.customerUid, 10, 128) &&
@@ -202,17 +313,25 @@ service cloud.firestore {
         data.status in ['pending', 'accepted', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'] &&
         data.statusHistory is list && data.statusHistory.size() >= 1 && data.statusHistory.size() <= 15 &&
         data.customer is map &&
-        hasOnlyAllowedFields(data.customer, ['name', 'phone']) &&
+        hasRequiredFields(data.customer, ['name', 'phone']) &&
+        hasOnlyAllowedFields(data.customer, ['name', 'phone', 'email', 'photoUrl']) &&
         isValidString(data.customer.name, 2, 80) &&
         isValidString(data.customer.phone, 7, 25) &&
+        (!('email' in data.customer) || isValidString(data.customer.email, 0, 150)) &&
+        (!('photoUrl' in data.customer) || isValidString(data.customer.photoUrl, 0, 500)) &&
         data.fulfillmentType in ['delivery', 'pickup'] &&
         data.delivery is map &&
-        hasOnlyAllowedFields(data.delivery, ['areaId', 'areaName', 'address', 'landmark', 'gpsLink']) &&
+        hasRequiredFields(data.delivery, ['areaId', 'areaName', 'address', 'landmark', 'gpsLink']) &&
+        hasOnlyAllowedFields(data.delivery, ['areaId', 'areaName', 'address', 'block', 'street', 'houseNumber', 'landmark', 'gpsLink']) &&
         isValidString(data.delivery.areaId, 1, 50) &&
         isValidString(data.delivery.areaName, 1, 80) &&
         isValidString(data.delivery.address, 1, 250) &&
+        (!('block' in data.delivery) || isValidString(data.delivery.block, 0, 60)) &&
+        (!('street' in data.delivery) || isValidString(data.delivery.street, 0, 60)) &&
+        (!('houseNumber' in data.delivery) || isValidString(data.delivery.houseNumber, 0, 60)) &&
         isValidString(data.delivery.landmark, 0, 150) &&
         isValidString(data.delivery.gpsLink, 0, 200) &&
+        (!('scheduledSlot' in data) || isValidString(data.scheduledSlot, 0, 80)) &&
         isValidString(data.notes, 0, 500) &&
         data.payment is map &&
         hasOnlyAllowedFields(data.payment, ['method', 'channel', 'status', 'screenshotUrl']) &&
@@ -222,10 +341,14 @@ service cloud.firestore {
         isValidString(data.payment.screenshotUrl, 0, 1000) &&
         data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
         data.pricing is map &&
-        hasOnlyAllowedFields(data.pricing, ['subtotal', 'deliveryFee', 'total', 'currency']) &&
+        hasRequiredFields(data.pricing, ['subtotal', 'deliveryFee', 'total', 'currency']) &&
+        hasOnlyAllowedFields(data.pricing, ['subtotal', 'deliveryFee', 'discount', 'promoCode', 'total', 'currency']) &&
         data.pricing.subtotal is number && data.pricing.subtotal > 0 && data.pricing.subtotal <= 500000 &&
         data.pricing.deliveryFee is number && data.pricing.deliveryFee >= 0 && data.pricing.deliveryFee <= 5000 &&
-        data.pricing.total == data.pricing.subtotal + data.pricing.deliveryFee &&
+        (!('discount' in data.pricing) || (data.pricing.discount is number && data.pricing.discount >= 0 && data.pricing.discount <= data.pricing.subtotal)) &&
+        (!('promoCode' in data.pricing) || isValidString(data.pricing.promoCode, 0, 30)) &&
+        data.pricing.total == data.pricing.subtotal - data.pricing.get('discount', 0) + data.pricing.deliveryFee &&
+        data.pricing.total > 0 &&
         data.pricing.currency == 'PKR' &&
         isValidString(data.source, 1, 30);
     }
@@ -240,12 +363,44 @@ service cloud.firestore {
         (prev == 'out_for_delivery' && next in ['delivered', 'cancelled']);
     }
 
+    // ---------- User Profile Validator ----------
+    function isValidUserProfile(data, uid) {
+      return hasRequiredFields(data, ['uid', 'updatedAt']) &&
+        hasOnlyAllowedFields(data, [
+          'uid', 'displayName', 'email', 'photoUrl', 'phone',
+          'areaId', 'block', 'street', 'houseNumber', 'landmark',
+          'savedAddresses', 'defaultAddressId', 'updatedAt'
+        ]) &&
+        data.uid == uid &&
+        (!('displayName' in data) || isValidString(data.displayName, 0, 100)) &&
+        (!('email' in data) || isValidString(data.email, 0, 150)) &&
+        (!('photoUrl' in data) || isValidString(data.photoUrl, 0, 500)) &&
+        (!('phone' in data) || isValidString(data.phone, 0, 25)) &&
+        (!('areaId' in data) || isValidString(data.areaId, 0, 50)) &&
+        (!('block' in data) || isValidString(data.block, 0, 60)) &&
+        (!('street' in data) || isValidString(data.street, 0, 60)) &&
+        (!('houseNumber' in data) || isValidString(data.houseNumber, 0, 60)) &&
+        (!('landmark' in data) || isValidString(data.landmark, 0, 150)) &&
+        (!('savedAddresses' in data) || (data.savedAddresses is list && data.savedAddresses.size() <= 10)) &&
+        (!('defaultAddressId' in data) || isValidString(data.defaultAddressId, 0, 50)) &&
+        data.updatedAt is timestamp;
+    }
+
     // ---------- Collection Rules ----------
 
     // Admin registry (managed only in Firebase Console / Admin SDK)
     match /admins/{uid} {
       allow read: if isOwner(uid);
       allow write: if false;
+    }
+
+    // Signed-in customer profiles (saved name, phone & 3-part delivery address)
+    match /users/{uid} {
+      allow read: if isRegisteredUser() && (isOwner(uid) || isAdmin());
+      allow create, update: if isRegisteredUser() &&
+        isOwner(uid) &&
+        isValidUserProfile(request.resource.data, uid);
+      allow delete: if false;
     }
 
     // Menu products: visible items readable by signed-in visitors (including silent guest auth)
@@ -262,12 +417,10 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Customer orders: strict owner-only reads + admin management
+    // Customer orders: strict signed-in Google/registered owner-only reads + creates, admin updates
     match /orders/{orderId} {
-      allow read: if isAuthenticated() && (
-        resource.data.customerUid == request.auth.uid || isAdmin()
-      );
-      allow create: if isAuthenticated() &&
+      allow read: if isAdmin() || (isRegisteredUser() && resource.data.customerUid == request.auth.uid);
+      allow create: if isRegisteredUser() &&
         request.resource.data.customerUid == request.auth.uid &&
         request.resource.data.status == 'pending' &&
         request.resource.data.createdAt == request.time &&
@@ -276,12 +429,51 @@ service cloud.firestore {
       allow update: if isAdmin() &&
         areImmutableFieldsUnchanged([
           'orderId', 'customerUid', 'createdAt', 'customer',
-          'fulfillmentType', 'delivery', 'notes', 'items', 'pricing', 'source'
+          'fulfillmentType', 'delivery', 'scheduledSlot', 'notes', 'items', 'pricing', 'source'
         ]) &&
         request.resource.data.updatedAt == request.time &&
         isValidOrderSchema(request.resource.data) &&
         isValidOrderStatusTransition();
       allow delete: if false;
+    }
+
+    // Party & office catering inquiries
+    match /catering_inquiries/{inquiryId} {
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.customerUid == request.auth.uid);
+      allow create: if isAuthenticated() &&
+        request.resource.data.customerUid == request.auth.uid &&
+        request.resource.data.status == 'new' &&
+        request.resource.data.createdAt == request.time &&
+        isValidCateringInquiry(request.resource.data, inquiryId);
+      allow update: if isAdmin() &&
+        areImmutableFieldsUnchanged(['inquiryId', 'customerUid', 'createdAt']) &&
+        isValidCateringInquiry(request.resource.data, inquiryId);
+      allow delete: if isAdmin();
+    }
+
+    // Verified customer reviews (1 per delivered order)
+    match /reviews/{orderId} {
+      allow read: if isAuthenticated() && (
+        resource.data.visible == true ||
+        isOwner(resource.data.customerUid) ||
+        isAdmin()
+      );
+      allow create: if isRegisteredUser() &&
+        request.resource.data.customerUid == request.auth.uid &&
+        request.resource.data.visible == true &&
+        request.resource.data.createdAt == request.time &&
+        !('ownerLiked' in request.resource.data) &&
+        !('ownerLikedAt' in request.resource.data) &&
+        !('ownerReply' in request.resource.data) &&
+        !('ownerRepliedAt' in request.resource.data) &&
+        exists(/databases/$(database)/documents/orders/$(orderId)) &&
+        get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid &&
+        get(/databases/$(database)/documents/orders/$(orderId)).data.status == 'delivered' &&
+        isValidReviewSchema(request.resource.data, orderId);
+      allow update: if isAdmin() &&
+        areImmutableFieldsUnchanged(['orderId', 'customerUid', 'createdAt']) &&
+        isValidReviewSchema(request.resource.data, orderId);
+      allow delete: if isAdmin();
     }
 
     // Default deny everything else

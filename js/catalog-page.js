@@ -15,13 +15,26 @@
     const emptyState = document.getElementById("catalog-empty");
     const categoryButtons = Array.from(document.querySelectorAll(".category-btn"));
 
-    let activeCategory = "all";
+    const params = new URLSearchParams(global.location?.search || "");
+    const requestedCat = (params.get("category") || "").trim().toLowerCase();
+    let activeCategory =
+      requestedCat && categoryButtons.some((b) => b.dataset.category === requestedCat)
+        ? requestedCat
+        : "all";
     let searchQuery = "";
+
+    if (activeCategory !== "all") {
+      categoryButtons.forEach((b) => {
+        b.classList.toggle("active", b.dataset.category === activeCategory);
+      });
+    }
 
     function matches(product) {
       const catOk =
         activeCategory === "all" ||
-        (Array.isArray(product.categories) && product.categories.includes(activeCategory));
+        (activeCategory === "favorites"
+          ? global.ParsaStore.isFavorite(product.id)
+          : Array.isArray(product.categories) && product.categories.includes(activeCategory));
 
       if (!catOk) return false;
       if (!searchQuery) return true;
@@ -40,8 +53,19 @@
       return haystack.includes(searchQuery);
     }
 
+    function syncFavBadge() {
+      const favBtn = categoryButtons.find((b) => b.dataset.category === "favorites");
+      if (!favBtn || !global.ParsaStore?.getFavorites) return;
+      const favCount = global.ParsaStore.getFavorites().length;
+      favBtn.innerHTML = `<i class="fas fa-heart"></i> Favorites${favCount > 0 ? ` (${favCount})` : ""}`;
+    }
+
     function render() {
-      const allProducts = global.ParsaStore.getProducts({ onlyBestSellers });
+      syncFavBadge();
+      const useAllForFav = activeCategory === "favorites";
+      const allProducts = global.ParsaStore.getProducts({
+        onlyBestSellers: useAllForFav ? false : onlyBestSellers
+      });
       const filtered = allProducts.filter(matches);
 
       if (filtered.length === 0) {
@@ -104,6 +128,7 @@
     global.ParsaUI.bindProductGridEvents(grid);
     global.addEventListener("parsa:cart-updated", () => global.ParsaUI.refreshGridSteppers(grid));
     global.addEventListener("parsa:catalog-updated", render);
+    global.addEventListener("parsa:favorites-updated", render);
 
     render();
   }

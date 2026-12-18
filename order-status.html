@@ -10,6 +10,17 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
   <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#b71c1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PARSA">
+
+  <meta property="og:title" content="Live Order Tracking | PARSA Refreshments Islamabad">
+  <meta property="og:description" content="Follow your PARSA Refreshments order step by step from kitchen preparation to doorstep delivery.">
+  <meta property="og:image" content="https://www.parsarefreshment.shop/assets/images/brand/parsa-og.jpg">
+  <meta property="og:url" content="https://www.parsarefreshment.shop/order-status.html">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,20 +32,39 @@
   <div id="shop-status-banner"></div>
 
   <main class="container" style="margin-top:18px;">
-    <section class="panel-card" style="margin-bottom:18px;">
-      <h1 class="panel-title" style="font-size:1.35rem;">Track Your Order</h1>
-      <form id="lookup-form" style="display:flex;gap:10px;flex-wrap:wrap;">
-        <input type="text" id="lookup-input" class="field-input" style="flex:1;min-width:200px;" placeholder="Enter Order ID (e.g. PARSA-1234)">
-        <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Find Order</button>
-      </form>
+    <!-- Google Sign-In Gate (Required for Order Tracking) -->
+    <section id="track-auth-gate" class="panel-card auth-gate-card" style="max-width:520px;margin:18px auto;" hidden>
+      <div class="auth-gate-icon"><i class="fas fa-lock"></i></div>
+      <h1 style="margin:0 0 8px;font-size:1.35rem;">Sign in to Track Your Orders</h1>
+      <p style="margin:0 0 18px;font-size:0.9rem;color:var(--muted);">
+        Order tracking is private to your Google account. Sign in in one tap to view live status and past orders across any device.
+      </p>
+      <button type="button" id="btn-track-google-signin" class="google-btn-full">
+        <span id="track-google-icon"></span>
+        <span>Continue with Google</span>
+      </button>
+      <div id="track-auth-error" class="alert-box alert-error" style="margin-top:12px;margin-bottom:0;" hidden></div>
     </section>
 
-    <div id="order-detail-root"></div>
+    <div id="track-content" hidden>
+      <section class="panel-card" style="margin-bottom:18px;">
+        <div class="panel-title">
+          <h1 style="margin:0;font-size:1.35rem;">Track Your Order</h1>
+          <div id="track-account-pill" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+        <form id="lookup-form" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input type="text" id="lookup-input" class="field-input" style="flex:1;min-width:200px;" placeholder="Enter your Order ID (e.g. PARSA-1234-567)">
+          <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Find Order</button>
+        </form>
+      </section>
 
-    <section class="panel-card" id="recent-orders-panel" style="margin-top:18px;" hidden>
-      <h2 class="panel-title" style="font-size:1.1rem;">Your Recent Orders on This Device</h2>
-      <div id="recent-orders-list" style="display:grid;gap:10px;"></div>
-    </section>
+      <div id="order-detail-root"></div>
+
+      <section class="panel-card" id="recent-orders-panel" style="margin-top:18px;" hidden>
+        <h2 class="panel-title" style="font-size:1.1rem;">Your Orders</h2>
+        <div id="recent-orders-list" style="display:grid;gap:10px;"></div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -43,9 +73,9 @@
 
   <nav id="mobile-bottom-nav"></nav>
 
-  <script src="js/firebase-config.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/ui.js"></script>
+  <script src="js/firebase-config.js?v=20261219"></script>
+  <script src="js/store.js?v=20261219"></script>
+  <script src="js/ui.js?v=20261219"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       ParsaUI.renderHeader({ activePage: "track", showSearch: false });
@@ -54,6 +84,13 @@
       ParsaUI.renderFloatingCartBar();
 
       const params = new URLSearchParams(window.location.search);
+      const trackAuthGate = document.getElementById("track-auth-gate");
+      const trackContent = document.getElementById("track-content");
+      const trackGoogleBtn = document.getElementById("btn-track-google-signin");
+      const trackAuthError = document.getElementById("track-auth-error");
+      const trackAccountPill = document.getElementById("track-account-pill");
+      document.getElementById("track-google-icon").innerHTML = ParsaUI.getGoogleIconSvg(20);
+
       const root = document.getElementById("order-detail-root");
       const recentPanel = document.getElementById("recent-orders-panel");
       const recentList = document.getElementById("recent-orders-list");
@@ -81,7 +118,60 @@
         return `Bank Transfer via ${via} (${statusText})`;
       }
 
+      let currentRenderedOrder = null;
+
+      function formatReviewStatusHtml(order) {
+        if (order.status !== "delivered") return "";
+        const cleanId = String(order.orderId || "").trim().toUpperCase();
+        const existingReview = ParsaStore.getReviews().find(
+          (r) => String(r.orderId || "").trim().toUpperCase() === cleanId
+        );
+        if (existingReview || ParsaStore.hasReviewedOrder(order.orderId)) {
+          const starsHtml = existingReview
+            ? `<div class="review-stars" style="margin:6px 0 4px;">${"&#9733;".repeat(Math.min(5, Math.max(1, Number(existingReview.rating) || 5)))}</div>`
+            : "";
+          const likedHtml = existingReview && existingReview.ownerLiked
+            ? `<div style="margin-top:6px;"><span class="review-owner-like"><i class="fas fa-heart"></i> Liked by PARSA</span></div>`
+            : "";
+          const replyText = existingReview ? String(existingReview.ownerReply || "").trim() : "";
+          const replyHtml = replyText
+            ? `<div class="review-owner-reply" style="margin-top:8px;"><div class="review-owner-reply-label"><i class="fas fa-store"></i> PARSA Owner Reply</div><div>${ParsaUI.escapeHtml(replyText)}</div></div>`
+            : "";
+          const commentHtml = existingReview && existingReview.comment
+            ? `<p style="margin:4px 0 0;font-size:0.86rem;color:#2f3632;">&ldquo;${ParsaUI.escapeHtml(existingReview.comment)}&rdquo;</p>`
+            : "";
+          return `
+            <div class="alert-box alert-info" style="margin-top:14px;margin-bottom:0;background:#eef7ee;color:var(--brand-green);border-color:#c8e6c9;">
+              <div><i class="fas fa-check-circle"></i> <strong>Thank you for your review!</strong> Your verified feedback helps neighbors in Islamabad order with confidence.</div>
+              ${starsHtml}
+              ${commentHtml}
+              ${likedHtml}
+              ${replyHtml}
+            </div>
+          `;
+        }
+        return `
+          <div id="order-review-card" style="margin-top:16px;padding:14px;border-radius:16px;background:#fffbf0;border:1.5px solid #f0d7a8;">
+            <strong style="display:block;font-size:0.95rem;margin-bottom:4px;">How Was Your Order?</strong>
+            <small style="display:block;color:var(--muted);margin-bottom:10px;">Tap stars below to share a verified review on PARSA.</small>
+            <div class="star-picker" role="group" aria-label="Rate 1 to 5 stars">
+              ${[1, 2, 3, 4, 5]
+                .map(
+                  (n) => `<button type="button" class="star-pick-btn active" data-star="${n}" aria-label="${n} star">&#9733;</button>`
+                )
+                .join("")}
+            </div>
+            <textarea id="review-comment-input" rows="2" class="field-textarea" placeholder="Tell neighbors how the samosas, jalebi, or delivery felt..." style="margin-bottom:10px;"></textarea>
+            <div id="review-error-box" class="alert-box alert-error" hidden></div>
+            <button type="button" id="btn-submit-review" class="btn btn-primary" style="width:100%;padding:9px 14px;font-size:0.9rem;">
+              <i class="fas fa-star"></i> Submit Verified Review
+            </button>
+          </div>
+        `;
+      }
+
       function renderOrder(order) {
+        currentRenderedOrder = order || null;
         if (!order) {
           root.innerHTML = `
             <div class="panel-card" style="text-align:center;padding:30px;">
@@ -92,7 +182,8 @@
           return;
         }
 
-        const currentIndex = Math.max(0, STEPS.findIndex((s) => s.key === order.status));
+        const isCancelled = order.status === "cancelled";
+        const currentIndex = isCancelled ? -1 : Math.max(0, STEPS.findIndex((s) => s.key === order.status));
         const settings = ParsaStore.getSettings();
         const waText = encodeURIComponent(`Hi PARSA! I have a question about my order ${order.orderId}.`);
 
@@ -101,15 +192,18 @@
             <section class="panel-card">
               <div class="panel-title">
                 <span>Order <strong>#${ParsaUI.escapeHtml(order.orderId)}</strong></span>
-                <span style="font-size:0.8rem;background:#eef7ee;color:var(--brand-green);padding:4px 10px;border-radius:999px;">
-                  ${order.fulfillmentType === "pickup" ? "Self-Pickup" : "Home Delivery"}
+                <span style="font-size:0.8rem;background:${isCancelled ? "#ffebee" : "#eef7ee"};color:${isCancelled ? "#b71c1c" : "var(--brand-green)"};padding:4px 10px;border-radius:999px;">
+                  ${isCancelled ? "Cancelled" : order.fulfillmentType === "pickup" ? "Self-Pickup" : "Home Delivery"}
                 </span>
               </div>
               <p style="margin:0 0 10px;font-size:0.85rem;color:var(--muted);">
                 Placed on ${new Date(order.createdAt).toLocaleString()}
               </p>
 
-              <div class="tracker-steps">
+              ${
+                isCancelled
+                  ? `<div class="alert-box alert-error"><strong>Order Cancelled:</strong> Please contact PARSA on WhatsApp if you need details.</div>`
+                  : `<div class="tracker-steps">
                 ${STEPS.map((step, idx) => {
                   const stateClass = idx < currentIndex ? "done" : idx === currentIndex ? "current" : "";
                   const label = order.fulfillmentType === "pickup" && step.pickupLabel ? step.pickupLabel : step.label;
@@ -120,7 +214,8 @@
                     </div>
                   `;
                 }).join("")}
-              </div>
+              </div>`
+              }
 
               ${
                 order.source === "local_demo" && order.status !== "delivered"
@@ -142,6 +237,8 @@
                   <i class="fab fa-whatsapp"></i> Need Help? Chat with Support
                 </a>
               </div>
+
+              ${formatReviewStatusHtml(order)}
             </section>
 
             <section class="panel-card">
@@ -151,6 +248,7 @@
                 <div><strong>Customer:</strong> ${ParsaUI.escapeHtml(order.customer.name)} (${ParsaUI.escapeHtml(order.customer.phone)})</div>
                 <div><strong>${order.fulfillmentType === "pickup" ? "Pickup From" : "Deliver To"}:</strong> ${ParsaUI.escapeHtml(order.delivery.areaName)} — ${ParsaUI.escapeHtml(order.delivery.address)}</div>
                 ${order.delivery.landmark ? `<div><strong>Landmark:</strong> ${ParsaUI.escapeHtml(order.delivery.landmark)}</div>` : ""}
+                ${order.scheduledSlot ? `<div><strong>Scheduled Pre-Order:</strong> <span style="color:var(--brand-red);font-weight:700;">${ParsaUI.escapeHtml(order.scheduledSlot)}</span></div>` : ""}
                 ${order.notes ? `<div><strong>Notes:</strong> ${ParsaUI.escapeHtml(order.notes)}</div>` : ""}
                 <div><strong>Payment:</strong> ${ParsaUI.escapeHtml(formatPaymentLabel(order))}</div>
               </div>
@@ -170,8 +268,15 @@
 
               <div style="border-top:1px dashed var(--border);padding-top:10px;">
                 <div class="summary-line"><span>Subtotal</span><span>${ParsaStore.formatPKR(order.pricing.subtotal)}</span></div>
+                ${order.pricing.discount > 0 ? `<div class="summary-line" style="color:var(--brand-green);"><span>Promo Discount${order.pricing.promoCode ? ` (${ParsaUI.escapeHtml(order.pricing.promoCode)})` : ""}</span><span>- ${ParsaStore.formatPKR(order.pricing.discount)}</span></div>` : ""}
                 <div class="summary-line"><span>Delivery Fee</span><span>${order.pricing.deliveryFee === 0 ? "FREE" : ParsaStore.formatPKR(order.pricing.deliveryFee)}</span></div>
                 <div class="summary-line total"><span>Total</span><span>${ParsaStore.formatPKR(order.pricing.total)}</span></div>
+              </div>
+
+              <div style="margin-top:14px;">
+                <button type="button" id="btn-order-again-detail" class="btn btn-outline" style="width:100%;">
+                  <i class="fas fa-redo"></i> Order These Items Again
+                </button>
               </div>
 
               ${
@@ -196,10 +301,55 @@
             renderRecentOrders();
           });
         }
+
+        const orderAgainBtn = document.getElementById("btn-order-again-detail");
+        if (orderAgainBtn) {
+          orderAgainBtn.addEventListener("click", () => {
+            const res = ParsaStore.reorderFromOrder(order);
+            if (res.addedCount === 0) {
+              ParsaUI.showToast("Those items are currently unavailable.", "", "");
+              return;
+            }
+            window.location.href = "cart.html";
+          });
+        }
+
+        const reviewCard = document.getElementById("order-review-card");
+        if (reviewCard) {
+          let chosenStars = 5;
+          const starBtns = reviewCard.querySelectorAll(".star-pick-btn");
+          starBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+              chosenStars = Number(btn.dataset.star || 5);
+              starBtns.forEach((b) => {
+                b.classList.toggle("active", Number(b.dataset.star) <= chosenStars);
+              });
+            });
+          });
+
+          document.getElementById("btn-submit-review")?.addEventListener("click", async () => {
+            const errEl = document.getElementById("review-error-box");
+            const comment = document.getElementById("review-comment-input")?.value || "";
+            const submitBtn = document.getElementById("btn-submit-review");
+            errEl.hidden = true;
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Submitting Review...";
+            try {
+              await ParsaStore.submitOrderReview({ order, rating: chosenStars, comment });
+              ParsaUI.showToast("Thank you! Your review is live on PARSA.", "", "");
+              renderOrder(order);
+            } catch (err) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = `<i class="fas fa-star"></i> Submit Verified Review`;
+              errEl.textContent = err?.message || "Could not submit review.";
+              errEl.hidden = false;
+            }
+          });
+        }
       }
 
-      function renderRecentOrders() {
-        const all = ParsaStore.getOrders();
+      function renderRecentOrders(list) {
+        const all = Array.isArray(list) ? list : ParsaStore.getOrders();
         if (all.length === 0) {
           recentPanel.hidden = true;
           return;
@@ -208,56 +358,151 @@
         recentList.innerHTML = all
           .map(
             (o) => `
-          <a href="order-status.html?orderId=${encodeURIComponent(o.orderId)}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid var(--border);border-radius:12px;text-decoration:none;color:inherit;background:#fcfaf6;">
-            <div>
+          <div class="recent-order-row">
+            <a href="order-status.html?orderId=${encodeURIComponent(o.orderId)}" style="flex:1;min-width:160px;text-decoration:none;color:inherit;">
               <strong>#${ParsaUI.escapeHtml(o.orderId)}</strong>
-              <div style="font-size:0.8rem;color:var(--muted);">${o.items.length} item(s) &bull; ${new Date(o.createdAt).toLocaleDateString()}</div>
-            </div>
-            <div style="text-align:right;">
+              <div style="font-size:0.8rem;color:var(--muted);">${o.items.length} item(s) &bull; ${new Date(o.createdAt).toLocaleDateString()} &bull; <span style="color:${o.status === "cancelled" ? "#b71c1c" : "var(--brand-green)"};text-transform:capitalize;font-weight:600;">${ParsaUI.escapeHtml(o.status.replace(/_/g, " "))}</span></div>
+            </a>
+            <div style="display:flex;align-items:center;gap:10px;">
               <strong style="color:var(--brand-red);">${ParsaStore.formatPKR(o.pricing.total)}</strong>
-              <div style="font-size:0.78rem;color:var(--brand-green);text-transform:capitalize;">${ParsaUI.escapeHtml(o.status.replace(/_/g, " "))}</div>
+              <button type="button" class="copy-mini-btn" data-reorder-id="${ParsaUI.escapeHtml(o.orderId)}">
+                <i class="fas fa-redo"></i> Order Again
+              </button>
             </div>
-          </a>
+          </div>
         `
           )
           .join("");
+
+        recentList.querySelectorAll("[data-reorder-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = all.find((x) => x.orderId === btn.dataset.reorderId);
+            const res = ParsaStore.reorderFromOrder(target);
+            if (res.addedCount > 0) {
+              window.location.href = "cart.html";
+            } else {
+              ParsaUI.showToast("Those items are currently unavailable.", "", "");
+            }
+          });
+        });
       }
 
       const initialId = params.get("orderId");
-      const orders = ParsaStore.getOrders();
-      const targetOrderId = initialId || (orders[0] ? orders[0].orderId : "");
       if (initialId) lookupInput.value = initialId;
 
       let activeUnsub = null;
+      let accountOrdersUnsub = null;
+      let activeUid = "";
+
+      function stopTrackListeners() {
+        if (typeof activeUnsub === "function") {
+          activeUnsub();
+          activeUnsub = null;
+        }
+        if (typeof accountOrdersUnsub === "function") {
+          accountOrdersUnsub();
+          accountOrdersUnsub = null;
+        }
+      }
+
       async function trackOrder(id) {
         if (typeof activeUnsub === "function") {
           activeUnsub();
           activeUnsub = null;
         }
+        if (!ParsaStore.isSignedIn()) return;
         if (!id) {
           renderOrder(null);
           return;
         }
-        activeUnsub = await ParsaStore.watchOrder(id, (liveOrder) => {
-          renderOrder(liveOrder);
+        activeUnsub = await ParsaStore.watchOrder(id, (liveOrder, meta) => {
+          if (liveOrder) {
+            renderOrder(liveOrder);
+            return;
+          }
+          if (meta && (meta.reason === "forbidden" || meta.reason === "not_found" || meta.reason === "denied_or_missing")) {
+            root.innerHTML = `<div class="panel-card"><div class="alert-box alert-error" style="margin:0;">Order <strong>#${ParsaUI.escapeHtml(id)}</strong> was not found under your signed-in Google account.</div></div>`;
+          } else {
+            renderOrder(null);
+          }
         });
       }
 
-      trackOrder(targetOrderId);
-      renderRecentOrders();
+      async function syncTrackingAuthState() {
+        const user = ParsaStore.getCurrentUser();
+        if (!user) {
+          stopTrackListeners();
+          activeUid = "";
+          trackAuthGate.hidden = false;
+          trackContent.hidden = true;
+          root.innerHTML = "";
+          recentPanel.hidden = true;
+          return;
+        }
+
+        trackAuthGate.hidden = true;
+        trackContent.hidden = false;
+        trackAuthError.hidden = true;
+        trackAccountPill.innerHTML = `
+          <span style="font-size:0.8rem;color:var(--muted);">Signed in as <strong>${ParsaUI.escapeHtml(user.email || user.displayName)}</strong></span>
+          <button type="button" class="btn-link-subtle" id="btn-track-signout">Sign Out</button>
+        `;
+        document.getElementById("btn-track-signout")?.addEventListener("click", async () => {
+          await ParsaStore.signOutAccount();
+        });
+
+        if (activeUid === user.uid) return;
+        activeUid = user.uid;
+        stopTrackListeners();
+
+        let watchedInitial = false;
+        accountOrdersUnsub = await ParsaStore.watchAccountOrders((accountOrders) => {
+          renderRecentOrders(accountOrders);
+          if (!watchedInitial) {
+            watchedInitial = true;
+            const targetId = initialId || (accountOrders[0] ? accountOrders[0].orderId : "");
+            if (targetId) {
+              if (!lookupInput.value.trim()) lookupInput.value = targetId;
+              trackOrder(targetId);
+            } else {
+              renderOrder(null);
+            }
+          }
+        });
+      }
+
+      trackGoogleBtn.addEventListener("click", async () => {
+        trackAuthError.hidden = true;
+        trackGoogleBtn.disabled = true;
+        try {
+          await ParsaStore.signInWithGoogle();
+          await syncTrackingAuthState();
+        } catch (err) {
+          trackAuthError.textContent = err?.message || "Could not sign in with Google.";
+          trackAuthError.hidden = false;
+        } finally {
+          trackGoogleBtn.disabled = false;
+        }
+      });
+
+      window.addEventListener("parsa:auth-changed", syncTrackingAuthState);
+      window.addEventListener("parsa:reviews-updated", () => {
+        if (currentRenderedOrder && document.activeElement?.id !== "review-comment-input") {
+          renderOrder(currentRenderedOrder);
+        }
+      });
+      ParsaStore.initFirebase().then(syncTrackingAuthState);
+      syncTrackingAuthState();
 
       document.getElementById("lookup-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!ParsaStore.isSignedIn()) return;
         const q = lookupInput.value.trim();
-        const found = ParsaStore.getOrderById(q);
-        if (!found) {
-          await trackOrder(q);
-          if (!ParsaStore.getOrderById(q)) {
-            root.innerHTML = `<div class="panel-card"><div class="alert-box alert-error" style="margin:0;">Order ID <strong>${ParsaUI.escapeHtml(q)}</strong> was not found on this device.</div></div>`;
-          }
-        } else {
-          await trackOrder(found.orderId);
+        if (!q) {
+          renderOrder(null);
+          return;
         }
+        await trackOrder(q);
       });
     });
   </script>
