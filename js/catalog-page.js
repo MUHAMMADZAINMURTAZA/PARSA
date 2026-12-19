@@ -84,7 +84,15 @@
         activeCategory = btn.dataset.category || "all";
         categoryButtons.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        render();
+        if (typeof global.ParsaUI?.runTransition === "function") {
+          global.ParsaUI.runTransition(render, {
+            type: "context",
+            target: grid,
+            name: "active-catalog-grid"
+          });
+        } else {
+          render();
+        }
       });
     });
 

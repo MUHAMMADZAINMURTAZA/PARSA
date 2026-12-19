@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cart &amp; Checkout | PARSA Refreshments</title>
   <meta name="description" content="Review your snacks and complete your order online with Cash on Delivery or Bank Transfer via JazzCash / Easypaisa at PARSA Refreshments Islamabad.">
+  <meta name="robots" content="noindex, nofollow">
 
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
@@ -45,6 +46,16 @@
     </div>
 
     <div id="cart-checkout-view" class="checkout-grid" hidden>
+      <div class="mobile-jump-checkout" id="mobile-jump-checkout">
+        <div>
+          <strong id="mobile-jump-summary">Ready to Checkout</strong>
+          <small>Tap below to skip straight to address &amp; payment</small>
+        </div>
+        <button type="button" class="mobile-jump-btn" id="btn-mobile-jump-checkout">
+          Checkout &darr;
+        </button>
+      </div>
+
       <!-- LEFT: CART ITEMS + ADD MORE -->
       <div>
         <section class="panel-card">
@@ -64,30 +75,31 @@
       </div>
 
       <!-- RIGHT: EXPRESS CHECKOUT -->
-      <section class="panel-card">
+      <section class="panel-card" id="checkout-panel-card">
         <h1 class="panel-title" style="font-size:1.25rem;">Express Checkout</h1>
 
         <div id="shop-closed-alert" class="alert-box alert-warning" hidden>
           <i class="fas fa-clock"></i> We are currently outside regular hours (7:00 AM – 10:00 PM). You can still submit a pre-order and we will confirm when opening.
         </div>
 
-        <!-- Google Sign-In Gate (Required for Checkout) -->
-        <div id="checkout-auth-gate" class="auth-gate-card" hidden>
-          <div class="auth-gate-icon"><i class="fas fa-user-shield"></i></div>
-          <h2 style="margin:0 0 6px;font-size:1.12rem;">Sign in with Google to Checkout</h2>
-          <p style="margin:0 0 16px;font-size:0.88rem;color:var(--muted);">
-            One-tap sign in keeps your orders safe, saves your address for next time, and unlocks live order tracking.
-          </p>
-          <button type="button" id="btn-checkout-google-signin" class="google-btn-full">
-            <span id="checkout-google-icon"></span>
-            <span>Continue with Google</span>
-          </button>
-          <div id="checkout-auth-error" class="alert-box alert-error" style="margin-top:12px;margin-bottom:0;" hidden></div>
+        <!-- Optional Fast Account / Express Guest Strip (Never Blocks Checkout) -->
+        <div id="checkout-auth-gate" class="auth-gate-card" style="padding:14px 16px;margin-bottom:14px;" hidden>
+          <div id="checkout-guest-ready" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="text-align:left;flex:1;min-width:180px;">
+              <strong style="display:block;font-size:0.9rem;color:var(--brand-green);"><i class="fas fa-bolt"></i> Express Checkout Ready</strong>
+              <small id="checkout-guest-hint" style="display:block;color:var(--muted);font-size:0.78rem;line-height:1.35;">No login needed — fill your details below, or sign in with Google for 1-tap saved addresses.</small>
+            </div>
+            <button type="button" id="btn-checkout-google-signin" class="google-btn-full" style="width:auto;padding:8px 14px;font-size:0.84rem;min-height:38px;">
+              <span id="checkout-google-icon"></span>
+              <span>Google Sign-In</span>
+            </button>
+          </div>
+          <div id="checkout-auth-error" class="alert-box alert-error" style="margin-top:10px;margin-bottom:0;" hidden></div>
         </div>
 
-        <form id="checkout-form" novalidate hidden>
+        <form id="checkout-form" novalidate>
           <!-- Signed-in Account Strip -->
-          <div id="checkout-signed-in-bar" class="signed-in-banner"></div>
+          <div id="checkout-signed-in-bar" class="signed-in-banner" hidden></div>
 
           <!-- Fulfillment Toggle -->
           <div class="segmented-toggle" role="group" aria-label="Delivery or Pickup">
@@ -148,7 +160,7 @@
               </div>
             </div>
 
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <div id="save-addr-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;" hidden>
               <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.82rem;font-weight:600;cursor:pointer;">
                 <input type="checkbox" id="chk-save-addr-profile" checked>
                 <span>Save / update this address in my Profile as</span>
@@ -286,9 +298,9 @@
 
   <nav id="mobile-bottom-nav"></nav>
 
-  <script src="js/firebase-config.js?v=20261220"></script>
-  <script src="js/store.js?v=20261220"></script>
-  <script src="js/ui.js?v=20261220"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       ParsaUI.renderHeader({ activePage: "cart", showSearch: false });
@@ -450,17 +462,83 @@
       const btnClearPromo = document.getElementById("btn-clear-promo");
       const promoMsgEl = document.getElementById("promo-status-msg");
 
+      function saveCheckoutDraft() {
+        try {
+          sessionStorage.setItem(
+            "parsa_checkout_draft",
+            JSON.stringify({
+              name: document.getElementById("cust-name")?.value || "",
+              phone: document.getElementById("cust-phone")?.value || "",
+              block: document.getElementById("delivery-block")?.value || "",
+              street: document.getElementById("delivery-street")?.value || "",
+              houseNumber: document.getElementById("delivery-house")?.value || "",
+              landmark: document.getElementById("delivery-landmark")?.value || "",
+              notes: document.getElementById("order-notes")?.value || ""
+            })
+          );
+        } catch {}
+      }
+
+      function restoreCheckoutDraft() {
+        try {
+          const raw = sessionStorage.getItem("parsa_checkout_draft");
+          if (!raw) return;
+          sessionStorage.removeItem("parsa_checkout_draft");
+          const d = JSON.parse(raw);
+          if (!d) return;
+          const map = [
+            ["cust-name", d.name],
+            ["cust-phone", d.phone],
+            ["delivery-block", d.block],
+            ["delivery-street", d.street],
+            ["delivery-house", d.houseNumber],
+            ["delivery-landmark", d.landmark],
+            ["order-notes", d.notes]
+          ];
+          map.forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (el && val && !el.value.trim()) el.value = val;
+          });
+        } catch {}
+      }
+
       function syncCheckoutAuthUI() {
         const user = ParsaStore.getCurrentUser();
+        const saveAddrRow = document.getElementById("save-addr-row");
+        const guestHint = document.getElementById("checkout-guest-hint");
+        const inApp = ParsaStore.isInAppBrowser?.() || false;
+
+        checkoutForm.hidden = false;
+        restoreCheckoutDraft();
+
         if (!user) {
           authGate.hidden = false;
-          checkoutForm.hidden = true;
+          signedInBar.hidden = true;
+          if (saveAddrRow) saveAddrRow.hidden = true;
           lastPrefilledUid = "";
+          if (inApp) {
+            googleBtn.hidden = true;
+            if (guestHint) {
+              guestHint.textContent = "Express Checkout is unlocked right here — just fill your Name, Phone & Address below!";
+            }
+          } else {
+            googleBtn.hidden = false;
+            if (guestHint) {
+              guestHint.textContent = "No login needed — order fast as Express Guest, or tap Google to fill saved addresses.";
+            }
+          }
+          const redirectErr = ParsaStore.getLastAuthError?.() || "";
+          if (redirectErr && !inApp) {
+            authErrorBox.textContent = redirectErr;
+            authErrorBox.hidden = false;
+          }
+          renderAddressShortcuts();
           return;
         }
 
         authGate.hidden = true;
-        checkoutForm.hidden = false;
+        signedInBar.hidden = false;
+        if (saveAddrRow) saveAddrRow.hidden = false;
         authErrorBox.hidden = true;
 
         const firstChar = (user.displayName || user.email || "U")[0].toUpperCase();
@@ -522,6 +600,7 @@
       googleBtn.addEventListener("click", async () => {
         authErrorBox.hidden = true;
         googleBtn.disabled = true;
+        saveCheckoutDraft();
         try {
           await ParsaStore.signInWithGoogle();
           syncCheckoutAuthUI();
@@ -540,10 +619,19 @@
       pickupAddrText.textContent = settings.pickupAddress;
       document.getElementById("sum-eta").textContent = settings.estimatedDelivery;
 
-      // Populate areas
-      areaSelect.innerHTML = settings.deliveryAreas
-        .map((a) => `<option value="${ParsaUI.escapeHtml(a.id)}">${ParsaUI.escapeHtml(a.name)} (Delivery: PKR ${a.fee})</option>`)
-        .join("");
+      function populateAreaSelect({ notifyIfRemoved = false } = {}) {
+        const prevVal = areaSelect.value;
+        const areas = ParsaStore.getSettings().deliveryAreas || [];
+        areaSelect.innerHTML = areas
+          .map((a) => `<option value="${ParsaUI.escapeHtml(a.id)}">${ParsaUI.escapeHtml(a.name)} (Delivery: PKR ${a.fee})</option>`)
+          .join("");
+        if (prevVal && areaSelect.querySelector(`option[value="${prevVal}"]`)) {
+          areaSelect.value = prevVal;
+        } else if (notifyIfRemoved && prevVal) {
+          ParsaUI.showToast("Delivery areas updated — please verify your selected area.", "", "");
+        }
+      }
+      populateAreaSelect();
 
       function renderTransferAccount() {
         const liveBank = settings.paymentAccounts?.bank;
@@ -720,6 +808,11 @@
 
         document.getElementById("sum-total").textContent = ParsaStore.formatPKR(totals.total);
 
+        const mobileJumpSum = document.getElementById("mobile-jump-summary");
+        if (mobileJumpSum) {
+          mobileJumpSum.textContent = `${totals.totalCount} Item${totals.totalCount === 1 ? "" : "s"} · ${ParsaStore.formatPKR(totals.total)}`;
+        }
+
         renderDeliveryMeter(totals);
         renderOrderBumps();
 
@@ -851,6 +944,10 @@
         renderCartPage();
       });
 
+      document.getElementById("btn-mobile-jump-checkout")?.addEventListener("click", () => {
+        document.getElementById("checkout-panel-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
       document.getElementById("btn-clear-cart").addEventListener("click", () => {
         if (confirm("Clear all items from your cart?")) {
           ParsaStore.clearCart();
@@ -864,10 +961,17 @@
           fulfillmentType = btn.dataset.fulfillment;
           document.querySelectorAll("[data-fulfillment]").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
-          deliveryFields.hidden = fulfillmentType === "pickup";
-          pickupInfoBox.hidden = fulfillmentType !== "pickup";
-          codTitle.textContent = fulfillmentType === "pickup" ? "Pay Cash at Counter" : "Cash on Delivery";
-          renderTotals();
+          const updateFulfillmentUI = () => {
+            deliveryFields.hidden = fulfillmentType === "pickup";
+            pickupInfoBox.hidden = fulfillmentType !== "pickup";
+            codTitle.textContent = fulfillmentType === "pickup" ? "Pay Cash at Counter" : "Cash on Delivery";
+            renderTotals();
+          };
+          if (typeof ParsaUI?.runTransition === "function") {
+            ParsaUI.runTransition(updateFulfillmentUI, { type: "context" });
+          } else {
+            updateFulfillmentUI();
+          }
         });
       });
 
@@ -901,7 +1005,13 @@
           document.querySelectorAll("[data-pay-card]").forEach((el) => {
             el.classList.toggle("selected", el.dataset.payCard === paymentMethod);
           });
-          transferSubbox.hidden = paymentMethod !== "transfer";
+          if (typeof ParsaUI?.runTransition === "function") {
+            ParsaUI.runTransition(() => {
+              transferSubbox.hidden = paymentMethod !== "transfer";
+            }, { type: "context" });
+          } else {
+            transferSubbox.hidden = paymentMethod !== "transfer";
+          }
         });
       });
 
@@ -916,14 +1026,22 @@
 
       screenshotInput.addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
+        errorBox.hidden = true;
         if (!file) {
           screenshotDataUrl = "";
           screenshotPreview.hidden = true;
           return;
         }
-        screenshotDataUrl = await ParsaStore.readFileAsCompressedDataUrl(file);
-        screenshotPreview.src = screenshotDataUrl;
-        screenshotPreview.hidden = false;
+        try {
+          screenshotDataUrl = await ParsaStore.readFileAsCompressedDataUrl(file);
+          screenshotPreview.src = screenshotDataUrl;
+          screenshotPreview.hidden = false;
+        } catch (fileErr) {
+          screenshotDataUrl = "";
+          screenshotInput.value = "";
+          screenshotPreview.hidden = true;
+          showError(fileErr?.message || "Could not process this screenshot. Please pick a JPG or PNG image.");
+        }
       });
 
       function showError(msg) {
@@ -935,11 +1053,6 @@
       document.getElementById("checkout-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         errorBox.hidden = true;
-
-        if (!ParsaStore.isSignedIn()) {
-          syncCheckoutAuthUI();
-          return showError("Please sign in with Google before placing your order.");
-        }
 
         const name = document.getElementById("cust-name").value.trim();
         const phoneRaw = document.getElementById("cust-phone").value.replace(/[\s-]/g, "");
@@ -979,7 +1092,10 @@
 
         try {
           const scheduledSlot = timingMode === "preorder" && preorderSlotSelect ? preorderSlotSelect.value : "";
-          const shouldSaveAddr = fulfillmentType === "delivery" && Boolean(saveAddrCheck?.checked);
+          const shouldSaveAddr =
+            ParsaStore.isSignedIn() &&
+            fulfillmentType === "delivery" &&
+            Boolean(saveAddrCheck?.checked);
           const order = await ParsaStore.submitOrder({
             name,
             phone: phoneRaw,
@@ -1025,6 +1141,9 @@
 
       window.addEventListener("parsa:catalog-updated", () => {
         Object.assign(settings, ParsaStore.getSettings());
+        pickupAddrText.textContent = settings.pickupAddress;
+        document.getElementById("sum-eta").textContent = settings.estimatedDelivery;
+        populateAreaSelect({ notifyIfRemoved: true });
         renderTransferAccount();
         renderCartPage();
       });

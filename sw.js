@@ -3,7 +3,7 @@
  * Safely precaches local same-origin shell assets and keeps Firebase/Auth/ImgBB network-native.
  */
 
-const CACHE_NAME = "parsa-pwa-v1";
+const CACHE_NAME = "parsa-pwa-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -15,9 +15,15 @@ const CORE_ASSETS = [
   "./contact.html",
   "./profile.html",
   "./blogs/index.html",
+  "./blogs/post.html",
   "./blogs/blog-makhan-jalebi.html",
   "./blogs/blog-crispy-samosas.html",
   "./blogs/blog-rainy-day-pakoray.html",
+  "./areas/jinnah-garden.html",
+  "./areas/soan-garden.html",
+  "./areas/pwd.html",
+  "./areas/naval-anchorage.html",
+  "./areas/gulberg-green.html",
   "./css/app.css",
   "./js/firebase-config.js",
   "./js/store.js",
@@ -96,18 +102,14 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((res) => {
-          if (res && res.ok && res.type === "basic") {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(request)
+      .then((res) => {
+        if (res && res.ok && res.type === "basic") {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(request, { ignoreSearch: true }))
   );
 });

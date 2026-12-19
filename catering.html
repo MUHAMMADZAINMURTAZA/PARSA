@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Party &amp; Office Catering | PARSA Refreshments Islamabad</title>
   <meta name="description" content="Book hygienic fresh samosas, Makhan Jalebi, chicken rolls, and breakfast boxes for offices, birthdays, family dawats, and events in Islamabad.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://www.parsarefreshment.shop/catering.html">
 
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
@@ -26,6 +28,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
   <link rel="stylesheet" href="css/app.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FoodService",
+    "name": "PARSA Refreshments Party & Office Catering",
+    "description": "Custom fresh Pakistani snack trays, hi-tea boxes, and breakfast catering for 15 to 100+ guests in Jinnah Garden, Soan Garden, PWD, Naval Anchorage, and Gulberg Green, Islamabad.",
+    "url": "https://www.parsarefreshment.shop/catering.html",
+    "provider": {
+      "@type": "Restaurant",
+      "name": "PARSA Refreshments",
+      "telephone": "+923215038600",
+      "url": "https://www.parsarefreshment.shop/"
+    },
+    "serviceType": "Event & Office Snack Catering",
+    "areaServed": ["Jinnah Garden", "Soan Garden", "PWD", "Naval Anchorage", "Gulberg Green"]
+  }
+  </script>
 </head>
 <body>
   <header id="site-header"></header>
@@ -88,11 +108,11 @@
           <div class="two-col-fields">
             <div class="field-group">
               <label for="cat-name">Your Name *</label>
-              <input type="text" id="cat-name" class="field-input" placeholder="e.g. Usman Tariq" required>
+              <input type="text" id="cat-name" class="field-input" maxlength="80" placeholder="e.g. Usman Tariq" required>
             </div>
             <div class="field-group">
               <label for="cat-phone">Mobile Number *</label>
-              <input type="tel" id="cat-phone" class="field-input" placeholder="03XX-XXXXXXX" required>
+              <input type="tel" id="cat-phone" class="field-input" maxlength="25" placeholder="03XX-XXXXXXX" required>
             </div>
           </div>
 
@@ -110,7 +130,7 @@
             </div>
             <div class="field-group">
               <label for="cat-area">Islamabad Area *</label>
-              <input type="text" id="cat-area" class="field-input" placeholder="e.g. Jinnah Garden, Blue Area, PWD" value="Jinnah Garden" required>
+              <input type="text" id="cat-area" class="field-input" maxlength="80" placeholder="e.g. Jinnah Garden, Blue Area, PWD" value="Jinnah Garden" required>
             </div>
           </div>
 
@@ -127,12 +147,12 @@
 
           <div class="field-group">
             <label for="cat-date">Preferred Date &amp; Time (Optional)</label>
-            <input type="text" id="cat-date" class="field-input" placeholder="e.g. This Saturday at 5:00 PM">
+            <input type="text" id="cat-date" class="field-input" maxlength="40" placeholder="e.g. This Saturday at 5:00 PM">
           </div>
 
           <div class="field-group">
             <label for="cat-notes">Preferred Items or Notes (Optional)</label>
-            <textarea id="cat-notes" rows="3" class="field-textarea" placeholder="e.g. 50 chicken rolls, 50 mini samosas, 2 kg jalebi, packed in individual boxes..."></textarea>
+            <textarea id="cat-notes" rows="3" maxlength="600" class="field-textarea" placeholder="e.g. 50 chicken rolls, 50 mini samosas, 2 kg jalebi, packed in individual boxes..."></textarea>
           </div>
 
           <div id="catering-error" class="alert-box alert-error" hidden></div>
@@ -246,10 +266,15 @@
 
           form.hidden = true;
           successBox.hidden = false;
+          const cloudSaved = saved.savedToCloud !== false;
           successBox.innerHTML = `
-            <div class="alert-box alert-info" style="background:#eef7ee;color:var(--brand-green);border-color:#c8e6c9;">
-              <h3 style="margin:0 0 6px;font-size:1.1rem;"><i class="fas fa-check-circle"></i> Request Received (#${ParsaUI.escapeHtml(saved.inquiryId)})</h3>
-              <p style="margin:0 0 12px;color:#2f3a32;">Thank you, <strong>${ParsaUI.escapeHtml(name)}</strong>! We saved your ${ParsaUI.escapeHtml(eventType)} request for ${guestCount} guests and will call you shortly on ${ParsaUI.escapeHtml(phoneRaw)}.</p>
+            <div class="alert-box ${cloudSaved ? "alert-info" : "alert-warning"}" style="${cloudSaved ? "background:#eef7ee;color:var(--brand-green);border-color:#c8e6c9;" : ""}">
+              <h3 style="margin:0 0 6px;font-size:1.1rem;"><i class="fas ${cloudSaved ? "fa-check-circle" : "fa-exclamation-triangle"}"></i> ${cloudSaved ? `Request Received (#${ParsaUI.escapeHtml(saved.inquiryId)})` : `Could Not Reach Cloud — Please Send via WhatsApp (#${ParsaUI.escapeHtml(saved.inquiryId)})`}</h3>
+              <p style="margin:0 0 12px;color:#2f3a32;">${
+                cloudSaved
+                  ? `Thank you, <strong>${ParsaUI.escapeHtml(name)}</strong>! We saved your ${ParsaUI.escapeHtml(eventType)} request for ${guestCount} guests and will call you shortly on ${ParsaUI.escapeHtml(phoneRaw)}.`
+                  : `Your connection prevented saving online right now. Tap the green WhatsApp button below so PARSA receives your ${eventType} details immediately!`
+              }</p>
               <div style="display:flex;flex-wrap:wrap;gap:10px;">
                 <a href="https://wa.me/${settings.whatsappNumber}?text=${waMsg}" target="_blank" rel="noopener" class="btn btn-whatsapp">
                   <i class="fab fa-whatsapp"></i> Send Details on WhatsApp Now

@@ -6,8 +6,9 @@
 
 (function (global) {
   function getPrefix() {
-    // Handles pages inside /blogs/ subfolder cleanly
-    return window.location.pathname.includes("/blogs/") ? "../" : "";
+    // Handles pages inside /blogs/ or /areas/ subfolders cleanly
+    const path = window.location.pathname || "";
+    return path.includes("/blogs/") || path.includes("/areas/") ? "../" : "";
   }
 
   function showToast(message, actionLabel = "View Cart", actionHref = "cart.html") {
@@ -403,7 +404,12 @@
   function syncCartUI() {
     const { totalCount } = global.ParsaStore.getCartSummary();
     document.querySelectorAll(".cart-count, #cart-count").forEach((el) => {
-      el.textContent = totalCount;
+      if (el.textContent !== String(totalCount)) {
+        el.textContent = totalCount;
+        el.classList.remove("vt-pop");
+        void el.offsetWidth;
+        el.classList.add("vt-pop");
+      }
     });
     renderFloatingCartBar();
   }
@@ -425,6 +431,36 @@
     const fav = global.ParsaStore.isFavorite(product.id);
     const outOfStock = product.inStock === false;
     const unitLabelDisplay = activeChoice ? activeChoice.unitSuffix : product.unitLabel;
+    const fallbackImg = global.ParsaStore.resolveImageUrl(product.img, prefix);
+    const mediaList =
+      typeof global.ParsaStore.getProductMedia === "function"
+        ? global.ParsaStore.getProductMedia(product, prefix)
+        : [{ type: "image", url: fallbackImg }];
+    const cardPhotos = mediaList.filter((m) => m.type === "image");
+    const hasVideo = mediaList.some((m) => m.type === "video");
+    const slides = cardPhotos.length > 0 ? cardPhotos : [{ type: "image", url: fallbackImg }];
+
+    const mediaInnerHtml =
+      slides.length > 1
+        ? `
+          <div class="card-media-track" data-slide-count="${slides.length}">
+            ${slides
+              .map(
+                (m, idx) =>
+                  `<img class="card-media-slide" src="${escapeHtml(m.url)}" alt="${escapeHtml(product.alt || product.name)} (${idx + 1})" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${prefix}assets/images/brand/parsa-logo.png';">`
+              )
+              .join("")}
+          </div>
+          <div class="card-media-dots" aria-hidden="true">
+            ${slides
+              .map(
+                (_, idx) =>
+                  `<span class="card-media-dot ${idx === 0 ? "active" : ""}" data-dot-idx="${idx}"></span>`
+              )
+              .join("")}
+          </div>
+        `
+        : `<img src="${escapeHtml(slides[0].url)}" alt="${escapeHtml(product.alt || product.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${prefix}assets/images/brand/parsa-logo.png';">`;
 
     return `
       <article class="snack-card ${escapeHtml(product.variant)} ${outOfStock ? "is-sold-out" : ""}" data-id="${escapeHtml(product.id)}" data-plate="${escapeHtml(activeCfg.activeOption)}">
@@ -433,7 +469,8 @@
         </button>
 
         <a href="${prefix}product.html?id=${encodeURIComponent(product.id)}" class="snack-card-media" aria-label="View ${escapeHtml(product.name)} details">
-          <img src="${escapeHtml(global.ParsaStore.resolveImageUrl(product.img, prefix))}" alt="${escapeHtml(product.alt || product.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${prefix}assets/images/brand/parsa-logo.png';">
+          ${mediaInnerHtml}
+          ${hasVideo ? `<span class="card-video-badge" title="Includes video"><i class="fas fa-play"></i></span>` : ""}
           ${outOfStock ? `<span class="sold-out-tag">Sold Out</span>` : ""}
         </a>
 
@@ -524,6 +561,9 @@
       if (action === "favorite") {
         const isFav = global.ParsaStore.toggleFavorite(productId);
         btn.classList.toggle("is-fav", isFav);
+        btn.classList.remove("vt-heart-pop");
+        void btn.offsetWidth;
+        btn.classList.add("vt-heart-pop");
         const icon = btn.querySelector("i");
         if (icon) {
           icon.className = isFav ? "fas fa-heart" : "far fa-heart";
@@ -556,7 +596,12 @@
           const priceEl = card.querySelector(`[data-card-price="${productId}"]`);
           const unitEl = card.querySelector(`[data-card-unit="${productId}"]`);
           const subhintEl = card.querySelector(".snack-subhint");
-          if (priceEl) priceEl.textContent = `PKR ${priceCfg.unitPrice}`;
+          if (priceEl) {
+            priceEl.textContent = `PKR ${priceCfg.unitPrice}`;
+            priceEl.classList.remove("vt-price-tick");
+            void priceEl.offsetWidth;
+            priceEl.classList.add("vt-price-tick");
+          }
           if (unitEl && chosenObj) unitEl.textContent = chosenObj.unitSuffix;
           if (subhintEl && priceCfg.isDozen) {
             subhintEl.textContent = priceCfg.activeOption === "half" ? "6 pieces" : "12 pieces";
@@ -597,11 +642,29 @@
       const cfg = global.ParsaStore.getUnitConfig(product, card?.dataset.plate || "");
       const key = global.ParsaStore.getCartKey(id, cfg.activeOption);
       const item = cart.find((i) => i.key === key);
-      wrap.innerHTML = renderCardActionControls(product, item ? item.qty : 0, cfg.activeOption);
+      const prevQty = wrap.dataset.lastQty ?? "";
+      const nextQty = String(item ? item.qty : 0);
+      if (prevQty !== nextQty) {
+        wrap.innerHTML = renderCardActionControls(product, item ? item.qty : 0, cfg.activeOption);
+        wrap.dataset.lastQty = nextQty;
+        const inner = wrap.firstElementChild;
+        if (inner && prevQty !== "") {
+          inner.classList.add("vt-pop");
+        }
+      } else if (!wrap.firstElementChild) {
+        wrap.innerHTML = renderCardActionControls(product, item ? item.qty : 0, cfg.activeOption);
+        wrap.dataset.lastQty = nextQty;
+      }
     });
   }
 
   global.addEventListener("parsa:cart-updated", syncCartUI);
+  global.addEventListener("parsa:cart-items-unavailable", (e) => {
+    const names = e?.detail?.names || global.ParsaStore?.consumeRemovedCartNames?.() || [];
+    if (names.length > 0) {
+      showToast(`Removed sold-out item: ${names[0]}${names.length > 1 ? ` (+${names.length - 1})` : ""}`, "View Menu", "menu.html");
+    }
+  });
   global.addEventListener("parsa:auth-changed", renderAccountControl);
   function buildReviewCardHTML(r, { showItems = false } = {}) {
     const stars = "&#9733;".repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)));
@@ -762,9 +825,393 @@
     registerServiceWorker();
   }
 
+  // Sync card mini-carousel dots on swipe and auto-advance multi-photo product cards.
+  function syncCardDots(track) {
+    const mediaBox = track.closest(".snack-card-media");
+    if (!mediaBox) return;
+    const w = track.clientWidth || 1;
+    const activeIdx = Math.round(track.scrollLeft / w);
+    mediaBox.querySelectorAll(".card-media-dot").forEach((dot, idx) => {
+      dot.classList.toggle("active", idx === activeIdx);
+    });
+  }
+
+  document.addEventListener(
+    "scroll",
+    (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains("card-media-track")) {
+        e.target.dataset.lastManualScroll = String(Date.now());
+        syncCardDots(e.target);
+      }
+    },
+    true
+  );
+
+  document.addEventListener("click", (e) => {
+    const mediaLink = e.target.closest?.(".snack-card-media");
+    const track = mediaLink?.querySelector(".card-media-track");
+    if (track && Number(track.dataset.pausedUntil || 0) > Date.now() && Number(track.dataset.lastManualScroll || 0) > Date.now() - 350) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      const track = e.target.closest?.(".card-media-track");
+      if (track) {
+        track.dataset.pausedUntil = String(Date.now() + 7000);
+      }
+    },
+    { passive: true }
+  );
+
+  setInterval(() => {
+    const tracks = document.querySelectorAll(".card-media-track");
+    if (!tracks.length) return;
+    const now = Date.now();
+    tracks.forEach((track) => {
+      if (track.matches(":hover")) return;
+      if (Number(track.dataset.pausedUntil || 0) > now) return;
+      const count = Number(track.dataset.slideCount || track.children.length || 0);
+      if (count < 2) return;
+      const w = track.clientWidth;
+      if (!w) return;
+      const curr = Math.round(track.scrollLeft / w);
+      const next = (curr + 1) % count;
+      track.scrollTo({ left: next * w, behavior: "smooth" });
+    });
+  }, 3800);
+
+  // ---------------- PAGE & IN-APP UI TRANSITIONS (CONTEXT, DRILL, CONTINUITY) ----------------
+  const VT_STORAGE_KEY = "parsa_vt_pending";
+
+  function prefersReducedMotion() {
+    return typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function getPageDepth(pathname) {
+    const clean = String(pathname || "").toLowerCase();
+    if (!clean || clean === "/" || clean.endsWith("/index.html") && !clean.includes("/blogs/")) {
+      return 0;
+    }
+    if (
+      clean.includes("/menu.html") ||
+      clean.includes("/blogs/index.html") ||
+      clean.endsWith("/blogs/") ||
+      clean.includes("/areas/") ||
+      clean.includes("/catering.html") ||
+      clean.includes("/contact.html") ||
+      clean.includes("/profile.html")
+    ) {
+      return 1;
+    }
+    if (clean.includes("/product.html") || /\/blogs\/(blog-|post\.html)/.test(clean)) {
+      return 2;
+    }
+    if (clean.includes("/cart.html")) {
+      return 3;
+    }
+    if (clean.includes("/order-status.html")) {
+      return 4;
+    }
+    return 1;
+  }
+
+  function extractTargetMetadata(urlStr) {
+    try {
+      const u = new URL(urlStr, window.location.href);
+      const productId = u.searchParams.get("id") || "";
+      const blogMatch = u.pathname.match(/\/blogs\/(blog-[^/?#]+\.html)/i);
+      const postId = u.pathname.toLowerCase().includes("/blogs/post.html")
+        ? (u.searchParams.get("id") || "")
+        : "";
+      return {
+        pathname: u.pathname,
+        productId: u.pathname.toLowerCase().includes("product.html") ? productId : "",
+        blogSlug: blogMatch ? blogMatch[1] : postId
+      };
+    } catch {
+      return { pathname: "", productId: "", blogSlug: "" };
+    }
+  }
+
+  function clearSharedTransitionNames() {
+    document.querySelectorAll("[data-vt-active]").forEach((el) => {
+      el.style.viewTransitionName = "";
+      el.removeAttribute("data-vt-active");
+    });
+  }
+
+  function applyContinuityTag(el, name) {
+    if (!el || prefersReducedMotion()) return;
+    el.style.viewTransitionName = name;
+    el.setAttribute("data-vt-active", name);
+  }
+
+  function isElementVisibleInViewport(el) {
+    if (!el || typeof el.getBoundingClientRect !== "function") return false;
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1200;
+    return (
+      rect.width > 0 &&
+      rect.height > 0 &&
+      rect.bottom > 64 &&
+      rect.top < vh - 56 &&
+      rect.right > 0 &&
+      rect.left < vw
+    );
+  }
+
+  function computeDirection(fromPath, toPath, linkEl) {
+    if (linkEl?.closest(".breadcrumb-back, .article-breadcrumb")) {
+      return "drill-out";
+    }
+    if (linkEl?.closest(".desktop-nav, .bottom-nav")) {
+      return "context";
+    }
+    if (linkEl?.closest(".snack-card, .hero-mosaic-card, .add-more-card") && String(toPath || "").toLowerCase().includes("product.html")) {
+      return "drill-in";
+    }
+    const fromD = getPageDepth(fromPath);
+    const toD = getPageDepth(toPath);
+    if (toD > fromD) return "drill-in";
+    if (toD < fromD) return "drill-out";
+    return "context";
+  }
+
+  function runTransition(updateFn, { type = "context", target = null, name = "active-catalog-grid" } = {}) {
+    if (typeof updateFn !== "function") return;
+    if (prefersReducedMotion() || typeof document.startViewTransition !== "function") {
+      updateFn();
+      return;
+    }
+    if (target && name) {
+      target.style.viewTransitionName = name;
+    }
+    try {
+      const vt = document.startViewTransition(() => {
+        updateFn();
+      });
+      vt.finished.finally(() => {
+        if (target && name) {
+          target.style.viewTransitionName = "";
+        }
+      });
+    } catch {
+      if (target && name) target.style.viewTransitionName = "";
+      updateFn();
+    }
+  }
+
+  // Capture outgoing clicks for Drill / Context direction + Shared-Element continuity
+  document.addEventListener(
+    "click",
+    (e) => {
+      const link = e.target.closest?.("a[href]");
+      if (!link) return;
+      const href = link.getAttribute("href") || "";
+      if (!href || href.startsWith("#") || href.startsWith("javascript:") || link.target === "_blank") {
+        return;
+      }
+      let targetUrl;
+      try {
+        targetUrl = new URL(link.href, window.location.href);
+        if (targetUrl.origin !== window.location.origin) return;
+      } catch {
+        return;
+      }
+
+      const dir = computeDirection(window.location.pathname, targetUrl.pathname, link);
+      const meta = extractTargetMetadata(targetUrl.href);
+      document.documentElement.dataset.vtDir = dir;
+
+      clearSharedTransitionNames();
+      const card = link.closest(".snack-card, .hero-mosaic-card, .add-more-card");
+      if (card && meta.productId && dir === "drill-in") {
+        const mediaEl = card.matches(".hero-mosaic-card")
+          ? card
+          : card.querySelector(".snack-card-media, img");
+        if (isElementVisibleInViewport(mediaEl)) {
+          applyContinuityTag(mediaEl, "active-product-media");
+        }
+      }
+
+      const blogCard = link.closest(".blog-card, .blog-featured-card");
+      if (blogCard && meta.blogSlug && dir === "drill-in") {
+        const blogMedia = blogCard.querySelector(".blog-card-img, .blog-featured-media img");
+        if (isElementVisibleInViewport(blogMedia)) {
+          applyContinuityTag(blogMedia, "active-blog-media");
+        }
+      }
+
+      try {
+        sessionStorage.setItem(
+          VT_STORAGE_KEY,
+          JSON.stringify({
+            dir,
+            fromPath: window.location.pathname,
+            productId: dir === "drill-in" ? meta.productId : "",
+            blogSlug: dir === "drill-in" ? meta.blogSlug : "",
+            at: Date.now()
+          })
+        );
+      } catch {}
+    },
+    true
+  );
+
+  // Cross-document outgoing View Transition hook (Chrome / Safari)
+  window.addEventListener("pageswap", (e) => {
+    if (!e?.viewTransition || prefersReducedMotion()) return;
+    const targetEntry = e.activation?.entry;
+    if (!targetEntry?.url) return;
+    const toMeta = extractTargetMetadata(targetEntry.url);
+    const fromMeta = extractTargetMetadata(window.location.href);
+
+    const isTraverse = e.activation?.navigationType === "traverse";
+    if (isTraverse) {
+      const fromD = getPageDepth(window.location.pathname);
+      const toD = getPageDepth(toMeta.pathname);
+      document.documentElement.dataset.vtDir = toD < fromD ? "drill-out" : toD > fromD ? "drill-in" : "context";
+    }
+
+    const activeDir = document.documentElement.dataset.vtDir || "context";
+    const returningToCatalog = isTraverse && activeDir === "drill-out";
+
+    // Only morph product/blog photo back when popping back via browser Back (not when jumping to Menu/Cart nav)
+    if (fromMeta.productId && returningToCatalog) {
+      applyContinuityTag(document.querySelector(".product-photo-card"), "active-product-media");
+      try {
+        sessionStorage.setItem(
+          VT_STORAGE_KEY,
+          JSON.stringify({
+            dir: "drill-out",
+            fromPath: window.location.pathname,
+            productId: fromMeta.productId,
+            blogSlug: "",
+            at: Date.now()
+          })
+        );
+      } catch {}
+    } else if (fromMeta.blogSlug && returningToCatalog) {
+      applyContinuityTag(document.querySelector(".article-hero-img"), "active-blog-media");
+      try {
+        sessionStorage.setItem(
+          VT_STORAGE_KEY,
+          JSON.stringify({
+            dir: "drill-out",
+            fromPath: window.location.pathname,
+            productId: "",
+            blogSlug: fromMeta.blogSlug,
+            at: Date.now()
+          })
+        );
+      } catch {}
+    }
+  });
+
+  function applyIncomingContinuity(meta) {
+    if (!meta) return;
+    clearSharedTransitionNames();
+    const currentMeta = extractTargetMetadata(window.location.href);
+    const activeDir = document.documentElement.dataset.vtDir || meta.dir || "context";
+
+    if (currentMeta.productId && activeDir === "drill-in") {
+      applyContinuityTag(document.querySelector(".product-photo-card"), "active-product-media");
+    } else if (currentMeta.blogSlug && activeDir === "drill-in") {
+      applyContinuityTag(document.querySelector(".article-hero-img"), "active-blog-media");
+    } else if (meta.productId && activeDir === "drill-out") {
+      const card = document.querySelector(`.snack-card[data-id="${CSS.escape ? CSS.escape(meta.productId) : meta.productId}"]`);
+      const mediaEl = card?.querySelector(".snack-card-media");
+      if (isElementVisibleInViewport(mediaEl)) {
+        applyContinuityTag(mediaEl, "active-product-media");
+      }
+    } else if (meta.blogSlug && activeDir === "drill-out") {
+      const cardImg = document.querySelector(
+        `.blog-card a[href*="${meta.blogSlug}"], .blog-featured-card a[href*="${meta.blogSlug}"]`
+      )?.closest(".blog-card, .blog-featured-card")?.querySelector(".blog-card-img, .blog-featured-media img");
+      if (isElementVisibleInViewport(cardImg)) {
+        applyContinuityTag(cardImg, "active-blog-media");
+      }
+    }
+  }
+
+  window.addEventListener("pagereveal", async (e) => {
+    let pending = null;
+    try {
+      const raw = sessionStorage.getItem(VT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Date.now() - Number(parsed.at || 0) < 5000) {
+          pending = parsed;
+        }
+        sessionStorage.removeItem(VT_STORAGE_KEY);
+      }
+    } catch {}
+
+    const dir = pending?.dir || "context";
+    document.documentElement.dataset.vtDir = dir;
+
+    if (e?.viewTransition && !prefersReducedMotion()) {
+      applyIncomingContinuity(pending);
+      try {
+        await e.viewTransition.finished;
+      } catch {}
+      clearSharedTransitionNames();
+    } else if (!prefersReducedMotion()) {
+      const mainEl = document.querySelector("main");
+      if (mainEl) {
+        mainEl.classList.add(
+          dir === "drill-in"
+            ? "vt-enter-drill-in"
+            : dir === "drill-out"
+            ? "vt-enter-drill-out"
+            : "vt-enter-context"
+        );
+      }
+    }
+  });
+
+  function initScrollReveals() {
+    if (prefersReducedMotion() || typeof IntersectionObserver !== "function") return;
+    const targets = document.querySelectorAll(
+      ".founder-banner, .contact-story-card, .contact-info-card, .blog-card, .product-reviews-section"
+    );
+    if (!targets.length) return;
+    const vh = window.innerHeight || 800;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+    targets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top > vh * 0.94) {
+        el.classList.add("vt-reveal");
+        io.observe(el);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initScrollReveals);
+  } else {
+    initScrollReveals();
+  }
+
   global.ParsaUI = {
     escapeHtml,
     showToast,
+    runTransition,
     getGoogleIconSvg,
     renderHeader,
     renderAccountControl,

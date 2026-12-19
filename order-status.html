@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Track Your Order | PARSA Refreshments</title>
   <meta name="description" content="Track your PARSA Refreshments snack order status in real time.">
+  <meta name="robots" content="noindex, nofollow">
 
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
@@ -53,7 +54,7 @@
           <div id="track-account-pill" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
         </div>
         <form id="lookup-form" style="display:flex;gap:10px;flex-wrap:wrap;">
-          <input type="text" id="lookup-input" class="field-input" style="flex:1;min-width:200px;" placeholder="Enter your Order ID (e.g. PARSA-1234-567)">
+          <input type="text" id="lookup-input" class="field-input" style="flex:1 1 200px;min-width:0;" placeholder="Enter your Order ID (e.g. PARSA-1234-567)">
           <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Find Order</button>
         </form>
       </section>
@@ -73,9 +74,9 @@
 
   <nav id="mobile-bottom-nav"></nav>
 
-  <script src="js/firebase-config.js?v=20261219"></script>
-  <script src="js/store.js?v=20261219"></script>
-  <script src="js/ui.js?v=20261219"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       ParsaUI.renderHeader({ activePage: "track", showSearch: false });
@@ -114,7 +115,13 @@
           bank: "Bank App"
         };
         const via = appNames[(order.payment.channel || "").toLowerCase()] || "JazzCash / Easypaisa / Bank";
-        const statusText = order.payment.status === "paid" ? "Verified & Paid" : "Screenshot Uploaded — Awaiting Verification";
+        const pStatus = String(order.payment.status || "").toLowerCase();
+        const statusText =
+          pStatus === "paid" || pStatus === "verified"
+            ? "Verified & Paid"
+            : pStatus === "failed"
+            ? "Payment Verification Failed — Contact Support"
+            : "Screenshot Uploaded — Awaiting Verification";
         return `Bank Transfer via ${via} (${statusText})`;
       }
 
@@ -122,6 +129,13 @@
 
       function formatReviewStatusHtml(order) {
         if (order.status !== "delivered") return "";
+        if (!ParsaStore.isSignedIn()) {
+          return `
+            <div class="alert-box alert-info" style="margin-top:14px;margin-bottom:0;">
+              <i class="fas fa-user-check"></i> <strong>Express Guest Order:</strong> To prevent fake reviews, Verified Reviews require signing in with a real Google account in Chrome or Safari.
+            </div>
+          `;
+        }
         const cleanId = String(order.orderId || "").trim().toUpperCase();
         const existingReview = ParsaStore.getReviews().find(
           (r) => String(r.orderId || "").trim().toUpperCase() === cleanId
@@ -183,6 +197,11 @@
         }
 
         const isCancelled = order.status === "cancelled";
+        const cancelStep = isCancelled && Array.isArray(order.statusHistory)
+          ? [...order.statusHistory].reverse().find((s) => s && s.status === "cancelled")
+          : null;
+        const rawCancelLabel = String(cancelStep?.label || "").trim();
+        const cancelReason = rawCancelLabel.replace(/^Rejected by Shop:\s*/i, "").trim();
         const currentIndex = isCancelled ? -1 : Math.max(0, STEPS.findIndex((s) => s.key === order.status));
         const settings = ParsaStore.getSettings();
         const waText = encodeURIComponent(`Hi PARSA! I have a question about my order ${order.orderId}.`);
@@ -193,7 +212,7 @@
               <div class="panel-title">
                 <span>Order <strong>#${ParsaUI.escapeHtml(order.orderId)}</strong></span>
                 <span style="font-size:0.8rem;background:${isCancelled ? "#ffebee" : "#eef7ee"};color:${isCancelled ? "#b71c1c" : "var(--brand-green)"};padding:4px 10px;border-radius:999px;">
-                  ${isCancelled ? "Cancelled" : order.fulfillmentType === "pickup" ? "Self-Pickup" : "Home Delivery"}
+                  ${isCancelled ? "Rejected / Cancelled" : order.fulfillmentType === "pickup" ? "Self-Pickup" : "Home Delivery"}
                 </span>
               </div>
               <p style="margin:0 0 10px;font-size:0.85rem;color:var(--muted);">
@@ -202,7 +221,11 @@
 
               ${
                 isCancelled
-                  ? `<div class="alert-box alert-error"><strong>Order Cancelled:</strong> Please contact PARSA on WhatsApp if you need details.</div>`
+                  ? `<div class="alert-box alert-error"><strong>Order Cancelled:</strong> ${
+                      cancelReason && cancelReason.toLowerCase() !== "cancelled by shop"
+                        ? ParsaUI.escapeHtml(cancelReason)
+                        : "Please contact PARSA on WhatsApp if you need details."
+                    }</div>`
                   : `<div class="tracker-steps">
                 ${STEPS.map((step, idx) => {
                   const stateClass = idx < currentIndex ? "done" : idx === currentIndex ? "current" : "";
@@ -410,7 +433,8 @@
           activeUnsub();
           activeUnsub = null;
         }
-        if (!ParsaStore.isSignedIn()) return;
+        const session = ParsaStore.getSessionInfo?.() || {};
+        if (!session.uid) return;
         if (!id) {
           renderOrder(null);
           return;
@@ -421,7 +445,7 @@
             return;
           }
           if (meta && (meta.reason === "forbidden" || meta.reason === "not_found" || meta.reason === "denied_or_missing")) {
-            root.innerHTML = `<div class="panel-card"><div class="alert-box alert-error" style="margin:0;">Order <strong>#${ParsaUI.escapeHtml(id)}</strong> was not found under your signed-in Google account.</div></div>`;
+            root.innerHTML = `<div class="panel-card"><div class="alert-box alert-error" style="margin:0;">Order <strong>#${ParsaUI.escapeHtml(id)}</strong> was not found under your active browser/Google session.</div></div>`;
           } else {
             renderOrder(null);
           }
@@ -430,29 +454,53 @@
 
       async function syncTrackingAuthState() {
         const user = ParsaStore.getCurrentUser();
-        if (!user) {
+        const session = ParsaStore.getSessionInfo?.() || {};
+        const guestOrders = ParsaStore.getOrders();
+        const canTrackAsExpressGuest = Boolean(session.uid) && (Boolean(initialId) || guestOrders.length > 0);
+        const inApp = ParsaStore.isInAppBrowser?.() || false;
+
+        if (!user && !canTrackAsExpressGuest) {
           stopTrackListeners();
           activeUid = "";
           trackAuthGate.hidden = false;
           trackContent.hidden = true;
           root.innerHTML = "";
           recentPanel.hidden = true;
+          const redirectErr = ParsaStore.getLastAuthError?.() || "";
+          if (redirectErr) {
+            trackAuthError.textContent = redirectErr;
+            trackAuthError.hidden = false;
+          }
           return;
         }
 
+        const effectiveUid = user?.uid || session.uid;
         trackAuthGate.hidden = true;
         trackContent.hidden = false;
         trackAuthError.hidden = true;
-        trackAccountPill.innerHTML = `
-          <span style="font-size:0.8rem;color:var(--muted);">Signed in as <strong>${ParsaUI.escapeHtml(user.email || user.displayName)}</strong></span>
-          <button type="button" class="btn-link-subtle" id="btn-track-signout">Sign Out</button>
-        `;
+        trackAccountPill.innerHTML = user
+          ? `
+            <span style="font-size:0.8rem;color:var(--muted);">Signed in as <strong>${ParsaUI.escapeHtml(user.email || user.displayName)}</strong></span>
+            <button type="button" class="btn-link-subtle" id="btn-track-signout">Sign Out</button>
+          `
+          : `
+            <span style="font-size:0.8rem;color:var(--brand-green);font-weight:700;"><i class="fas fa-bolt"></i> Express Guest Session</span>
+            ${inApp ? "" : `<button type="button" class="btn-link-subtle" id="btn-track-inline-signin">Sign in with Google</button>`}
+          `;
         document.getElementById("btn-track-signout")?.addEventListener("click", async () => {
           await ParsaStore.signOutAccount();
         });
+        document.getElementById("btn-track-inline-signin")?.addEventListener("click", async () => {
+          try {
+            await ParsaStore.signInWithGoogle();
+            await syncTrackingAuthState();
+          } catch (err) {
+            ParsaUI.showToast(err?.message || "Could not sign in with Google.", "", "");
+          }
+        });
 
-        if (activeUid === user.uid) return;
-        activeUid = user.uid;
+        if (activeUid === effectiveUid) return;
+        activeUid = effectiveUid;
         stopTrackListeners();
 
         let watchedInitial = false;
@@ -496,7 +544,8 @@
 
       document.getElementById("lookup-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!ParsaStore.isSignedIn()) return;
+        const session = ParsaStore.getSessionInfo?.() || {};
+        if (!session.uid) return;
         const q = lookupInput.value.trim();
         if (!q) {
           renderOrder(null);

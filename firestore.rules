@@ -178,7 +178,7 @@ service cloud.firestore {
         hasOnlyAllowedFields(data, [
           'id', 'name', 'urduName', 'categories', 'price', 'doublePrice',
           'offerDoublePlate', 'halfPrice', 'offerHalfDozen',
-          'baseUnit', 'unitType', 'unitLabel', 'variant', 'img', 'alt',
+          'baseUnit', 'unitType', 'unitLabel', 'variant', 'img', 'alt', 'media',
           'shortDesc', 'description', 'details', 'bestSeller', 'inStock',
           'visible', 'sortOrder', 'updatedAt'
         ]) &&
@@ -197,6 +197,7 @@ service cloud.firestore {
         isValidString(data.variant, 1, 30) &&
         isValidString(data.img, 1, 500) &&
         (!('alt' in data) || isValidString(data.alt, 0, 200)) &&
+        (!('media' in data) || (data.media is list && data.media.size() <= 12)) &&
         isValidString(data.shortDesc, 0, 250) &&
         isValidString(data.description, 0, 2000) &&
         (!('details' in data) || (data.details is list && data.details.size() <= 10)) &&
@@ -219,7 +220,7 @@ service cloud.firestore {
           'shopName', 'tagline', 'isOpen', 'openTime', 'closeTime',
           'estimatedDelivery', 'minimumOrder', 'freeDeliveryAbove',
           'pickupAddress', 'whatsappNumber', 'phoneDisplay', 'phoneTel',
-          'deliveryAreas', 'paymentAccounts', 'promoCodes', 'analytics', 'updatedAt'
+          'deliveryAreas', 'paymentAccounts', 'promoCodes', 'analytics', 'cloudinary', 'updatedAt'
         ]) &&
         isValidString(data.shopName, 1, 100) &&
         (!('tagline' in data) || isValidString(data.tagline, 0, 150)) &&
@@ -237,6 +238,7 @@ service cloud.firestore {
         data.paymentAccounts is map &&
         (!('promoCodes' in data) || (data.promoCodes is list && data.promoCodes.size() <= 20)) &&
         (!('analytics' in data) || data.analytics is map) &&
+        (!('cloudinary' in data) || data.cloudinary is map) &&
         data.updatedAt is timestamp;
     }
 
@@ -369,7 +371,8 @@ service cloud.firestore {
         hasOnlyAllowedFields(data, [
           'uid', 'displayName', 'email', 'photoUrl', 'phone',
           'areaId', 'block', 'street', 'houseNumber', 'landmark',
-          'savedAddresses', 'defaultAddressId', 'updatedAt'
+          'savedAddresses', 'defaultAddressId',
+          'accountStatus', 'isVip', 'adminNotes', 'updatedAt'
         ]) &&
         data.uid == uid &&
         (!('displayName' in data) || isValidString(data.displayName, 0, 100)) &&
@@ -383,6 +386,9 @@ service cloud.firestore {
         (!('landmark' in data) || isValidString(data.landmark, 0, 150)) &&
         (!('savedAddresses' in data) || (data.savedAddresses is list && data.savedAddresses.size() <= 10)) &&
         (!('defaultAddressId' in data) || isValidString(data.defaultAddressId, 0, 50)) &&
+        (!('accountStatus' in data) || data.accountStatus in ['active', 'blocked']) &&
+        (!('isVip' in data) || data.isVip is bool) &&
+        (!('adminNotes' in data) || isValidString(data.adminNotes, 0, 300)) &&
         data.updatedAt is timestamp;
     }
 
@@ -394,13 +400,24 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Signed-in customer profiles (saved name, phone & 3-part delivery address)
+    // Signed-in customer profiles (saved name, phone & 3-part delivery address; admin can manage)
     match /users/{uid} {
-      allow read: if isRegisteredUser() && (isOwner(uid) || isAdmin());
-      allow create, update: if isRegisteredUser() &&
+      allow read: if isAdmin() || (isRegisteredUser() && isOwner(uid));
+      allow create: if (isAdmin() && isValidUserProfile(request.resource.data, uid)) || (
+        isRegisteredUser() &&
         isOwner(uid) &&
-        isValidUserProfile(request.resource.data, uid);
-      allow delete: if false;
+        isValidUserProfile(request.resource.data, uid) &&
+        !('accountStatus' in request.resource.data) &&
+        !('isVip' in request.resource.data) &&
+        !('adminNotes' in request.resource.data)
+      );
+      allow update: if (isAdmin() && isValidUserProfile(request.resource.data, uid)) || (
+        isRegisteredUser() &&
+        isOwner(uid) &&
+        isValidUserProfile(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['uid', 'accountStatus', 'isVip', 'adminNotes'])
+      );
+      allow delete: if isAdmin();
     }
 
     // Menu products: visible items readable by signed-in visitors (including silent guest auth)
@@ -417,14 +434,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Customer orders: strict signed-in Google/registered owner-only reads + creates, admin updates
+    // Customer orders: both Google users and Express Guest sessions (via silent Auth uid) can create & read only their own orders
     match /orders/{orderId} {
-      allow read: if isAdmin() || (isRegisteredUser() && resource.data.customerUid == request.auth.uid);
-      allow create: if isRegisteredUser() &&
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.customerUid == request.auth.uid);
+      allow create: if isAuthenticated() &&
         request.resource.data.customerUid == request.auth.uid &&
         request.resource.data.status == 'pending' &&
         request.resource.data.createdAt == request.time &&
         request.resource.data.updatedAt == request.time &&
+        (
+          !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountStatus', 'active') != 'blocked'
+        ) &&
         isValidOrderSchema(request.resource.data);
       allow update: if isAdmin() &&
         areImmutableFieldsUnchanged([
@@ -476,7 +497,50 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------- Blog Post Validator ----------
+    function isValidBlogPost(data, blogId) {
+      return hasRequiredFields(data, [
+          'id', 'title', 'topic', 'tagLabel', 'authorName', 'readTime',
+          'coverImg', 'published', 'featured', 'fontFamily', 'themeStyle',
+          'accentColor', 'blocks', 'sortOrder', 'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields(data, [
+          'id', 'title', 'subtitle', 'topic', 'tagLabel', 'authorName',
+          'readTime', 'coverImg', 'featuredProductId', 'featured', 'published',
+          'fontFamily', 'themeStyle', 'accentColor', 'titleColor', 'bodyColor',
+          'bgColor', 'fontSizeScale', 'blocks', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == blogId &&
+        isValidString(data.id, 2, 80) &&
+        isValidString(data.title, 2, 160) &&
+        (!('subtitle' in data) || isValidString(data.subtitle, 0, 260)) &&
+        isValidString(data.topic, 2, 40) &&
+        isValidString(data.tagLabel, 1, 50) &&
+        isValidString(data.authorName, 1, 60) &&
+        isValidString(data.readTime, 1, 30) &&
+        isValidString(data.coverImg, 1, 500) &&
+        (!('featuredProductId' in data) || isValidString(data.featuredProductId, 0, 60)) &&
+        data.featured is bool &&
+        data.published is bool &&
+        isValidString(data.fontFamily, 2, 40) &&
+        isValidString(data.themeStyle, 2, 40) &&
+        isValidString(data.accentColor, 4, 20) &&
+        (!('titleColor' in data) || isValidString(data.titleColor, 0, 20)) &&
+        (!('bodyColor' in data) || isValidString(data.bodyColor, 0, 20)) &&
+        (!('bgColor' in data) || isValidString(data.bgColor, 0, 20)) &&
+        (!('fontSizeScale' in data) || isValidString(data.fontSizeScale, 0, 20)) &&
+        data.blocks is list && data.blocks.size() <= 35 &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999 &&
+        data.updatedAt is timestamp;
+    }
+
     // Default deny everything else
+    match /blogs/{blogId} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() && isValidBlogPost(request.resource.data, blogId);
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

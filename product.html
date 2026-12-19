@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Snack Details | PARSA Refreshments</title>
   <meta name="description" content="Order fresh Pakistani snacks made with Dalda Banaspati at PARSA Refreshments, Islamabad.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" id="canonical-link" href="https://www.parsarefreshment.shop/product.html">
 
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
@@ -57,7 +59,7 @@
   <script src="js/store.js"></script>
   <script src="js/ui.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    (function initProductPage() {
       ParsaUI.renderHeader({ activePage: "menu", showSearch: false });
       ParsaUI.renderShopBanner();
       ParsaUI.renderBottomNav("menu");
@@ -70,8 +72,13 @@
       let quantity = null;
       let sizeOption = "";
       let specialNote = "";
+      let carouselTimerId = null;
 
       function renderDetailPage() {
+        if (carouselTimerId) {
+          clearInterval(carouselTimerId);
+          carouselTimerId = null;
+        }
         const allProducts = ParsaStore.getProducts();
         const product = ParsaStore.getProductById(requestedId) || allProducts[0];
 
@@ -91,6 +98,58 @@
         }
 
         document.title = `${product.name} | PARSA Refreshments Islamabad`;
+        const absUrl = `https://www.parsarefreshment.shop/product.html?id=${encodeURIComponent(product.id)}`;
+        const rawImg = ParsaStore.resolveImageUrl(product.img);
+        const absImg = /^https?:/i.test(rawImg)
+          ? rawImg
+          : `https://www.parsarefreshment.shop/${rawImg.replace(/^\//, "")}`;
+        const seoDesc = `${product.name} — PKR ${cfg.unitPrice} ${product.unitLabel || ""}. ${product.shortDesc || product.description || "Freshly prepared in pure Dalda Banaspati by PARSA Refreshments, Islamabad."}`;
+        document.getElementById("canonical-link")?.setAttribute("href", absUrl);
+        document.querySelector('meta[name="description"]')?.setAttribute("content", seoDesc);
+        document.querySelector('meta[property="og:title"]')?.setAttribute("content", `${product.name} | PARSA Refreshments Islamabad`);
+        document.querySelector('meta[property="og:description"]')?.setAttribute("content", seoDesc);
+        document.querySelector('meta[property="og:image"]')?.setAttribute("content", absImg);
+        document.querySelector('meta[property="og:url"]')?.setAttribute("content", absUrl);
+
+        let schemaEl = document.getElementById("dynamic-product-schema");
+        if (!schemaEl) {
+          schemaEl = document.createElement("script");
+          schemaEl.id = "dynamic-product-schema";
+          schemaEl.type = "application/ld+json";
+          document.head.appendChild(schemaEl);
+        }
+        schemaEl.textContent = JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Product",
+              "name": product.name,
+              "description": seoDesc,
+              "image": absImg,
+              "sku": product.id,
+              "brand": { "@type": "Brand", "name": "PARSA Refreshments" },
+              "offers": {
+                "@type": "Offer",
+                "url": absUrl,
+                "priceCurrency": "PKR",
+                "price": String(cfg.unitPrice),
+                "availability": product.inStock === false
+                  ? "https://schema.org/OutOfStock"
+                  : "https://schema.org/InStock",
+                "seller": { "@type": "Organization", "name": "PARSA Refreshments" }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.parsarefreshment.shop/" },
+                { "@type": "ListItem", "position": 2, "name": "Menu", "item": "https://www.parsarefreshment.shop/menu.html" },
+                { "@type": "ListItem", "position": 3, "name": product.name, "item": absUrl }
+              ]
+            }
+          ]
+        });
+
         ParsaStore.trackEvent("ViewContent", {
           content_ids: [product.id],
           content_name: product.name,
@@ -105,10 +164,77 @@
           : String(quantity);
         const totalText = ParsaStore.formatQuantityDisplay(product, quantity, sizeOption);
 
+        const mediaList = ParsaStore.getProductMedia(product);
+        const multiMedia = mediaList.length > 1;
+        const carouselSlidesHtml = mediaList
+          .map((item, idx) => {
+            if (item.type === "video") {
+              const info = ParsaStore.getVideoEmbedInfo(item.url);
+              if (info.kind === "iframe") {
+                return `
+                  <div class="carousel-slide carousel-slide-video" data-slide-idx="${idx}" data-slide-type="iframe">
+                    <iframe src="${ParsaUI.escapeHtml(info.src)}" title="${ParsaUI.escapeHtml(product.name)} video ${idx + 1}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                  </div>
+                `;
+              }
+              return `
+                <div class="carousel-slide carousel-slide-video" data-slide-idx="${idx}" data-slide-type="mp4">
+                  <video src="${ParsaUI.escapeHtml(info.src)}" controls playsinline muted preload="metadata" poster="${ParsaUI.escapeHtml(ParsaStore.resolveImageUrl(product.img))}"></video>
+                </div>
+              `;
+            }
+            return `
+              <div class="carousel-slide" data-slide-idx="${idx}" data-slide-type="image">
+                <img src="${ParsaUI.escapeHtml(item.url)}" alt="${ParsaUI.escapeHtml(product.alt || product.name)} — photo ${idx + 1}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/brand/parsa-logo.png';">
+              </div>
+            `;
+          })
+          .join("");
+
         root.innerHTML = `
           <div class="product-detail-layout">
             <div class="product-photo-card ${ParsaUI.escapeHtml(product.variant)}">
-              <img src="${ParsaUI.escapeHtml(ParsaStore.resolveImageUrl(product.img))}" alt="${ParsaUI.escapeHtml(product.alt || product.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/brand/parsa-logo.png';">
+              <div class="product-carousel" id="product-carousel">
+                <div class="carousel-track" id="carousel-track" role="region" aria-label="${ParsaUI.escapeHtml(product.name)} media gallery">
+                  ${carouselSlidesHtml}
+                </div>
+                ${
+                  multiMedia
+                    ? `
+                  <button type="button" class="carousel-nav prev" id="carousel-prev" aria-label="Previous photo or video">
+                    <i class="fas fa-chevron-left"></i>
+                  </button>
+                  <button type="button" class="carousel-nav next" id="carousel-next" aria-label="Next photo or video">
+                    <i class="fas fa-chevron-right"></i>
+                  </button>
+                  <span class="carousel-counter" id="carousel-counter">1 / ${mediaList.length}</span>
+                `
+                    : ""
+                }
+              </div>
+              ${
+                multiMedia
+                  ? `
+                <div class="carousel-dots" id="carousel-dots">
+                  ${mediaList
+                    .map(
+                      (_, idx) =>
+                        `<button type="button" class="carousel-dot ${idx === 0 ? "active" : ""}" data-carousel-goto="${idx}" aria-label="View slide ${idx + 1}"></button>`
+                    )
+                    .join("")}
+                </div>
+                <div class="carousel-thumbs" id="carousel-thumbs">
+                  ${mediaList
+                    .map((item, idx) =>
+                      item.type === "video"
+                        ? `<button type="button" class="carousel-thumb is-video ${idx === 0 ? "active" : ""}" data-carousel-goto="${idx}" aria-label="Play video ${idx + 1}"><i class="fas fa-play-circle"></i><span>Video</span></button>`
+                        : `<button type="button" class="carousel-thumb ${idx === 0 ? "active" : ""}" data-carousel-goto="${idx}" aria-label="View photo ${idx + 1}"><img src="${ParsaUI.escapeHtml(item.url)}" alt="" referrerpolicy="no-referrer"></button>`
+                    )
+                    .join("")}
+                </div>
+              `
+                  : ""
+              }
             </div>
 
             <div class="product-info-card">
@@ -172,7 +298,7 @@
                 <input type="text" id="item-note" class="field-input" value="${ParsaUI.escapeHtml(specialNote)}" placeholder="e.g. Extra chutney, well-done / extra crispy...">
               </div>
 
-              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+              <div class="product-cta-row">
                 <button type="button" id="btn-add-detail" class="btn btn-primary" ${outOfStock ? "disabled" : ""} style="flex:1;min-width:185px;">
                   <i class="fas fa-shopping-bag"></i> ${outOfStock ? "Currently Sold Out" : "Add to Cart"}
                 </button>
@@ -269,6 +395,9 @@
             ? ParsaStore.formatQuantityDisplay(product, quantity)
             : String(quantity);
           priceEl.innerHTML = `PKR ${pTotal.toLocaleString("en-PK")} <span style="font-size:0.9rem;color:var(--muted);font-weight:600;">(${ParsaUI.escapeHtml(text)})</span>`;
+          priceEl.classList.remove("vt-price-tick");
+          void priceEl.offsetWidth;
+          priceEl.classList.add("vt-price-tick");
           unitEl.textContent = `Total: ${text}`;
           root.querySelectorAll("[data-detail-kg]").forEach((btn) => {
             btn.classList.toggle("active", Math.abs(quantity - Number(btn.dataset.detailKg)) < 0.01);
@@ -320,6 +449,89 @@
           const msgUnit = added?.unitText || ParsaStore.formatQuantityDisplay(product, quantity, sizeOption);
           ParsaUI.showToast(`Added ${product.name} (${msgUnit}) to cart`, "Checkout Now", "cart.html");
         });
+
+        // Bind Swipeable & Auto-Advancing Product Media Carousel
+        const trackEl = document.getElementById("carousel-track");
+        if (trackEl && multiMedia) {
+          let activeSlide = 0;
+          let pausedUntil = 0;
+          let playingVideo = false;
+          const totalSlides = mediaList.length;
+          const counterEl = document.getElementById("carousel-counter");
+
+          function updateCarouselIndicators(idx) {
+            activeSlide = ((idx % totalSlides) + totalSlides) % totalSlides;
+            if (counterEl) {
+              counterEl.textContent = `${activeSlide + 1} / ${totalSlides}`;
+            }
+            root.querySelectorAll("[data-carousel-goto]").forEach((el) => {
+              el.classList.toggle("active", Number(el.dataset.carouselGoto) === activeSlide);
+            });
+          }
+
+          function goToSlide(idx) {
+            const targetIdx = ((idx % totalSlides) + totalSlides) % totalSlides;
+            const slideW = trackEl.clientWidth || 1;
+            trackEl.scrollTo({ left: targetIdx * slideW, behavior: "smooth" });
+            updateCarouselIndicators(targetIdx);
+          }
+
+          function pauseAutoSwipe(ms = 8000) {
+            pausedUntil = Date.now() + ms;
+          }
+
+          document.getElementById("carousel-prev")?.addEventListener("click", () => {
+            pauseAutoSwipe();
+            goToSlide(activeSlide - 1);
+          });
+          document.getElementById("carousel-next")?.addEventListener("click", () => {
+            pauseAutoSwipe();
+            goToSlide(activeSlide + 1);
+          });
+          root.querySelectorAll("[data-carousel-goto]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              pauseAutoSwipe();
+              goToSlide(Number(btn.dataset.carouselGoto || 0));
+            });
+          });
+
+          let scrollDebounce = null;
+          trackEl.addEventListener("scroll", () => {
+            clearTimeout(scrollDebounce);
+            scrollDebounce = setTimeout(() => {
+              const w = trackEl.clientWidth || 1;
+              updateCarouselIndicators(Math.round(trackEl.scrollLeft / w));
+            }, 60);
+          });
+
+          trackEl.addEventListener("touchstart", () => pauseAutoSwipe(9000), { passive: true });
+          trackEl.addEventListener("mouseenter", () => pauseAutoSwipe(9000));
+
+          trackEl.querySelectorAll("video").forEach((vid) => {
+            vid.addEventListener("play", () => {
+              playingVideo = true;
+            });
+            vid.addEventListener("pause", () => {
+              playingVideo = false;
+              pauseAutoSwipe(6000);
+            });
+            vid.addEventListener("ended", () => {
+              playingVideo = false;
+            });
+          });
+
+          carouselTimerId = setInterval(() => {
+            if (!document.body.contains(trackEl)) {
+              clearInterval(carouselTimerId);
+              carouselTimerId = null;
+              return;
+            }
+            if (playingVideo) return;
+            if (mediaList[activeSlide]?.type === "video") return;
+            if (trackEl.matches(":hover") || Date.now() < pausedUntil) return;
+            goToSlide(activeSlide + 1);
+          }, 4000);
+        }
 
         // Related products
         const related = allProducts.filter((p) => p.id !== product.id).slice(0, 3);
@@ -414,7 +626,7 @@
       window.addEventListener("parsa:catalog-updated", renderDetailPage);
       window.addEventListener("parsa:reviews-updated", () => renderProductReviews());
       renderDetailPage();
-    });
+    })();
   </script>
 </body>
 </html>

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About &amp; Contact Us | PARSA Refreshments Islamabad</title>
   <meta name="description" content="Learn about PARSA Refreshments' 100% Dalda Banaspati hygiene promise, live Islamabad delivery zones, opening hours, catering support, and direct contact in Jinnah Garden.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://www.parsarefreshment.shop/contact.html">
 
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
@@ -26,6 +28,80 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
   <link rel="stylesheet" href="css/app.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "name": "About & Contact PARSA Refreshments",
+        "url": "https://www.parsarefreshment.shop/contact.html",
+        "mainEntity": {
+          "@type": "Restaurant",
+          "name": "PARSA Refreshments",
+          "founder": { "@type": "Person", "name": "Muhammad Shafiq" },
+          "telephone": "+923215038600",
+          "email": "contact@parsarefreshment.shop",
+          "hasMap": "https://maps.app.goo.gl/wtSyCtanym76x4Da6"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What makes PARSA Refreshments different from local street stalls?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Unlike vendors who reuse dark cooking oil, PARSA Refreshments fries exclusively in fresh Dalda Banaspati on a strict oil-rotation schedule inside a clean kitchen, so snacks taste crisp and feel light."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does online ordering and payment work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Add items to your cart, sign in with Google in one tap, enter your Block/Street/House number, and pay via Cash on Delivery or Allied Bank transfer (via JazzCash, Easypaisa, or any bank app) with payment screenshot verification."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which areas in Islamabad do you deliver to?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We deliver hot right to your doorstep across Jinnah Garden, Soan Garden, PWD, Naval Anchorage, and Gulberg Green, or you can pick up fresh directly from our Jinnah Garden counter."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What makes Makhan Jalebi different from regular jalebi?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Our signature Makhan Jalebi uses a heritage blend of maida, pure chana besan, and dal mash fried in Dalda Banaspati — creating a golden crunch outside and a melt-in-the-mouth softness inside without heavy greasiness."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you take bulk preorders and catering for offices or events?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes! Whether it is an office hi-tea, birthday, iftar, or family dawat (15 to 100+ guests), use our Catering Quote page to send your guest count and get a custom fresh tray estimate fast."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What morning & weekend specials do you serve?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Start your mornings with hot Halwa Puri Nashta, Lahori Chane, and crispy Puris alongside our all-day samosas, chicken rolls, pakoray, gol gappay, and Makhan Jalebi."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <header id="site-header"></header>
@@ -327,17 +403,27 @@
         if (etaEl) etaEl.textContent = s.estimatedDelivery || "25–40 mins";
         if (freeEl) freeEl.textContent = ParsaStore.formatPKR(s.freeDeliveryAbove || 1500);
 
+        const knownAreaPages = new Set([
+          "jinnah-garden",
+          "soan-garden",
+          "pwd",
+          "naval-anchorage",
+          "gulberg-green"
+        ]);
         const zonesEl = document.getElementById("contact-zones-list");
         if (zonesEl) {
           zonesEl.innerHTML = (s.deliveryAreas || [])
-            .map(
-              (area) => `
+            .map((area) => {
+              const nameHtml = knownAreaPages.has(area.id)
+                ? `<a href="areas/${encodeURIComponent(area.id)}.html" style="color:inherit;font-weight:700;text-decoration:underline;">${ParsaUI.escapeHtml(area.name)}</a>`
+                : ParsaUI.escapeHtml(area.name);
+              return `
               <div class="contact-zone-row">
-                <span><i class="fas fa-map-pin" style="color:var(--brand-red);margin-right:6px;"></i> ${ParsaUI.escapeHtml(area.name)}</span>
+                <span><i class="fas fa-map-pin" style="color:var(--brand-red);margin-right:6px;"></i> ${nameHtml}</span>
                 <span class="contact-zone-fee">PKR ${Number(area.fee) || 0}</span>
               </div>
-            `
-            )
+            `;
+            })
             .join("");
         }
       }

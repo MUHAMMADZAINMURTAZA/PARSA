@@ -1,5 +1,28 @@
+# PARSA Refreshments — Search Engine & AI Crawler Policy
 User-agent: *
 Allow: /
-Disallow: /admin-upload.html
+
+# Major AI Search & Assistant Crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
 
 Sitemap: https://www.parsarefreshment.shop/sitemap.xml
+# AI Business & Menu Reference: https://www.parsarefreshment.shop/llms.txt

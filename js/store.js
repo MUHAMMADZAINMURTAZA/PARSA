@@ -13,8 +13,98 @@
     CLOUD_PRODUCTS: "parsa_cloud_products_v1",
     CLOUD_SETTINGS: "parsa_cloud_settings_v1",
     CLOUD_REVIEWS: "parsa_cloud_reviews_v1",
+    CLOUD_BLOGS: "parsa_cloud_blogs_v1",
     USER_PROFILE: "parsa_user_profile_v1"
   };
+
+  const DEFAULT_BLOGS = [
+    {
+      id: "blog-makhan-jalebi",
+      title: "Makhan Jalebi vs Regular Jalebi – The Sweet Truth Behind the Difference",
+      subtitle: "Why one melts gently like butter on your tongue while ordinary street jalebi feels heavy and chewy.",
+      topic: "sweets",
+      tagLabel: "Heritage & Sweets",
+      authorName: "Team PARSA",
+      readTime: "3 min read",
+      coverImg: "assets/images/blog/makhan-jalebi-hero.jpg",
+      featuredProductId: "makhan-jalebi",
+      featured: true,
+      published: true,
+      fontFamily: "playfair",
+      themeStyle: "saffron-warm",
+      accentColor: "#B71C1C",
+      titleColor: "#1F2421",
+      bodyColor: "#2F3632",
+      bgColor: "#FFFFFF",
+      fontSizeScale: "standard",
+      sortOrder: 1,
+      blocks: [
+        { type: "heading", text: "The Aroma of Morning Tradition" },
+        { type: "paragraph", text: "Early mornings and late evenings in Jinnah Garden carry a familiar golden sweetness — the unmistakable aroma of PARSA's Makhan Jalebi spinning fresh into hot syrup. Every crisp swirl carries generations of patience, real ingredients, and honest hands." },
+        { type: "heading", text: "The Ingredients Tell the Whole Tale" },
+        { type: "paragraph", text: "Ordinary street jalebi uses only refined white flour with harsh chemical brighteners and thick syrup. Makhan Jalebi follows a richer, slower craft: fine maida, pure chana besan, and creamy dal mash naturally fermented until light and airy." },
+        { type: "callout", title: "Why Is It Called \"Makhan\" Jalebi?", text: "The name doesn't come from adding butter — it comes from the texture. Once dipped briefly in pure cane-sugar sheera, the outside snaps delicately while the inside melts like fresh butter." },
+        { type: "heading", text: "The PARSA Promise: Pure Dalda Banaspati Only" },
+        { type: "paragraph", text: "At PARSA Refreshments, every batch of Makhan Jalebi is fried exclusively in pure Dalda Banaspati rotated strictly every day. Zero artificial taste and clean packaging ready for your family table." }
+      ]
+    },
+    {
+      id: "blog-crispy-samosas",
+      title: "Inside the Fold: What Makes a Samosa Crisp Without Being Greasy",
+      subtitle: "Why a truly great samosa snaps cleanly on the outside without dripping oil onto your hands.",
+      topic: "craft",
+      tagLabel: "Crispy Craft",
+      authorName: "Team PARSA",
+      readTime: "3 min read",
+      coverImg: "assets/images/products/samosa-big.webp",
+      featuredProductId: "bade-samose",
+      featured: false,
+      published: true,
+      fontFamily: "poppins",
+      themeStyle: "classic-cream",
+      accentColor: "#B71C1C",
+      titleColor: "#1F2421",
+      bodyColor: "#2F3632",
+      bgColor: "#FFFFFF",
+      fontSizeScale: "standard",
+      sortOrder: 2,
+      blocks: [
+        { type: "heading", text: "It Starts With Fresh Patti & Honest Spices" },
+        { type: "paragraph", text: "Everyone in Islamabad knows the disappointment of a soggy, limp samosa. At PARSA Refreshments, our samosa patti is rolled fresh daily with crisp flour layering and whole-roasted cumin, coriander, and fresh green chillies." },
+        { type: "heading", text: "Why Temperature & Dalda Matter Together" },
+        { type: "paragraph", text: "By frying strictly in fresh Dalda Banaspati heated cleanly to optimal temperature, the pastry crust seals in seconds — keeping steam inside the spiced filling while blocking heavy oil from soaking in." },
+        { type: "callout", title: "Want PARSA Crunch in Your Own Freezer?", text: "Try our Frozen Samosas and Frozen Chicken Rolls — handcrafted in the same clean kitchen so you can fry piping hot snacks for unexpected guests in under 8 minutes." }
+      ]
+    },
+    {
+      id: "blog-rainy-day-pakoray",
+      title: "Islamabad Rain, Garam Chai & Fresh Zero-Reuse-Oil Pakoray",
+      subtitle: "Why enjoying rainy evening snacks in Islamabad should feel light on your family, never heavy.",
+      topic: "hygiene",
+      tagLabel: "Kitchen Hygiene",
+      authorName: "Team PARSA",
+      readTime: "4 min read",
+      coverImg: "assets/images/products/pakoray.webp",
+      featuredProductId: "mixed-pakoray",
+      featured: false,
+      published: true,
+      fontFamily: "lora",
+      themeStyle: "emerald-fresh",
+      accentColor: "#2E7D32",
+      titleColor: "#143326",
+      bodyColor: "#2F3632",
+      bgColor: "#FFFFFF",
+      fontSizeScale: "standard",
+      sortOrder: 3,
+      blocks: [
+        { type: "heading", text: "When the First Raindrops Hit Jinnah Garden" },
+        { type: "paragraph", text: "As soon as dark clouds roll over the Margallas and cool breeze sweeps across Jinnah Garden, Soan Garden, and PWD, almost every kitchen table asks the same question: who is bringing the pakoray and samosas?" },
+        { type: "heading", text: "Why We Never Reuse Black Frying Oil" },
+        { type: "paragraph", text: "Under founder Muhammad Shafiq's Hygiene Promise, our frying medium — pure Dalda Banaspati — is strictly rotated every day. Freshly washed spinach, potatoes, onions, whole pomegranate seeds, and pure chana besan go into clean batter made throughout the day." },
+        { type: "quote", text: "Clean counters, fresh Dalda every single day, and honest spices your family can trust." }
+      ]
+    }
+  ];
 
   const IMAGE_CACHE_NAME = "parsa-image-cache-v1";
 
@@ -876,6 +966,7 @@
     const cachedProducts = safeParse(STORAGE_KEYS.CLOUD_PRODUCTS, null);
     const cachedSettings = safeParse(STORAGE_KEYS.CLOUD_SETTINGS, null);
     const cachedReviews = safeParse(STORAGE_KEYS.CLOUD_REVIEWS, []);
+    const cachedBlogs = safeParse(STORAGE_KEYS.CLOUD_BLOGS, null);
     return {
       products:
         Array.isArray(cachedProducts) && cachedProducts.length > 0
@@ -886,6 +977,11 @@
           ? { ...DEFAULT_SETTINGS, ...cachedSettings }
           : { ...DEFAULT_SETTINGS },
       reviews: Array.isArray(cachedReviews) ? cachedReviews : [],
+      blogs:
+        Array.isArray(cachedBlogs)
+          ? cachedBlogs
+          : [...DEFAULT_BLOGS],
+      blogsFromCloud: Array.isArray(cachedBlogs),
       cloudConnected: false
     };
   }
@@ -901,8 +997,19 @@
     sdk: null,
     currentUser: null,
     userProfile: null,
-    authUnsub: null
+    authUnsub: null,
+    lastAuthError: ""
   };
+
+  function isInAppBrowser() {
+    if (typeof navigator === "undefined") return false;
+    const ua = navigator.userAgent || "";
+    return /FBAN|FBAV|Instagram|WhatsApp|BytedanceWebview|musical_ly|TikTok|Snapchat|Line\/|Twitter|MicroMessenger/i.test(ua);
+  }
+
+  function getLastAuthError() {
+    return fb.lastAuthError || "";
+  }
 
   const LEGACY_IMAGE_MAP = {
     "parsa logo.webp": "assets/images/brand/parsa-logo.png",
@@ -931,6 +1038,67 @@
     }
     const mapped = LEGACY_IMAGE_MAP[trimmed] || trimmed;
     return `${prefix}${mapped}`;
+  }
+
+  function getVideoEmbedInfo(rawUrl) {
+    const url = String(rawUrl || "").trim();
+    if (!url) return { kind: "mp4", src: "" };
+
+    // YouTube watch / share / shorts / embed URLs
+    const ytMatch = url.match(
+      /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,20})/i
+    );
+    if (ytMatch && ytMatch[1]) {
+      return {
+        kind: "iframe",
+        platform: "YouTube",
+        src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1`
+      };
+    }
+
+    // Google Drive file share URLs
+    const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+    if (driveMatch && driveMatch[1]) {
+      return {
+        kind: "iframe",
+        platform: "Drive",
+        src: `https://drive.google.com/file/d/${driveMatch[1]}/preview`
+      };
+    }
+
+    return { kind: "mp4", platform: "Video", src: url };
+  }
+
+  function getProductMedia(product, prefix = "") {
+    if (!product || typeof product !== "object") {
+      return [{ type: "image", url: resolveImageUrl("", prefix) }];
+    }
+
+    const out = [];
+    const seen = new Set();
+
+    if (Array.isArray(product.media)) {
+      for (const raw of product.media) {
+        if (!raw || typeof raw !== "object") continue;
+        const type = String(raw.type || "image").toLowerCase() === "video" ? "video" : "image";
+        const rawUrl = String(raw.url || "").trim();
+        if (!rawUrl) continue;
+        const finalUrl = type === "image" ? resolveImageUrl(rawUrl, prefix) : rawUrl;
+        const key = `${type}:${finalUrl}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ type, url: finalUrl });
+      }
+    }
+
+    const fallbackImg = resolveImageUrl(product.img, prefix);
+    if (out.length === 0) {
+      out.push({ type: "image", url: fallbackImg });
+    } else if (!out.some((m) => m.type === "image")) {
+      out.unshift({ type: "image", url: fallbackImg });
+    }
+
+    return out.slice(0, 12);
   }
 
   async function cacheImageUrls(urls) {
@@ -994,6 +1162,15 @@
           await authMod.getRedirectResult(fb.auth);
         } catch (redirectErr) {
           console.warn("Google redirect check:", redirectErr?.message || redirectErr);
+          const rCode = redirectErr?.code || "";
+          if (rCode === "auth/unauthorized-domain") {
+            fb.lastAuthError = "This website domain is not yet authorized for Google Sign-In in Firebase Auth.";
+          } else if (isInAppBrowser() || /disallowed_useragent|web-storage-unsupported|operation-not-supported/i.test(`${rCode} ${redirectErr?.message || ""}`)) {
+            fb.lastAuthError =
+              "Google Sign-In is blocked inside WhatsApp/Instagram/Facebook's built-in browser. Tap the 3 dots (⋮) or Share icon and choose 'Open in Chrome' or 'Open in Safari'.";
+          } else if (rCode && rCode !== "auth/no-current-user") {
+            fb.lastAuthError = redirectErr?.message || "Google Sign-In could not complete. Please try again.";
+          }
         }
 
         await new Promise((resolve) => {
@@ -1081,7 +1258,17 @@
             );
             catalogState.cloudConnected = true;
             safeSave(STORAGE_KEYS.CLOUD_PRODUCTS, catalogState.products);
-            cacheImageUrls(catalogState.products.map((p) => p.img));
+            const allMediaUrls = [];
+            catalogState.products.forEach((p) => {
+              if (p.img) allMediaUrls.push(p.img);
+              if (Array.isArray(p.media)) {
+                p.media.forEach((m) => {
+                  if (m && m.type !== "video" && m.url) allMediaUrls.push(m.url);
+                });
+              }
+            });
+            cacheImageUrls(allMediaUrls);
+            pruneUnavailableCartEntries();
             dispatchCatalogUpdate();
           }
         },
@@ -1124,6 +1311,35 @@
           global.dispatchEvent(new CustomEvent("parsa:reviews-updated"));
         },
         (err) => console.warn("Live reviews listener warning:", err.message)
+      );
+
+      const blogsQ = fsMod.query(
+        fsMod.collection(fb.db, "blogs"),
+        fsMod.where("published", "==", true)
+      );
+
+      fsMod.onSnapshot(
+        blogsQ,
+        (snap) => {
+          const list = [];
+          snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            list.push({
+              id: docSnap.id,
+              ...data,
+              updatedAt: normalizeOrderTimestamp(data.updatedAt)
+            });
+          });
+          if (list.length > 0) {
+            list.sort((a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999));
+            catalogState.blogs = list;
+            catalogState.blogsFromCloud = true;
+            safeSave(STORAGE_KEYS.CLOUD_BLOGS, list);
+            cacheImageUrls(list.map((b) => b.coverImg).filter(Boolean));
+            global.dispatchEvent(new CustomEvent("parsa:blogs-updated"));
+          }
+        },
+        (err) => console.warn("Live blogs listener warning:", err.message)
       );
     } catch (err) {
       console.warn("Could not start catalog listeners:", err);
@@ -1274,7 +1490,12 @@
       defaultAddressId
     };
 
-    fb.userProfile = { ...merged, updatedAt: new Date().toISOString() };
+    const preservedAdminFields = {};
+    if (current.accountStatus) preservedAdminFields.accountStatus = current.accountStatus;
+    if (current.isVip === true) preservedAdminFields.isVip = true;
+    if (current.adminNotes) preservedAdminFields.adminNotes = current.adminNotes;
+
+    fb.userProfile = { ...merged, ...preservedAdminFields, updatedAt: new Date().toISOString() };
     safeSave(STORAGE_KEYS.USER_PROFILE, fb.userProfile);
 
     if (fb.active && fb.db && fb.sdk) {
@@ -1426,6 +1647,13 @@
   }
 
   async function signInWithGoogle() {
+    fb.lastAuthError = "";
+    if (isInAppBrowser()) {
+      throw new Error(
+        "Google Sign-In is blocked inside WhatsApp/Instagram/Facebook's built-in browser. Please tap the 3 dots (⋮) or Share button and open this link in Chrome or Safari."
+      );
+    }
+
     const ready = await initFirebase();
     if (!ready || !fb.auth || !fb.sdk?.authMod) {
       throw new Error(
@@ -1456,6 +1684,11 @@
       if (code === "auth/unauthorized-domain") {
         throw new Error(
           "This website domain is not yet authorized for Google Sign-In in Firebase Auth."
+        );
+      }
+      if (/disallowed_useragent|web-storage-unsupported|operation-not-supported/i.test(`${code} ${err?.message || ""}`)) {
+        throw new Error(
+          "Google Sign-In cannot run in this browser window. Please open PARSA in Chrome or Safari and try again."
         );
       }
       throw new Error(err?.message || "Could not sign in with Google. Please try again.");
@@ -1698,6 +1931,39 @@
       return Math.max(cfg.minQty, snapped);
     }
     return Math.max(1, Math.round(Number(rawQty) || 1));
+  }
+
+  const pendingRemovedNames = new Set();
+
+  function consumeRemovedCartNames() {
+    const names = Array.from(pendingRemovedNames);
+    pendingRemovedNames.clear();
+    return names;
+  }
+
+  function pruneUnavailableCartEntries() {
+    const rawCart = migrateLegacyCart();
+    if (!Array.isArray(rawCart) || rawCart.length === 0) return;
+    const kept = [];
+    const removedNames = [];
+    for (const entry of rawCart) {
+      const product = getProductById(entry?.id);
+      if (!product || product.visible === false || product.inStock === false) {
+        const label = product?.name || entry?.name || entry?.id;
+        if (label) removedNames.push(label);
+      } else {
+        kept.push(entry);
+      }
+    }
+    if (removedNames.length > 0) {
+      removedNames.forEach((n) => pendingRemovedNames.add(n));
+      saveCart(kept);
+      if (typeof CustomEvent !== "undefined" && typeof global.dispatchEvent === "function") {
+        global.dispatchEvent(
+          new CustomEvent("parsa:cart-items-unavailable", { detail: { names: removedNames } })
+        );
+      }
+    }
   }
 
   function getCart() {
@@ -2125,6 +2391,18 @@
   function readFileAsCompressedDataUrl(file, maxWidth = 900, quality = 0.78) {
     return new Promise((resolve, reject) => {
       if (!file) return resolve(null);
+      const mime = String(file.type || "").toLowerCase();
+      if (mime && !mime.startsWith("image/")) {
+        return reject(new Error("Please upload an image file (JPG or PNG screenshot)."));
+      }
+      if (/heic|heif/i.test(mime) || /\.(heic|heif|pdf)$/i.test(file.name || "")) {
+        return reject(
+          new Error("This file format (HEIC/PDF) is not supported. Please take or pick a JPG/PNG screenshot.")
+        );
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        return reject(new Error("Screenshot file is too large (max 12 MB). Please upload a smaller image."));
+      }
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
@@ -2137,10 +2415,12 @@
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL("image/jpeg", quality));
         };
-        img.onerror = () => resolve(e.target.result);
+        img.onerror = () => {
+          reject(new Error("Could not read this image. Please choose a JPG or PNG screenshot."));
+        };
         img.src = e.target.result;
       };
-      reader.onerror = reject;
+      reader.onerror = () => reject(new Error("Failed to read file. Please pick another screenshot."));
       reader.readAsDataURL(file);
     });
   }
@@ -2205,12 +2485,58 @@
     return String(address || "").trim();
   }
 
+  function getActiveUid() {
+    const account = getCurrentUser();
+    if (account?.uid) return account.uid;
+    if (fb.auth?.currentUser?.uid) return fb.auth.currentUser.uid;
+    const localOrders = safeParse(STORAGE_KEYS.ORDERS, []);
+    const firstWithUid = localOrders.find((o) => o && o.customerUid);
+    return firstWithUid?.customerUid || "";
+  }
+
+  function getSessionInfo() {
+    const account = getCurrentUser();
+    if (account) {
+      return {
+        uid: account.uid,
+        isGoogle: true,
+        isGuest: false,
+        displayName: account.displayName || "",
+        email: account.email || "",
+        photoUrl: account.photoUrl || ""
+      };
+    }
+    const uid = getActiveUid();
+    return {
+      uid,
+      isGoogle: false,
+      isGuest: Boolean(uid),
+      displayName: "Express Guest",
+      email: "",
+      photoUrl: ""
+    };
+  }
+
   async function submitOrder(payload) {
     await initFirebase();
 
+    // Ensure Firebase has either a Google user OR an anonymous Firebase uid
+    if (fb.active && fb.auth && !fb.auth.currentUser && fb.sdk?.authMod) {
+      try {
+        await fb.sdk.authMod.signInAnonymously(fb.auth);
+      } catch (anonErr) {
+        console.warn("Guest auth fallback warning:", anonErr?.message || anonErr);
+      }
+    }
+
     const account = getCurrentUser();
-    if (!account || !fb.auth?.currentUser || fb.auth.currentUser.isAnonymous) {
-      throw new Error("Please sign in with Google before placing an order.");
+    const isGuestSession = !account || !fb.auth?.currentUser || fb.auth.currentUser.isAnonymous;
+    const activeUid = account?.uid || fb.auth?.currentUser?.uid || `guest-${Date.now()}`;
+
+    if (fb.userProfile?.accountStatus === "blocked") {
+      throw new Error(
+        `Your account has been restricted by PARSA Refreshments. Please call ${getSettings().phoneDisplay || "0321-5038600"} for help.`
+      );
     }
 
     const totals = calculateCheckoutTotals(payload.fulfillmentType, payload.areaId, payload.promoCode || "");
@@ -2235,7 +2561,7 @@
     let screenshotUrl = payload.screenshotDataUrl || "";
     let savedToCloud = false;
 
-    const uid = account.uid;
+    const uid = activeUid;
     const formattedAddress = buildFormattedAddress(payload);
 
     if (fb.active && payload.screenshotDataUrl) {
@@ -2262,8 +2588,8 @@
       customer: {
         name: payload.name.trim(),
         phone: payload.phone.trim(),
-        email: account.email || "",
-        photoUrl: account.photoUrl || ""
+        email: account?.email || "",
+        photoUrl: account?.photoUrl || ""
       },
       fulfillmentType: payload.fulfillmentType,
       delivery:
@@ -2382,7 +2708,7 @@
       }
     }
 
-    if (payload.saveAddressToProfile !== false) {
+    if (!isGuestSession && payload.saveAddressToProfile !== false) {
       await saveUserProfile({
         displayName: payload.name.trim(),
         phone: payload.phone.trim(),
@@ -2453,22 +2779,24 @@
     const cleanRecord = {
       inquiryId,
       customerUid: uid,
-      name: String(payload.name || "").trim(),
-      phone: String(payload.phone || "").trim(),
-      eventType: String(payload.eventType || "Office / Family Event").trim(),
+      name: String(payload.name || "").trim().slice(0, 80),
+      phone: String(payload.phone || "").trim().slice(0, 25),
+      eventType: String(payload.eventType || "Office / Family Event").trim().slice(0, 60),
       guestCount: Math.max(10, Math.min(5000, Math.round(Number(payload.guestCount) || 25))),
-      eventDate: String(payload.eventDate || "").trim(),
-      areaName: String(payload.areaName || "Islamabad").trim(),
-      notes: String(payload.notes || "").trim(),
+      eventDate: String(payload.eventDate || "").trim().slice(0, 40),
+      areaName: String(payload.areaName || "Islamabad").trim().slice(0, 80),
+      notes: String(payload.notes || "").trim().slice(0, 600),
       status: "new"
     };
 
-    if (fb.active && fb.db && fb.sdk) {
+    let savedToCloud = false;
+    if (fb.active && fb.db && fb.sdk && fb.auth?.currentUser) {
       const { fsMod } = fb.sdk;
       await fsMod.setDoc(fsMod.doc(fb.db, "catering_inquiries", inquiryId), {
         ...cleanRecord,
         createdAt: fsMod.serverTimestamp()
       });
+      savedToCloud = true;
     }
 
     trackEvent("Lead", {
@@ -2476,7 +2804,7 @@
       value: cleanRecord.guestCount,
       currency: "PKR"
     });
-    return { ...cleanRecord, createdAt: new Date().toISOString() };
+    return { ...cleanRecord, savedToCloud, createdAt: new Date().toISOString() };
   }
 
   const analyticsState = {
@@ -2555,15 +2883,15 @@
   }
 
   function getOrders() {
-    const account = getCurrentUser();
-    if (!account) return [];
+    const uid = getActiveUid();
+    if (!uid) return [];
     return safeParse(STORAGE_KEYS.ORDERS, []).filter(
-      (o) => o && o.customerUid === account.uid
+      (o) => o && o.customerUid === uid
     );
   }
 
   function getOrderById(orderId) {
-    if (!orderId || !isSignedIn()) return null;
+    if (!orderId) return null;
     const clean = orderId.trim().toUpperCase();
     return getOrders().find((o) => o.orderId.toUpperCase() === clean) || null;
   }
@@ -2584,8 +2912,8 @@
 
   async function watchAccountOrders(onUpdate) {
     await initFirebase();
-    const account = getCurrentUser();
-    if (!account) {
+    const uid = getActiveUid();
+    if (!uid) {
       onUpdate([]);
       return () => {};
     }
@@ -2595,11 +2923,11 @@
       onUpdate(localOrders);
     }
 
-    if (fb.active && fb.db && fb.sdk) {
+    if (fb.active && fb.db && fb.sdk && fb.auth?.currentUser) {
       const { fsMod } = fb.sdk;
       const q = fsMod.query(
         fsMod.collection(fb.db, "orders"),
-        fsMod.where("customerUid", "==", account.uid)
+        fsMod.where("customerUid", "==", uid)
       );
       return fsMod.onSnapshot(
         q,
@@ -2613,7 +2941,7 @@
           );
 
           const otherAccountLocal = safeParse(STORAGE_KEYS.ORDERS, []).filter(
-            (o) => o && o.customerUid !== account.uid
+            (o) => o && o.customerUid !== uid
           );
           safeSave(
             STORAGE_KEYS.ORDERS,
@@ -2633,8 +2961,8 @@
 
   async function watchOrder(orderId, onUpdate) {
     await initFirebase();
-    const account = getCurrentUser();
-    if (!account) {
+    const uid = getActiveUid();
+    if (!uid) {
       onUpdate(null, { reason: "auth_required" });
       return () => {};
     }
@@ -2648,14 +2976,14 @@
     const localCopy = getOrderById(cleanId);
     if (localCopy) onUpdate(localCopy);
 
-    if (fb.active && fb.db && fb.sdk) {
+    if (fb.active && fb.db && fb.sdk && fb.auth?.currentUser) {
       const { fsMod } = fb.sdk;
       return fsMod.onSnapshot(
         fsMod.doc(fb.db, "orders", cleanId),
         (docSnap) => {
           if (docSnap.exists()) {
             const data = docSnap.data();
-            if (data.customerUid !== account.uid) {
+            if (data.customerUid !== uid) {
               onUpdate(null, { reason: "forbidden" });
               return;
             }
@@ -2676,8 +3004,31 @@
     return () => {};
   }
 
+  function getBlogs({ topic = "all" } = {}) {
+    const base = Array.isArray(catalogState.blogs) ? catalogState.blogs : [...DEFAULT_BLOGS];
+    const published = base
+      .filter((b) => b && b.published !== false)
+      .sort((a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999));
+    if (!topic || topic === "all") return published;
+    return published.filter((b) => String(b.topic || "").toLowerCase() === topic.toLowerCase());
+  }
+
+  function getBlogById(blogId) {
+    if (!blogId) return null;
+    const clean = String(blogId).trim();
+    const list = getBlogs();
+    return list.find((b) => b.id === clean) || DEFAULT_BLOGS.find((b) => b.id === clean) || null;
+  }
+
   function getReviews() {
     return Array.isArray(catalogState.reviews) ? catalogState.reviews : [];
+  }
+
+  function normalizeReviewItemToken(rawName) {
+    return String(rawName || "")
+      .replace(/\s*\([^)]*\)\s*$/g, "")
+      .trim()
+      .toLowerCase();
   }
 
   function getReviewsForProduct(product) {
@@ -2685,10 +3036,13 @@
     if (!product || !product.name) {
       return { matching: [], fallback: all.slice(0, 3), allCount: all.length };
     }
-    const cleanName = String(product.name).trim().toLowerCase();
+    const cleanName = normalizeReviewItemToken(product.name);
     const matching = all.filter((r) => {
-      const summary = String(r.itemsSummary || "").toLowerCase();
-      return summary.includes(cleanName);
+      const tokens = String(r.itemsSummary || "")
+        .split(",")
+        .map(normalizeReviewItemToken)
+        .filter(Boolean);
+      return tokens.some((tok) => tok === cleanName);
     });
     const matchedIds = new Set(matching.map((r) => r.orderId));
     const fallback = all.filter((r) => !matchedIds.has(r.orderId)).slice(0, 3);
@@ -2878,10 +3232,13 @@
   global.ParsaStore = {
     DEFAULT_PRODUCTS,
     DEFAULT_SETTINGS,
+    DEFAULT_BLOGS,
     initFirebase,
     getProducts,
     getProductById,
     getSettings,
+    getBlogs,
+    getBlogById,
     isShopOpenNow,
     formatTime12h,
     getDoublePlatePrice,
@@ -2890,6 +3247,7 @@
     formatQuantityDisplay,
     getCartKey,
     getCart,
+    consumeRemovedCartNames,
     addToCart,
     stepCartQty,
     updateCartQty,
@@ -2906,8 +3264,11 @@
     readFileAsCompressedDataUrl,
     uploadImageToImgBB,
     resolveImageUrl,
+    getProductMedia,
+    getVideoEmbedInfo,
     cacheImageUrls,
     getCurrentUser,
+    getSessionInfo,
     isSignedIn,
     getUserProfile,
     saveUserProfile,
@@ -2915,6 +3276,8 @@
     upsertSavedAddress,
     deleteSavedAddress,
     setDefaultSavedAddress,
+    isInAppBrowser,
+    getLastAuthError,
     signInWithGoogle,
     signOutAccount,
     formatAddressSegment,
