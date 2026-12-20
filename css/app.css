@@ -2321,6 +2321,278 @@ main {
   backdrop-filter: blur(4px);
 }
 
+/* Visually hidden SEO H1 when hero is poster carousel */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Slideable Hero Poster Carousel */
+.hero-carousel-section {
+  margin: 14px auto 14px;
+}
+
+.hero-carousel {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #141615;
+  box-shadow: 0 18px 40px rgba(17, 20, 18, 0.16);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.hero-slides-track {
+  display: flex;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 100%;
+  height: 230px;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #ffffff;
+  overflow: hidden;
+  background: #1c1f1d;
+}
+
+@media (min-width: 640px) {
+  .hero-slide {
+    height: 300px;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero-slide {
+    height: 370px;
+  }
+}
+
+.hero-slide-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s ease;
+}
+
+.hero-slide:hover .hero-slide-bg {
+  transform: scale(1.03);
+}
+
+.hero-slide-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-slide--crimson-sale .hero-slide-scrim {
+  background: linear-gradient(96deg, rgba(162, 18, 18, 0.94) 0%, rgba(122, 16, 16, 0.78) 46%, rgba(15, 16, 16, 0.22) 100%);
+}
+
+.hero-slide--saffron-warm .hero-slide-scrim {
+  background: linear-gradient(96deg, rgba(120, 53, 15, 0.94) 0%, rgba(161, 82, 7, 0.76) 48%, rgba(20, 14, 10, 0.2) 100%);
+}
+
+.hero-slide--emerald-fresh .hero-slide-scrim {
+  background: linear-gradient(96deg, rgba(14, 72, 39, 0.94) 0%, rgba(21, 101, 52, 0.76) 48%, rgba(12, 24, 16, 0.2) 100%);
+}
+
+.hero-slide--gradient-dark .hero-slide-scrim {
+  background: linear-gradient(96deg, rgba(15, 18, 16, 0.94) 0%, rgba(28, 32, 30, 0.76) 48%, rgba(15, 18, 16, 0.18) 100%);
+}
+
+.hero-slide--poster-only .hero-slide-scrim,
+.hero-slide--poster-only .hero-slide-content {
+  display: none;
+}
+
+.hero-slide-content {
+  position: relative;
+  z-index: 2;
+  padding: 20px 22px;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  .hero-slide-content {
+    padding: 32px 44px;
+    gap: 11px;
+  }
+}
+
+.hero-slide-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(6px);
+  color: #fff8dc;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.hero-slide-title {
+  margin: 0;
+  font-size: clamp(1.22rem, 3.1vw, 2.2rem);
+  line-height: 1.15;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.hero-slide-sub {
+  margin: 0;
+  font-size: clamp(0.8rem, 1.5vw, 0.98rem);
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 48ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hero-slide-cta {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f2421;
+  font-size: 0.84rem;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.hero-slide:hover .hero-slide-cta {
+  transform: translateY(-1px);
+  background: #fff8e7;
+}
+
+.hero-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(18, 20, 19, 0.52);
+  color: #ffffff;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.hero-carousel-arrow:hover {
+  background: rgba(18, 20, 19, 0.82);
+}
+
+.hero-carousel-arrow.prev { left: 12px; }
+.hero-carousel-arrow.next { right: 12px; }
+
+@media (min-width: 720px) {
+  .hero-carousel-arrow {
+    display: inline-flex;
+  }
+}
+
+.hero-carousel-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(16, 18, 17, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.hero-carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.hero-carousel-dot.is-active {
+  width: 22px;
+  background: #ffffff;
+}
+
+.hero-mini-trust {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px 18px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #323934;
+}
+
+.hero-mini-trust::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-mini-trust span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hero-mini-trust i {
+  color: var(--brand-green);
+}
+
 /* Editorial Dark-Studio Founder Banner */
 .founder-banner {
   position: relative;

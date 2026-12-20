@@ -15,8 +15,64 @@
     CLOUD_SETTINGS: "parsa_cloud_settings_v1",
     CLOUD_REVIEWS: "parsa_cloud_reviews_v1",
     CLOUD_BLOGS: "parsa_cloud_blogs_v1",
+    CLOUD_BANNERS: "parsa_cloud_banners_v1",
     USER_PROFILE: "parsa_user_profile_v1"
   };
+
+  const DEFAULT_BANNERS = [
+    {
+      id: "banner-family-combos",
+      badge: "BEST VALUE COMBOS",
+      title: "Evening Chai & Family Snack Boxes",
+      subtitle: "Evening Chai Box Rs 490 & PARSA Family Mega Box Rs 1,250 — hot Dalda crunch.",
+      ctaLabel: "Order Combos",
+      imageUrl: "assets/images/products/chicken-roll.webp",
+      overlayStyle: "crimson-sale",
+      accentColor: "#D62828",
+      targetUrl: "menu.html?category=combos",
+      active: true,
+      sortOrder: 1
+    },
+    {
+      id: "banner-makhan-jalebi",
+      badge: "SIGNATURE SWEET",
+      title: "Hot Crispy Makhan Jalebi — Rs 880/kg",
+      subtitle: "Order from 250g upward. Pure maida, besan & dal mash fried fresh in Dalda Banaspati.",
+      ctaLabel: "Order Jalebi Now",
+      imageUrl: "assets/images/products/jalebi.webp",
+      overlayStyle: "saffron-warm",
+      accentColor: "#D97706",
+      targetUrl: "product.html?id=makhan-jalebi",
+      active: true,
+      sortOrder: 2
+    },
+    {
+      id: "banner-freezer-packs",
+      badge: "FREEZER SPECIAL",
+      title: "Stock Your Freezer — Fry Hot in 5 Mins",
+      subtitle: "12 Frozen Samosas Rs 240 • 6 Chicken Rolls Rs 420 • Fresh Samosa Patti Rs 400/kg.",
+      ctaLabel: "Shop Frozen Packs",
+      imageUrl: "assets/images/products/frozen-samosa.webp",
+      overlayStyle: "emerald-fresh",
+      accentColor: "#15803D",
+      targetUrl: "menu.html?category=frozen",
+      active: true,
+      sortOrder: 3
+    },
+    {
+      id: "banner-catering-boxes",
+      badge: "PARTIES & OFFICE HI-TEA",
+      title: "Fresh Snack Trays for 15 to 100+ Guests",
+      subtitle: "Birthdays, office hi-teas & family dawats across 5 Islamabad sectors.",
+      ctaLabel: "Get Catering Quote",
+      imageUrl: "assets/images/products/samosa-big.webp",
+      overlayStyle: "gradient-dark",
+      accentColor: "#1F2421",
+      targetUrl: "catering.html",
+      active: true,
+      sortOrder: 4
+    }
+  ];
 
   const DEFAULT_BLOGS = [
     {
@@ -968,6 +1024,7 @@
     const cachedSettings = safeParse(STORAGE_KEYS.CLOUD_SETTINGS, null);
     const cachedReviews = safeParse(STORAGE_KEYS.CLOUD_REVIEWS, []);
     const cachedBlogs = safeParse(STORAGE_KEYS.CLOUD_BLOGS, null);
+    const cachedBanners = safeParse(STORAGE_KEYS.CLOUD_BANNERS, null);
     return {
       products:
         Array.isArray(cachedProducts) && cachedProducts.length > 0
@@ -982,6 +1039,10 @@
         Array.isArray(cachedBlogs)
           ? cachedBlogs
           : [...DEFAULT_BLOGS],
+      banners:
+        Array.isArray(cachedBanners) && cachedBanners.length > 0
+          ? cachedBanners
+          : [...DEFAULT_BANNERS],
       blogsFromCloud: Array.isArray(cachedBlogs),
       cloudConnected: false
     };
@@ -1341,6 +1402,32 @@
           }
         },
         (err) => console.warn("Live blogs listener warning:", err.message)
+      );
+
+      const bannersQ = fsMod.query(
+        fsMod.collection(fb.db, "banners"),
+        fsMod.where("active", "==", true)
+      );
+
+      fsMod.onSnapshot(
+        bannersQ,
+        (snap) => {
+          const list = [];
+          snap.forEach((docSnap) => {
+            list.push({
+              id: docSnap.id,
+              ...docSnap.data()
+            });
+          });
+          if (list.length > 0) {
+            list.sort((a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999));
+            catalogState.banners = list;
+            safeSave(STORAGE_KEYS.CLOUD_BANNERS, list);
+            cacheImageUrls(list.map((b) => b.imageUrl).filter(Boolean));
+            global.dispatchEvent(new CustomEvent("parsa:banners-updated"));
+          }
+        },
+        (err) => console.warn("Live banners listener warning:", err.message)
       );
     } catch (err) {
       console.warn("Could not start catalog listeners:", err);
@@ -3073,6 +3160,15 @@
     return published.filter((b) => String(b.topic || "").toLowerCase() === topic.toLowerCase());
   }
 
+  function getBanners() {
+    const base = Array.isArray(catalogState.banners) && catalogState.banners.length > 0
+      ? catalogState.banners
+      : [...DEFAULT_BANNERS];
+    return base
+      .filter((b) => b && b.active !== false)
+      .sort((a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999));
+  }
+
   function getBlogById(blogId) {
     if (!blogId) return null;
     const clean = String(blogId).trim();
@@ -3293,10 +3389,12 @@
     DEFAULT_PRODUCTS,
     DEFAULT_SETTINGS,
     DEFAULT_BLOGS,
+    DEFAULT_BANNERS,
     initFirebase,
     getProducts,
     getProductById,
     getSettings,
+    getBanners,
     getBlogs,
     getBlogById,
     isShopOpenNow,
