@@ -10,6 +10,7 @@
     LEGACY_CART: "cart",
     FAVORITES: "parsa_favorites_v1",
     ORDERS: "parsa_orders_v1",
+    TRACKED_PURCHASES: "parsa_tracked_purchases_v1",
     CLOUD_PRODUCTS: "parsa_cloud_products_v1",
     CLOUD_SETTINGS: "parsa_cloud_settings_v1",
     CLOUD_REVIEWS: "parsa_cloud_reviews_v1",
@@ -2736,12 +2737,6 @@
     safeSave(STORAGE_KEYS.ORDERS, orders.slice(0, 25));
 
     clearCart();
-    trackEvent("Purchase", {
-      transaction_id: orderNumber,
-      value: totals.total,
-      currency: "PKR",
-      num_items: totals.totalCount
-    });
     return localOrderRecord;
   }
 
@@ -2880,6 +2875,71 @@
         global.gtag("event", gaMap[eventName] || eventName, params);
       }
     } catch {}
+  }
+
+  function hasPurchaseTracked(orderId) {
+    if (!orderId) return false;
+    const tracked = safeParse(STORAGE_KEYS.TRACKED_PURCHASES, []);
+    return Array.isArray(tracked) && tracked.includes(String(orderId));
+  }
+
+  function trackPurchaseOnce(order) {
+    if (!order || !order.orderId) return false;
+    const id = String(order.orderId).trim();
+    if (!id || hasPurchaseTracked(id)) return false;
+
+    const hasFbq = typeof global.fbq === "function";
+    const hasGtag = typeof global.gtag === "function";
+    if (!hasFbq && !hasGtag) return false;
+
+    const items = Array.isArray(order.items) ? order.items : [];
+    const totalVal = Number(order.pricing?.total || 0);
+    const shippingVal = Number(order.pricing?.deliveryFee || 0);
+    const numItems = items.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+    const contentIds = items.map((i) => i.id).filter(Boolean);
+
+    try {
+      if (hasFbq) {
+        global.fbq(
+          "track",
+          "Purchase",
+          {
+            value: totalVal,
+            currency: "PKR",
+            content_ids: contentIds,
+            content_type: "product",
+            num_items: numItems,
+            contents: items.map((i) => ({
+              id: i.id,
+              quantity: Number(i.qty) || 1,
+              item_price: Number(i.price) || 0
+            }))
+          },
+          { eventID: id }
+        );
+      }
+      if (hasGtag) {
+        global.gtag("event", "purchase", {
+          transaction_id: id,
+          value: totalVal,
+          currency: "PKR",
+          shipping: shippingVal,
+          coupon: order.pricing?.promoCode || undefined,
+          items: items.map((i) => ({
+            item_id: i.id,
+            item_name: i.name,
+            price: Number(i.price) || 0,
+            quantity: Number(i.qty) || 1
+          }))
+        });
+      }
+      const prev = safeParse(STORAGE_KEYS.TRACKED_PURCHASES, []);
+      const next = [id, ...(Array.isArray(prev) ? prev.filter((x) => x !== id) : [])].slice(0, 50);
+      safeSave(STORAGE_KEYS.TRACKED_PURCHASES, next);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function getOrders() {
@@ -3287,6 +3347,8 @@
     submitCateringInquiry,
     initAnalyticsFromSettings,
     trackEvent,
+    hasPurchaseTracked,
+    trackPurchaseOnce,
     getOrders,
     getOrderById,
     watchAccountOrders,

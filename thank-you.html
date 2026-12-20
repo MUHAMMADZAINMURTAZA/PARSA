@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed! | PARSA Refreshments Islamabad</title>
+  <meta name="description" content="Thank you for your order with PARSA Refreshments. View your receipt and track live preparation progress.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#b71c1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PARSA">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/app.css?v=20261220">
+</head>
+<body>
+  <header id="site-header"></header>
+  <div id="shop-status-banner"></div>
+
+  <main class="container" style="margin-top:20px;max-width:860px;">
+    <div id="thank-you-root">
+      <section class="panel-card" style="text-align:center;padding:34px 20px;">
+        <i class="fas fa-spinner fa-spin" style="font-size:2rem;color:var(--brand-green);margin-bottom:10px;"></i>
+        <h1 style="margin:0 0 6px;font-size:1.35rem;">Confirming Your Order Receipt...</h1>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem;">Loading your fresh order summary from PARSA Kitchen.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <small>&copy; 2026 PARSA Refreshments — Jinnah Garden, Islamabad.</small>
+  </footer>
+  <nav id="mobile-bottom-nav"></nav>
+
+  <script src="js/firebase-config.js?v=20261220"></script>
+  <script src="js/store.js?v=20261220"></script>
+  <script src="js/ui.js?v=20261220"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      ParsaUI.renderHeader({ activePage: "cart", showSearch: false });
+      ParsaUI.renderShopBanner();
+      ParsaUI.renderBottomNav("track");
+      ParsaUI.renderFloatingCartBar();
+      ParsaUI.syncCartUI();
+
+      const root = document.getElementById("thank-you-root");
+      const params = new URLSearchParams(window.location.search);
+      let requestedId = (params.get("orderId") || params.get("id") || "").trim();
+      if (!requestedId) {
+        try {
+          requestedId = (sessionStorage.getItem("parsa_last_confirmed_order") || "").trim();
+        } catch (_) {}
+      }
+
+      let activeOrder = null;
+      let unwatchFn = null;
+
+      function tryTrackConversion(order) {
+        if (!order || !order.orderId) return;
+        let justOrdered = false;
+        try {
+          const flagged = (sessionStorage.getItem("parsa_last_confirmed_order") || "").trim();
+          justOrdered = flagged === order.orderId;
+        } catch (_) {}
+        const ageMs = order.createdAt ? Math.abs(Date.now() - new Date(order.createdAt).getTime()) : 0;
+        if (justOrdered || (ageMs > 0 && ageMs < 10 * 60 * 1000)) {
+          ParsaStore.trackPurchaseOnce(order);
+        }
+      }
+
+      function renderOrderConfirmation(order) {
+        const s = ParsaStore.getSettings();
+        if (!order) {
+          root.innerHTML = `
+            <section class="panel-card" style="text-align:center;padding:34px 20px;">
+              <div style="width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#fff3e0;color:var(--brand-orange);display:flex;align-items:center;justify-content:center;font-size:1.7rem;">
+                <i class="fas fa-receipt"></i>
+              </div>
+              <h1 style="margin:0 0 8px;font-size:1.4rem;">Looking for Your Order?</h1>
+              <p style="margin:0 0 18px;color:var(--muted);font-size:0.92rem;max-width:460px;margin-left:auto;margin-right:auto;">
+                This page opens automatically right after you complete checkout. To follow an existing order, head to Live Order Tracking.
+              </p>
+              <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;">
+                <a href="order-status.html" class="btn btn-primary"><i class="fas fa-map-marker-alt"></i> Track My Order</a>
+                <a href="menu.html" class="btn btn-outline"><i class="fas fa-utensils"></i> Browse Menu</a>
+              </div>
+            </section>
+          `;
+          return;
+        }
+
+        const isPickup = order.fulfillmentType === "pickup";
+        const isTransfer = order.payment?.method === "transfer";
+        const trackHref = `order-status.html?orderId=${encodeURIComponent(order.orderId)}`;
+        const waMsg = encodeURIComponent(
+          `Assalam-o-Alaikum PARSA! My order #${order.orderId} (${ParsaStore.formatPKR(order.pricing?.total || 0)}) was just placed.`
+        );
+        const waHref = `https://wa.me/${s.whatsappNumber || "923215038600"}?text=${waMsg}`;
+        const itemsHtml = (Array.isArray(order.items) ? order.items : [])
+          .map((item) => {
+            const qtyText = ParsaStore.formatQuantityDisplay
+              ? ParsaStore.formatQuantityDisplay(item, item.qty, item.plateOption)
+              : `${item.qty}×`;
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px dashed var(--border);">
+                <div>
+                  <strong style="font-size:0.92rem;">${ParsaUI.escapeHtml(item.name)}</strong>
+                  <div style="font-size:0.78rem;color:var(--muted);">${ParsaUI.escapeHtml(qtyText)}${item.note ? ` &bull; ${ParsaUI.escapeHtml(item.note)}` : ""}</div>
+                </div>
+                <strong style="white-space:nowrap;font-size:0.92rem;">${ParsaStore.formatPKR(item.lineTotal || 0)}</strong>
+              </div>
+            `;
+          })
+          .join("");
+
+        const discount = Number(order.pricing?.discount || 0);
+        const deliveryFee = Number(order.pricing?.deliveryFee || 0);
+
+        root.innerHTML = `
+          <!-- CELEBRATION CONFIRMATION BANNER -->
+          <section class="panel-card" style="text-align:center;padding:28px 20px;border:2px solid #cce7d0;background:linear-gradient(180deg, #f3fbf4 0%, #ffffff 100%);">
+            <div style="width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:var(--brand-green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 10px 24px rgba(43,147,72,0.28);">
+              <i class="fas fa-check"></i>
+            </div>
+            <span class="verified-pill" style="background:#e6f4ea;color:#1b6e2d;font-size:0.78rem;margin-bottom:8px;display:inline-flex;align-items:center;gap:6px;">
+              <i class="fas fa-bell"></i> Kitchen Notified &amp; Order Received
+            </span>
+            <h1 style="margin:6px 0 6px;font-size:clamp(1.4rem, 3vw, 1.9rem);">Thank You! Your Order is Confirmed</h1>
+            <p style="margin:0 auto 16px;max-width:540px;color:#3d443f;font-size:0.94rem;">
+              We received your order <strong>#${ParsaUI.escapeHtml(order.orderId)}</strong>.
+              ${isPickup ? `Collect hot and fresh at <strong>${ParsaUI.escapeHtml(s.pickupAddress)}</strong>.` : `Estimated delivery in <strong>${ParsaUI.escapeHtml(s.estimatedDelivery || "30-45 mins")}</strong>.`}
+            </p>
+
+            <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;">
+              <a href="${trackHref}" class="btn btn-primary" style="padding:12px 20px;font-size:0.96rem;">
+                <i class="fas fa-route"></i> Track Live Order Progress
+              </a>
+              <button type="button" id="btn-copy-order-id" class="btn btn-outline">
+                <i class="far fa-copy"></i> Copy ID: #${ParsaUI.escapeHtml(order.orderId)}
+              </button>
+              <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-whatsapp">
+                <i class="fab fa-whatsapp"></i> WhatsApp Kitchen
+              </a>
+            </div>
+          </section>
+
+          <div class="checkout-grid" style="margin-top:18px;align-items:start;">
+            <!-- ORDER RECEIPT SUMMARY -->
+            <section class="panel-card">
+              <h2 class="panel-title">
+                <span><i class="fas fa-receipt" style="color:var(--brand-red);margin-right:6px;"></i> Order Receipt</span>
+                <span style="font-size:0.84rem;color:var(--brand-green);font-weight:800;">#${ParsaUI.escapeHtml(order.orderId)}</span>
+              </h2>
+
+              <div style="display:grid;gap:8px;font-size:0.88rem;padding:10px 12px;border-radius:12px;background:#faf6ee;margin-bottom:14px;">
+                <div><strong>Customer:</strong> ${ParsaUI.escapeHtml(order.customer?.name || "Customer")} (${ParsaUI.escapeHtml(order.customer?.phone || "")})</div>
+                <div>
+                  <strong>${isPickup ? "Pickup Location:" : "Delivery To:"}</strong>
+                  ${isPickup ? ParsaUI.escapeHtml(s.pickupAddress) : ParsaUI.escapeHtml(`${order.delivery?.areaName || ""} — ${order.delivery?.address || ""}`)}
+                </div>
+                <div>
+                  <strong>Payment:</strong>
+                  ${isTransfer ? "Allied Bank Transfer (JazzCash/Easypaisa — Verifying Receipt)" : "Cash on Delivery (Pay at Doorstep)"}
+                </div>
+              </div>
+
+              <div>${itemsHtml}</div>
+
+              <div style="display:grid;gap:6px;margin-top:12px;font-size:0.9rem;">
+                <div style="display:flex;justify-content:space-between;">
+                  <span>Subtotal</span>
+                  <strong>${ParsaStore.formatPKR(order.pricing?.subtotal || 0)}</strong>
+                </div>
+                ${
+                  discount > 0
+                    ? `<div style="display:flex;justify-content:space-between;color:var(--brand-green);">
+                        <span>Promo (${ParsaUI.escapeHtml(order.pricing?.promoCode || "OFF")})</span>
+                        <strong>-${ParsaStore.formatPKR(discount)}</strong>
+                      </div>`
+                    : ""
+                }
+                <div style="display:flex;justify-content:space-between;">
+                  <span>Delivery Fee</span>
+                  <strong>${deliveryFee === 0 ? "FREE" : ParsaStore.formatPKR(deliveryFee)}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:1.08rem;padding-top:8px;border-top:1px solid var(--border);">
+                  <strong>Total Payable</strong>
+                  <strong style="color:var(--brand-red);">${ParsaStore.formatPKR(order.pricing?.total || 0)}</strong>
+                </div>
+              </div>
+            </section>
+
+            <!-- WHAT HAPPENS NEXT + USEFUL LINKS -->
+            <div style="display:grid;gap:14px;">
+              <section class="panel-card">
+                <h2 class="panel-title" style="margin-bottom:10px;">
+                  <span><i class="fas fa-fire" style="color:var(--brand-orange);margin-right:6px;"></i> What Happens Next?</span>
+                </h2>
+                <ol style="margin:0;padding-left:18px;display:grid;gap:8px;font-size:0.88rem;line-height:1.55;color:#343b36;">
+                  <li><strong>Kitchen Accepted:</strong> Our counter team sees your order immediately on the live kitchen alert screen.</li>
+                  <li><strong>Fried Fresh in Pure Dalda:</strong> Prepared clean on fresh oil rotation — never dark reused oil.</li>
+                  <li><strong>Live Updates Anytime:</strong> Open <a href="${trackHref}" style="color:var(--brand-red);font-weight:700;">Track Order</a> whenever you want without affecting anything else.</li>
+                  <li><strong>Rate &amp; Review Later:</strong> Once marked Delivered, leave a verified review right inside Track Order!</li>
+                </ol>
+              </section>
+
+              <section class="panel-card" style="background:linear-gradient(135deg,#fffaf0 0%,#f5faf2 100%);">
+                <h3 style="margin:0 0 6px;font-size:1rem;">Need More Snacks or Party Boxes?</h3>
+                <p style="margin:0 0 12px;font-size:0.85rem;color:var(--muted);">
+                  Hosting guests, an office hi-tea, or family event soon? Get bulk hot samosas &amp; Makhan Jalebi trays prepared fresh.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <a href="menu.html" class="btn btn-primary btn-sm"><i class="fas fa-utensils"></i> Order More</a>
+                  <a href="catering.html" class="btn btn-outline btn-sm"><i class="fas fa-users"></i> Catering Quote</a>
+                  <a href="profile.html" class="btn btn-light btn-sm"><i class="fas fa-user-check"></i> Saved Addresses</a>
+                </div>
+              </section>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("btn-copy-order-id")?.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(order.orderId);
+            ParsaUI.showToast(`Copied #${order.orderId}`, "", "");
+          } catch (_) {}
+        });
+      }
+
+      if (requestedId) {
+        activeOrder = ParsaStore.getOrderById(requestedId);
+        renderOrderConfirmation(activeOrder);
+      } else {
+        const recent = ParsaStore.getOrders();
+        activeOrder = recent[0] || null;
+        renderOrderConfirmation(activeOrder);
+      }
+
+      ParsaStore.initFirebase().then(() => {
+        if (activeOrder) {
+          tryTrackConversion(activeOrder);
+        }
+        if (requestedId) {
+          unwatchFn = ParsaStore.watchOrder(requestedId, (updated) => {
+            if (updated) {
+              activeOrder = updated;
+              renderOrderConfirmation(updated);
+              tryTrackConversion(updated);
+            }
+          });
+        }
+      });
+
+      window.addEventListener("parsa:catalog-updated", () => {
+        ParsaUI.renderShopBanner();
+        if (activeOrder) tryTrackConversion(activeOrder);
+      });
+
+      window.addEventListener("beforeunload", () => {
+        if (typeof unwatchFn === "function") unwatchFn();
+      });
+    });
+  </script>
+</body>
+</html>

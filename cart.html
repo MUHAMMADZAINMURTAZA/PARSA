@@ -1131,7 +1131,10 @@
               makeDefault: true
             });
           }
-          window.location.href = `order-status.html?orderId=${encodeURIComponent(order.orderId)}`;
+          try {
+            sessionStorage.setItem("parsa_last_confirmed_order", order.orderId);
+          } catch {}
+          window.location.href = `thank-you.html?orderId=${encodeURIComponent(order.orderId)}`;
         } catch (err) {
           btn.disabled = false;
           renderTotals();

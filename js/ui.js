@@ -913,8 +913,11 @@
     if (clean.includes("/cart.html")) {
       return 3;
     }
-    if (clean.includes("/order-status.html")) {
+    if (clean.includes("/thank-you.html")) {
       return 4;
+    }
+    if (clean.includes("/order-status.html")) {
+      return 5;
     }
     return 1;
   }
