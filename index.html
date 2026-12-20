@@ -159,50 +159,74 @@
   <div id="shop-status-banner"></div>
 
   <main class="container">
-    <!-- HERO (HOOK, STORY, OFFER) -->
-    <section class="hero-showcase">
-      <div class="hero-content">
-        <span class="hero-badge"><i class="fas fa-fire"></i> Hygienic Kitchen &bull; Jinnah Garden, Islamabad</span>
-        <h1 class="hero-title">Tired of Heavy, Greasy Street Snacks? <span>Taste Real Crispness.</span></h1>
-        <p class="hero-sub">
-          Small-batch samosas, Makhan Jalebi, chicken rolls &amp; family combos fried fresh in pure <strong>Dalda Banaspati</strong> — delivered hot to your door in <span id="hero-eta">30-45 mins</span>.
-        </p>
+    <h1 class="sr-only">PARSA Refreshments — Fresh Samosas, Makhan Jalebi, Halwa Puri &amp; Snacks in Islamabad</h1>
 
-        <div class="hero-offer-pill">
-          <i class="fas fa-motorcycle"></i>
-          <span>FREE Delivery on orders above <strong id="hero-free-threshold">PKR 2,500</strong></span>
+    <!-- SLIDEABLE PROMO POSTERS & OFFER BANNERS CAROUSEL -->
+    <section class="hero-carousel-section" aria-label="Featured Offers &amp; Combo Posters">
+      <div class="hero-carousel" id="hero-carousel">
+        <div class="hero-slides-track" id="hero-slides-track">
+          <a href="menu.html?category=combos" class="hero-slide hero-slide--crimson-sale">
+            <img src="assets/images/products/chicken-roll.webp" alt="Evening Chai &amp; Family Snack Boxes" class="hero-slide-bg">
+            <div class="hero-slide-scrim"></div>
+            <div class="hero-slide-content">
+              <span class="hero-slide-badge"><i class="fas fa-bolt"></i> BEST VALUE COMBOS</span>
+              <h2 class="hero-slide-title">Evening Chai &amp; Family Snack Boxes</h2>
+              <p class="hero-slide-sub">Evening Chai Box Rs 490 &amp; PARSA Family Mega Box Rs 1,250 — hot Dalda crunch.</p>
+              <span class="hero-slide-cta">Order Combos <i class="fas fa-arrow-right"></i></span>
+            </div>
+          </a>
+          <a href="product.html?id=makhan-jalebi" class="hero-slide hero-slide--saffron-warm">
+            <img src="assets/images/products/jalebi.webp" alt="Hot Crispy Makhan Jalebi — Rs 880/kg" class="hero-slide-bg" loading="lazy">
+            <div class="hero-slide-scrim"></div>
+            <div class="hero-slide-content">
+              <span class="hero-slide-badge"><i class="fas fa-fire"></i> SIGNATURE SWEET</span>
+              <h2 class="hero-slide-title">Hot Crispy Makhan Jalebi — Rs 880/kg</h2>
+              <p class="hero-slide-sub">Order from 250g upward. Pure maida, besan &amp; dal mash fried fresh in Dalda Banaspati.</p>
+              <span class="hero-slide-cta">Order Jalebi Now <i class="fas fa-arrow-right"></i></span>
+            </div>
+          </a>
+          <a href="menu.html?category=frozen" class="hero-slide hero-slide--emerald-fresh">
+            <img src="assets/images/products/frozen-samosa.webp" alt="Stock Your Freezer — Fry Hot in 5 Mins" class="hero-slide-bg" loading="lazy">
+            <div class="hero-slide-scrim"></div>
+            <div class="hero-slide-content">
+              <span class="hero-slide-badge"><i class="fas fa-snowflake"></i> FREEZER SPECIAL</span>
+              <h2 class="hero-slide-title">Stock Your Freezer — Fry Hot in 5 Mins</h2>
+              <p class="hero-slide-sub">12 Frozen Samosas Rs 240 &bull; 6 Chicken Rolls Rs 420 &bull; Fresh Samosa Patti Rs 400/kg.</p>
+              <span class="hero-slide-cta">Shop Frozen Packs <i class="fas fa-arrow-right"></i></span>
+            </div>
+          </a>
+          <a href="catering.html" class="hero-slide hero-slide--gradient-dark">
+            <img src="assets/images/products/samosa-big.webp" alt="Fresh Snack Trays for 15 to 100+ Guests" class="hero-slide-bg" loading="lazy">
+            <div class="hero-slide-scrim"></div>
+            <div class="hero-slide-content">
+              <span class="hero-slide-badge"><i class="fas fa-users"></i> PARTIES &amp; OFFICE HI-TEA</span>
+              <h2 class="hero-slide-title">Fresh Snack Trays for 15 to 100+ Guests</h2>
+              <p class="hero-slide-sub">Birthdays, office hi-teas &amp; family dawats across 5 Islamabad sectors.</p>
+              <span class="hero-slide-cta">Get Catering Quote <i class="fas fa-arrow-right"></i></span>
+            </div>
+          </a>
         </div>
 
-        <div class="hero-actions">
-          <a href="menu.html?category=combos" class="btn btn-primary"><i class="fas fa-box-open"></i> Order Combos &amp; Save</a>
-          <a href="menu.html" class="btn btn-outline"><i class="fas fa-utensils"></i> Full Menu</a>
-          <a href="order-status.html" class="btn btn-outline"><i class="fas fa-receipt"></i> Track Order</a>
-        </div>
+        <button type="button" class="hero-carousel-arrow prev" id="hero-prev-btn" aria-label="Previous offer poster">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button type="button" class="hero-carousel-arrow next" id="hero-next-btn" aria-label="Next offer poster">
+          <i class="fas fa-chevron-right"></i>
+        </button>
 
-        <div class="hero-trust-row">
-          <span><i class="fas fa-check-circle"></i> Pure Dalda Banaspati</span>
-          <span><i class="fas fa-check-circle"></i> Rotated Fresh Oil</span>
-          <span><i class="fas fa-check-circle"></i> Cash &amp; Bank Transfer</span>
+        <div class="hero-carousel-dots" id="hero-carousel-dots" role="tablist" aria-label="Poster slides">
+          <button type="button" class="hero-carousel-dot is-active" data-slide="0" aria-label="Slide 1"></button>
+          <button type="button" class="hero-carousel-dot" data-slide="1" aria-label="Slide 2"></button>
+          <button type="button" class="hero-carousel-dot" data-slide="2" aria-label="Slide 3"></button>
+          <button type="button" class="hero-carousel-dot" data-slide="3" aria-label="Slide 4"></button>
         </div>
       </div>
 
-      <div class="hero-mosaic" aria-label="Popular PARSA snacks">
-        <a href="product.html?id=big-samosa" class="hero-mosaic-card">
-          <img src="assets/images/products/samosa-big.webp" alt="Crispy Bade Samose">
-          <span class="hero-mosaic-label">Bade Samose</span>
-        </a>
-        <a href="product.html?id=makhan-jalebi" class="hero-mosaic-card">
-          <img src="assets/images/products/jalebi.webp" alt="Hot Makhan Jalebi">
-          <span class="hero-mosaic-label">Makhan Jalebi</span>
-        </a>
-        <a href="product.html?id=chicken-roll" class="hero-mosaic-card">
-          <img src="assets/images/products/chicken-roll.webp" alt="Crispy Chicken Veg Roll">
-          <span class="hero-mosaic-label">Chicken Rolls</span>
-        </a>
-        <a href="menu.html?category=frozen" class="hero-mosaic-card">
-          <img src="assets/images/products/frozen-samosa.webp" alt="Frozen Freezer Packs">
-          <span class="hero-mosaic-label">Freezer Packs</span>
-        </a>
+      <div class="hero-mini-trust">
+        <span><i class="fas fa-check-circle"></i> Pure Dalda Banaspati</span>
+        <span><i class="fas fa-sync-alt"></i> Daily Fresh Oil</span>
+        <span><i class="fas fa-motorcycle"></i> Delivery <span id="hero-eta">30-45 mins</span></span>
+        <span><i class="fas fa-gift"></i> Free Delivery &gt; <strong id="hero-free-threshold">PKR 2,500</strong></span>
       </div>
     </section>
 
@@ -653,6 +677,134 @@
       }
 
       syncHeroAndReviews();
+
+      // Slideable Hero Poster Carousel Controller
+      const carousel = document.getElementById("hero-carousel");
+      const track = document.getElementById("hero-slides-track");
+      const dotsWrap = document.getElementById("hero-carousel-dots");
+      const prevBtn = document.getElementById("hero-prev-btn");
+      const nextBtn = document.getElementById("hero-next-btn");
+      let activeSlide = 0;
+      let totalSlides = 4;
+      let autoPlayTimer = null;
+      let touchStartX = 0;
+
+      function goToSlide(nextIdx) {
+        if (!track || totalSlides <= 0) return;
+        activeSlide = ((nextIdx % totalSlides) + totalSlides) % totalSlides;
+        track.style.transform = `translate3d(-${activeSlide * 100}%, 0, 0)`;
+        if (dotsWrap) {
+          dotsWrap.querySelectorAll(".hero-carousel-dot").forEach((dot, idx) => {
+            dot.classList.toggle("is-active", idx === activeSlide);
+          });
+        }
+      }
+
+      function stopAutoPlay() {
+        if (autoPlayTimer) {
+          clearInterval(autoPlayTimer);
+          autoPlayTimer = null;
+        }
+      }
+
+      function startAutoPlay() {
+        stopAutoPlay();
+        if (totalSlides <= 1) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        autoPlayTimer = setInterval(() => goToSlide(activeSlide + 1), 4500);
+      }
+
+      function sanitizeTargetHref(raw) {
+        const clean = String(raw || "menu.html").trim();
+        if (/^(javascript|data|vbscript):/i.test(clean)) return "menu.html";
+        return clean || "menu.html";
+      }
+
+      function renderHeroBanners() {
+        if (!track || !dotsWrap || !ParsaStore.getBanners) return;
+        const banners = ParsaStore.getBanners();
+        if (!banners || banners.length === 0) return;
+
+        totalSlides = banners.length;
+        const allowedStyles = ["poster-only", "crimson-sale", "saffron-warm", "emerald-fresh", "gradient-dark"];
+
+        track.innerHTML = banners
+          .map((b, idx) => {
+            const styleCls = allowedStyles.includes(b.overlayStyle) ? b.overlayStyle : "crimson-sale";
+            const imgUrl = ParsaStore.resolveImageUrl(b.imageUrl || "assets/images/products/samosa-big.webp");
+            const href = sanitizeTargetHref(b.targetUrl);
+            const titleText = b.title || "Special Offer from PARSA Refreshments";
+            const hasCta = Boolean(b.ctaLabel && b.ctaLabel.trim());
+
+            return `
+              <a href="${ParsaUI.escapeHtml(href)}" class="hero-slide hero-slide--${styleCls}">
+                <img src="${ParsaUI.escapeHtml(imgUrl)}" alt="${ParsaUI.escapeHtml(titleText)}" class="hero-slide-bg" ${idx > 0 ? 'loading="lazy"' : ""}>
+                <div class="hero-slide-scrim"></div>
+                <div class="hero-slide-content">
+                  ${b.badge ? `<span class="hero-slide-badge"><i class="fas fa-bolt"></i> ${ParsaUI.escapeHtml(b.badge)}</span>` : ""}
+                  ${b.title ? `<h2 class="hero-slide-title">${ParsaUI.escapeHtml(b.title)}</h2>` : ""}
+                  ${b.subtitle ? `<p class="hero-slide-sub">${ParsaUI.escapeHtml(b.subtitle)}</p>` : ""}
+                  ${hasCta ? `<span class="hero-slide-cta">${ParsaUI.escapeHtml(b.ctaLabel)} <i class="fas fa-arrow-right"></i></span>` : ""}
+                </div>
+              </a>
+            `;
+          })
+          .join("");
+
+        const multi = totalSlides > 1;
+        if (prevBtn) prevBtn.style.display = multi ? "" : "none";
+        if (nextBtn) nextBtn.style.display = multi ? "" : "none";
+        dotsWrap.style.display = multi ? "" : "none";
+        dotsWrap.innerHTML = banners
+          .map(
+            (_, idx) =>
+              `<button type="button" class="hero-carousel-dot ${idx === 0 ? "is-active" : ""}" data-slide="${idx}" aria-label="Slide ${idx + 1}"></button>`
+          )
+          .join("");
+
+        goToSlide(0);
+        startAutoPlay();
+      }
+
+      prevBtn?.addEventListener("click", () => {
+        goToSlide(activeSlide - 1);
+        startAutoPlay();
+      });
+      nextBtn?.addEventListener("click", () => {
+        goToSlide(activeSlide + 1);
+        startAutoPlay();
+      });
+      dotsWrap?.addEventListener("click", (e) => {
+        const dot = e.target.closest("[data-slide]");
+        if (!dot) return;
+        goToSlide(Number(dot.dataset.slide) || 0);
+        startAutoPlay();
+      });
+      carousel?.addEventListener("mouseenter", stopAutoPlay);
+      carousel?.addEventListener("mouseleave", startAutoPlay);
+      carousel?.addEventListener(
+        "touchstart",
+        (e) => {
+          touchStartX = e.changedTouches?.[0]?.clientX || 0;
+          stopAutoPlay();
+        },
+        { passive: true }
+      );
+      carousel?.addEventListener(
+        "touchend",
+        (e) => {
+          const endX = e.changedTouches?.[0]?.clientX || 0;
+          const dx = endX - touchStartX;
+          if (Math.abs(dx) > 40) {
+            goToSlide(dx < 0 ? activeSlide + 1 : activeSlide - 1);
+          }
+          startAutoPlay();
+        },
+        { passive: true }
+      );
+
+      renderHeroBanners();
+      window.addEventListener("parsa:banners-updated", renderHeroBanners);
       window.addEventListener("parsa:catalog-updated", () => {
         ParsaUI.renderShopBanner();
         syncHeroAndReviews();

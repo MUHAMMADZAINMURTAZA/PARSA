@@ -3,7 +3,7 @@
  * Safely precaches local same-origin shell assets and keeps Firebase/Auth/ImgBB network-native.
  */
 
-const CACHE_NAME = "parsa-pwa-v7";
+const CACHE_NAME = "parsa-pwa-v8";
 const CORE_ASSETS = [
   "./",
   "./index.html",

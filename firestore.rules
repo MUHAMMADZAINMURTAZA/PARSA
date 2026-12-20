@@ -541,6 +541,38 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------- Hero Offer Banner Validator ----------
+    function isValidBanner(data, bannerId) {
+      return hasRequiredFields(data, [
+          'id', 'imageUrl', 'overlayStyle', 'targetUrl',
+          'active', 'sortOrder', 'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields(data, [
+          'id', 'title', 'subtitle', 'badge', 'ctaLabel',
+          'imageUrl', 'overlayStyle', 'accentColor', 'targetUrl',
+          'active', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == bannerId &&
+        isValidString(data.id, 2, 80) &&
+        (!('title' in data) || isValidString(data.title, 0, 120)) &&
+        (!('subtitle' in data) || isValidString(data.subtitle, 0, 220)) &&
+        (!('badge' in data) || isValidString(data.badge, 0, 50)) &&
+        (!('ctaLabel' in data) || isValidString(data.ctaLabel, 0, 40)) &&
+        isValidString(data.imageUrl, 1, 500) &&
+        data.overlayStyle in ['poster-only', 'crimson-sale', 'saffron-warm', 'emerald-fresh', 'gradient-dark'] &&
+        (!('accentColor' in data) || isValidString(data.accentColor, 0, 20)) &&
+        isValidString(data.targetUrl, 1, 300) &&
+        data.active is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999 &&
+        data.updatedAt is timestamp;
+    }
+
+    match /banners/{bannerId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow create, update: if isAdmin() && isValidBanner(request.resource.data, bannerId);
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
