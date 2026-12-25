@@ -308,7 +308,8 @@ service cloud.firestore {
         hasOnlyAllowedFields(data, [
           'orderId', 'customerUid', 'createdAt', 'updatedAt', 'status',
           'statusHistory', 'customer', 'fulfillmentType', 'delivery',
-          'scheduledSlot', 'notes', 'payment', 'items', 'pricing', 'source'
+          'scheduledSlot', 'notes', 'payment', 'items', 'pricing', 'source',
+          'attribution', 'paymentScreenshotKey', 'paymentVerification', 'paymentReviewStatus'
         ]) &&
         isValidString(data.orderId, 5, 30) &&
         isValidString(data.customerUid, 10, 128) &&
@@ -354,6 +355,10 @@ service cloud.firestore {
         data.pricing.total == data.pricing.subtotal - data.pricing.get('discount', 0) + data.pricing.deliveryFee &&
         data.pricing.total > 0 &&
         data.pricing.currency == 'PKR' &&
+        (!('attribution' in data) || data.attribution is map) &&
+        (!('paymentScreenshotKey' in data) || isValidString(data.paymentScreenshotKey, 0, 500)) &&
+        (!('paymentVerification' in data) || data.paymentVerification is map) &&
+        (!('paymentReviewStatus' in data) || isValidString(data.paymentReviewStatus, 0, 40)) &&
         isValidString(data.source, 1, 30);
     }
 
@@ -611,6 +616,10 @@ service cloud.firestore {
     }
 
     match /bot_followups/{followupId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bot_ads/{adId} {
       allow read, write: if isAdmin();
     }
 

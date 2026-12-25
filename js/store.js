@@ -198,7 +198,9 @@
     promoCodes: [],
     analytics: {
       metaPixelId: "",
-      ga4Id: ""
+      ga4Id: "",
+      googleAdsId: "",
+      googleAdsPurchaseLabel: ""
     }
   };
 
@@ -1344,7 +1346,8 @@
             catalogState.settings = { ...DEFAULT_SETTINGS, ...docSnap.data() };
             catalogState.cloudConnected = true;
             safeSave(STORAGE_KEYS.CLOUD_SETTINGS, catalogState.settings);
-            initAnalyticsFromSettings();
+            captureAdAttribution();
+    initAnalyticsFromSettings();
             dispatchCatalogUpdate();
           }
         },
@@ -2184,6 +2187,7 @@
       trackEvent("AddToCart", {
         content_ids: [productId],
         content_name: product.name,
+        content_type: "product",
         value: addedItem.lineTotal,
         currency: "PKR"
       });
@@ -2742,6 +2746,11 @@
       source: fb.active ? "firebase" : "local_demo"
     };
 
+    const adAttr = getAdAttribution();
+    if (adAttr) {
+      baseOrderFields.attribution = adAttr;
+    }
+
     if (fb.active && fb.db && fb.sdk) {
       const { fsMod } = fb.sdk;
       // Ensure Firestore receives the signed-in Google ID token (never a stale anonymous token)
@@ -2900,10 +2909,93 @@
     return { ...cleanRecord, savedToCloud, createdAt: new Date().toISOString() };
   }
 
+  const AD_ATTR_KEY = "parsa_ad_attribution_v1";
+  const AD_ATTR_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+  function captureAdAttribution() {
+    if (typeof window === "undefined") return null;
+    try {
+      const p = new URLSearchParams(window.location.search || "");
+      const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid", "wbraid", "gbraid"];
+      const found = {};
+      let hasAny = false;
+      keys.forEach((k) => {
+        const v = (p.get(k) || "").trim();
+        if (v) {
+          found[k] = v.slice(0, 180);
+          hasAny = true;
+        }
+      });
+      if (hasAny) {
+        const record = { ...found, landingPage: (window.location.pathname || "/").slice(0, 120), capturedAt: Date.now() };
+        safeSave(AD_ATTR_KEY, record);
+        return record;
+      }
+    } catch {}
+    return null;
+  }
+
+  function getAdAttribution() {
+    try {
+      const saved = safeParse(AD_ATTR_KEY, null);
+      if (!saved || typeof saved !== "object") return null;
+      const age = Date.now() - Number(saved.capturedAt || 0);
+      if (!saved.capturedAt || age < 0 || age > AD_ATTR_TTL_MS) return null;
+      return saved;
+    } catch {
+      return null;
+    }
+  }
+
+  function buildWhatsAppUrl(baseMessage = "", explicitPhone = "") {
+    const s = getSettings();
+    const waNum = String(explicitPhone || s.whatsappNumber || "923215038600").replace(/\D+/g, "");
+    const attr = getAdAttribution();
+    const refTag = attr?.utm_campaign
+      ? ` [REF:${String(attr.utm_campaign).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 28)}]`
+      : attr?.gclid
+      ? " [REF:GADS]"
+      : attr?.fbclid
+      ? " [REF:META-WEB]"
+      : "";
+    const msg = `${String(baseMessage || "Assalam-o-Alaikum PARSA!").trim()}${refTag}`;
+    return `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+  }
+
   const analyticsState = {
     initializedMetaId: "",
-    initializedGa4Id: ""
+    initializedGa4Id: "",
+    initializedGoogleAdsId: "",
+    googleAdsPurchaseLabel: "",
+    pendingEvents: []
   };
+
+  function _dispatchAnalyticsEvent(eventName, params) {
+    if (typeof global.fbq === "function") {
+      global.fbq("track", eventName, params);
+    }
+    if (typeof global.gtag === "function") {
+      const gaMap = {
+        ViewContent: "view_item",
+        AddToCart: "add_to_cart",
+        InitiateCheckout: "begin_checkout",
+        Purchase: "purchase",
+        Lead: "generate_lead"
+      };
+      global.gtag("event", gaMap[eventName] || eventName, params);
+    }
+  }
+
+  function _flushPendingEvents() {
+    if (!analyticsState.pendingEvents.length) return;
+    if (typeof global.fbq !== "function" && typeof global.gtag !== "function") return;
+    const queue = analyticsState.pendingEvents.splice(0, 25);
+    queue.forEach(({ eventName, params }) => {
+      try {
+        _dispatchAnalyticsEvent(eventName, params);
+      } catch {}
+    });
+  }
 
   function initAnalyticsFromSettings() {
     if (typeof document === "undefined") return;
@@ -2911,6 +3003,8 @@
     const liveAnalytics = getSettings().analytics || {};
     const metaPixelId = String(liveAnalytics.metaPixelId || cfgAnalytics.metaPixelId || "").trim();
     const ga4Id = String(liveAnalytics.ga4Id || cfgAnalytics.ga4Id || "").trim();
+    const googleAdsId = String(liveAnalytics.googleAdsId || cfgAnalytics.googleAdsId || "").trim();
+    analyticsState.googleAdsPurchaseLabel = String(liveAnalytics.googleAdsPurchaseLabel || cfgAnalytics.googleAdsPurchaseLabel || "").trim();
 
     if (metaPixelId && analyticsState.initializedMetaId !== metaPixelId) {
       analyticsState.initializedMetaId = metaPixelId;
@@ -2938,40 +3032,48 @@
       } catch {}
     }
 
-    if (ga4Id && analyticsState.initializedGa4Id !== ga4Id) {
-      analyticsState.initializedGa4Id = ga4Id;
+    const primaryGtagId = ga4Id || googleAdsId;
+    if (primaryGtagId && !global.gtag) {
       const script = document.createElement("script");
       script.async = true;
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(primaryGtagId)}`;
       document.head?.appendChild(script);
       global.dataLayer = global.dataLayer || [];
-      global.gtag =
-        global.gtag ||
-        function () {
-          global.dataLayer.push(arguments);
-        };
+      global.gtag = function () {
+        global.dataLayer.push(arguments);
+      };
       try {
         global.gtag("js", new Date());
+      } catch {}
+    }
+
+    if (ga4Id && analyticsState.initializedGa4Id !== ga4Id && typeof global.gtag === "function") {
+      analyticsState.initializedGa4Id = ga4Id;
+      try {
         global.gtag("config", ga4Id);
       } catch {}
     }
+
+    if (googleAdsId && analyticsState.initializedGoogleAdsId !== googleAdsId && typeof global.gtag === "function") {
+      analyticsState.initializedGoogleAdsId = googleAdsId;
+      try {
+        global.gtag("config", googleAdsId);
+      } catch {}
+    }
+
+    _flushPendingEvents();
   }
 
   function trackEvent(eventName, params = {}) {
     try {
-      if (typeof global.fbq === "function") {
-        global.fbq("track", eventName, params);
+      const ready = typeof global.fbq === "function" || typeof global.gtag === "function";
+      if (!ready) {
+        if (analyticsState.pendingEvents.length < 25) {
+          analyticsState.pendingEvents.push({ eventName, params });
+        }
+        return;
       }
-      if (typeof global.gtag === "function") {
-        const gaMap = {
-          ViewContent: "view_item",
-          AddToCart: "add_to_cart",
-          InitiateCheckout: "begin_checkout",
-          Purchase: "purchase",
-          Lead: "generate_lead"
-        };
-        global.gtag("event", gaMap[eventName] || eventName, params);
-      }
+      _dispatchAnalyticsEvent(eventName, params);
     } catch {}
   }
 
@@ -3030,6 +3132,14 @@
             quantity: Number(i.qty) || 1
           }))
         });
+        if (analyticsState.initializedGoogleAdsId && analyticsState.googleAdsPurchaseLabel) {
+          global.gtag("event", "conversion", {
+            send_to: `${analyticsState.initializedGoogleAdsId}/${analyticsState.googleAdsPurchaseLabel}`,
+            value: totalVal,
+            currency: "PKR",
+            transaction_id: id
+          });
+        }
       }
       const prev = safeParse(STORAGE_KEYS.TRACKED_PURCHASES, []);
       const next = [id, ...(Array.isArray(prev) ? prev.filter((x) => x !== id) : [])].slice(0, 50);
@@ -3392,6 +3502,7 @@
   }
 
   if (typeof document !== "undefined") {
+    captureAdAttribution();
     initAnalyticsFromSettings();
     initFirebase();
   }
@@ -3455,6 +3566,9 @@
     submitOrder,
     reorderFromOrder,
     submitCateringInquiry,
+    captureAdAttribution,
+    getAdAttribution,
+    buildWhatsAppUrl,
     initAnalyticsFromSettings,
     trackEvent,
     hasPurchaseTracked,
