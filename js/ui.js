@@ -439,6 +439,11 @@
     const cardPhotos = mediaList.filter((m) => m.type === "image");
     const hasVideo = mediaList.some((m) => m.type === "video");
     const slides = cardPhotos.length > 0 ? cardPhotos : [{ type: "image", url: fallbackImg }];
+    const baseDiscount =
+      typeof global.ParsaStore.getProductDiscount === "function"
+        ? global.ParsaStore.getProductDiscount(product, activeCfg.unitPrice)
+        : { hasDiscount: false, originalPrice: 0, savings: 0, percent: 0 };
+    const showDiscount = baseDiscount.hasDiscount && !activeCfg.hasChoices;
 
     const mediaInnerHtml =
       slides.length > 1
@@ -470,6 +475,7 @@
 
         <a href="${prefix}product.html?id=${encodeURIComponent(product.id)}" class="snack-card-media" aria-label="View ${escapeHtml(product.name)} details">
           ${mediaInnerHtml}
+          ${showDiscount ? `<span class="sale-badge">${baseDiscount.percent}% OFF</span>` : ""}
           ${hasVideo ? `<span class="card-video-badge" title="Includes video"><i class="fas fa-play"></i></span>` : ""}
           ${outOfStock ? `<span class="sold-out-tag">Sold Out</span>` : ""}
         </a>
@@ -503,8 +509,20 @@
 
           <div class="snack-card-footer">
             <div class="snack-price-wrap">
-              <span class="snack-price" data-card-price="${escapeHtml(product.id)}">PKR ${activeCfg.unitPrice}</span>
+              <div class="snack-price-row">
+                <span class="snack-price" data-card-price="${escapeHtml(product.id)}">PKR ${activeCfg.unitPrice}</span>
+                ${
+                  showDiscount
+                    ? `<span class="snack-original-price">PKR ${baseDiscount.originalPrice}</span>`
+                    : ""
+                }
+              </div>
               <span class="snack-unit" data-card-unit="${escapeHtml(product.id)}">${escapeHtml(unitLabelDisplay)}</span>
+              ${
+                showDiscount
+                  ? `<span class="snack-save-chip">Save PKR ${baseDiscount.savings}</span>`
+                  : ""
+              }
               ${
                 activeCfg.isKg
                   ? `<span class="snack-subhint">Min 250g (PKR ${activeCfg.minPrice})</span>`

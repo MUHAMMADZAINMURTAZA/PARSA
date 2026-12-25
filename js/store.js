@@ -1892,6 +1892,17 @@
     return custom > 0 ? custom : Math.round(full / 2);
   }
 
+  function getProductDiscount(product, activePrice = null) {
+    const sale = Number(activePrice !== null ? activePrice : product?.price) || 0;
+    const orig = Number(product?.originalPrice) || 0;
+    if (orig > sale && sale > 0) {
+      const savings = Math.round(orig - sale);
+      const percent = Math.round((savings / orig) * 100);
+      return { hasDiscount: true, originalPrice: orig, salePrice: sale, savings, percent };
+    }
+    return { hasDiscount: false, originalPrice: 0, salePrice: sale, savings: 0, percent: 0 };
+  }
+
   function getUnitConfig(product, sizeOption = "") {
     const unitType = String(product?.unitType || "pc").toLowerCase();
     const basePrice = Number(product?.price || 0);
@@ -3401,6 +3412,7 @@
     formatTime12h,
     getDoublePlatePrice,
     getHalfDozenPrice,
+    getProductDiscount,
     getUnitConfig,
     formatQuantityDisplay,
     getCartKey,

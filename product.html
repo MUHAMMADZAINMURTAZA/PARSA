@@ -159,6 +159,14 @@
 
         const outOfStock = product.inStock === false;
         const totalPrice = Math.round(cfg.unitPrice * quantity);
+        const detailDiscount = ParsaStore.getProductDiscount
+          ? ParsaStore.getProductDiscount(product, cfg.unitPrice)
+          : { hasDiscount: false, originalPrice: 0, savings: 0, percent: 0 };
+        const showDetailDiscount = detailDiscount.hasDiscount && !cfg.hasChoices;
+        const totalOriginalPrice = showDetailDiscount
+          ? Math.round(detailDiscount.originalPrice * quantity)
+          : 0;
+        const totalSavings = showDetailDiscount ? Math.max(0, totalOriginalPrice - totalPrice) : 0;
         const qtyDisplay = cfg.isKg
           ? ParsaStore.formatQuantityDisplay(product, quantity)
           : String(quantity);
@@ -243,7 +251,15 @@
               <div id="detail-rating-slot"></div>
 
               <div class="product-price-lg" id="detail-price-display">
-                PKR ${totalPrice.toLocaleString("en-PK")} <span style="font-size:0.9rem;color:var(--muted);font-weight:600;">(${ParsaUI.escapeHtml(totalText)})</span>
+                ${
+                  showDetailDiscount
+                    ? `<span class="detail-price-original">PKR ${totalOriginalPrice.toLocaleString("en-PK")}</span>`
+                    : ""
+                }PKR ${totalPrice.toLocaleString("en-PK")}${
+                  showDetailDiscount
+                    ? `<span class="detail-save-pill">SAVE PKR ${totalSavings.toLocaleString("en-PK")} (${detailDiscount.percent}% OFF)</span>`
+                    : ""
+                } <span style="font-size:0.9rem;color:var(--muted);font-weight:600;">(${ParsaUI.escapeHtml(totalText)})</span>
               </div>
 
               <p style="color:#4b524d;margin:0 0 14px;">${ParsaUI.escapeHtml(product.description)}</p>
@@ -390,11 +406,21 @@
         function updateQtyDisplay() {
           const activeCfg = ParsaStore.getUnitConfig(product, sizeOption);
           const pTotal = Math.round(activeCfg.unitPrice * quantity);
+          const disc = ParsaStore.getProductDiscount
+            ? ParsaStore.getProductDiscount(product, activeCfg.unitPrice)
+            : { hasDiscount: false, originalPrice: 0, percent: 0 };
+          const showDisc = disc.hasDiscount && !activeCfg.hasChoices;
+          const pOrig = showDisc ? Math.round(disc.originalPrice * quantity) : 0;
+          const pSave = showDisc ? Math.max(0, pOrig - pTotal) : 0;
           const text = ParsaStore.formatQuantityDisplay(product, quantity, sizeOption);
           qtyValEl.textContent = activeCfg.isKg
             ? ParsaStore.formatQuantityDisplay(product, quantity)
             : String(quantity);
-          priceEl.innerHTML = `PKR ${pTotal.toLocaleString("en-PK")} <span style="font-size:0.9rem;color:var(--muted);font-weight:600;">(${ParsaUI.escapeHtml(text)})</span>`;
+          priceEl.innerHTML = `${
+            showDisc ? `<span class="detail-price-original">PKR ${pOrig.toLocaleString("en-PK")}</span>` : ""
+          }PKR ${pTotal.toLocaleString("en-PK")}${
+            showDisc ? `<span class="detail-save-pill">SAVE PKR ${pSave.toLocaleString("en-PK")} (${disc.percent}% OFF)</span>` : ""
+          } <span style="font-size:0.9rem;color:var(--muted);font-weight:600;">(${ParsaUI.escapeHtml(text)})</span>`;
           priceEl.classList.remove("vt-price-tick");
           void priceEl.offsetWidth;
           priceEl.classList.add("vt-price-tick");

@@ -176,10 +176,10 @@ service cloud.firestore {
           'bestSeller', 'inStock', 'visible', 'sortOrder', 'updatedAt'
         ]) &&
         hasOnlyAllowedFields(data, [
-          'id', 'name', 'urduName', 'categories', 'price', 'doublePrice',
+          'id', 'name', 'urduName', 'categories', 'price', 'originalPrice', 'doublePrice',
           'offerDoublePlate', 'halfPrice', 'offerHalfDozen',
           'baseUnit', 'unitType', 'unitLabel', 'variant', 'img', 'alt', 'media',
-          'shortDesc', 'description', 'details', 'bestSeller', 'inStock',
+          'shortDesc', 'description', 'details', 'comboItems', 'bestSeller', 'inStock',
           'visible', 'sortOrder', 'updatedAt'
         ]) &&
         isValidString(data.id, 1, 60) &&
@@ -187,6 +187,7 @@ service cloud.firestore {
         (!('urduName' in data) || isValidString(data.urduName, 0, 80)) &&
         data.categories is list && data.categories.size() >= 1 && data.categories.size() <= 5 &&
         data.price is number && data.price > 0 && data.price <= 100000 &&
+        (!('originalPrice' in data) || data.originalPrice == null || (data.originalPrice is number && data.originalPrice > 0 && data.originalPrice <= 200000)) &&
         (!('doublePrice' in data) || data.doublePrice == null || (data.doublePrice is number && data.doublePrice > 0 && data.doublePrice <= 200000)) &&
         (!('offerDoublePlate' in data) || data.offerDoublePlate is bool) &&
         (!('halfPrice' in data) || data.halfPrice == null || (data.halfPrice is number && data.halfPrice > 0 && data.halfPrice <= 100000)) &&
@@ -201,6 +202,7 @@ service cloud.firestore {
         isValidString(data.shortDesc, 0, 250) &&
         isValidString(data.description, 0, 2000) &&
         (!('details' in data) || (data.details is list && data.details.size() <= 10)) &&
+        (!('comboItems' in data) || (data.comboItems is list && data.comboItems.size() <= 15)) &&
         data.bestSeller is bool &&
         data.inStock is bool &&
         data.visible is bool &&
@@ -427,10 +429,13 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Public shop settings (hours, areas, delivery fees)
+    // Public shop settings (hours, areas, delivery fees) — ai_bot config is strictly admin-only
     match /settings/{docId} {
-      allow read: if isAuthenticated() && (docId == 'shop' || isAdmin());
-      allow create, update: if isAdmin() && docId == 'shop' && isValidShopSettings(request.resource.data);
+      allow read: if (isAuthenticated() && docId == 'shop') || isAdmin();
+      allow create, update: if isAdmin() && (
+        (docId == 'shop' && isValidShopSettings(request.resource.data)) ||
+        docId == 'ai_bot'
+      );
       allow delete: if false;
     }
 
@@ -571,6 +576,42 @@ service cloud.firestore {
       allow read: if resource.data.active == true || isAdmin();
       allow create, update: if isAdmin() && isValidBanner(request.resource.data, bannerId);
       allow delete: if isAdmin();
+    }
+
+    // ---------- AI Social Bot Collections (Strictly Admin + Server Admin SDK ONLY) ----------
+    match /bot_posts/{postId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bot_conversations/{convId} {
+      allow read, write: if isAdmin();
+      match /messages/{msgId} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    match /bot_media_vault/{mediaId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bot_analytics/{metricId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bot_outbound/{jobId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bot_commands/{cmdId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bot_weekly_reports/{weekId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bot_followups/{followupId} {
+      allow read, write: if isAdmin();
     }
 
     match /{document=**} {
