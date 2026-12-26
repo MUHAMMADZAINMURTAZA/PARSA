@@ -201,6 +201,16 @@
       ga4Id: "",
       googleAdsId: "",
       googleAdsPurchaseLabel: ""
+    },
+    nashtaSchedule: {
+      enabled: true,
+      categoryId: "breakfast",
+      liveStartTime: "06:00",
+      liveEndTime: "12:00",
+      slotStartTime: "07:30",
+      normalGapMinutes: 10,
+      busyGapMinutes: 5,
+      busyThreshold: 10
     }
   };
 
@@ -2751,6 +2761,23 @@
       baseOrderFields.attribution = adAttr;
     }
 
+    // Smart Nashta / Breakfast FCFS morning pre-order queue (shared with WhatsApp AI Bot!)
+    let reservedNashtaSlot = null;
+    if (cartContainsNashta()) {
+      const nWin = evaluateNashtaWindow();
+      if (nWin.enabled && !nWin.isLiveNow) {
+        reservedNashtaSlot = await reserveNashtaSlot();
+        if (reservedNashtaSlot?.slotLabel) {
+          baseOrderFields.scheduledSlot = reservedNashtaSlot.slotLabel.slice(0, 80);
+          const prefix = `[NASHTA PRE-ORDER #${reservedNashtaSlot.queueNumber} — ${reservedNashtaSlot.slotLabel}]`;
+          baseOrderFields.notes = `${prefix} ${baseOrderFields.notes || ""}`.trim().slice(0, 500);
+          baseOrderFields.statusHistory = [
+            { status: "pending", label: `Nashta Pre-Order (#${reservedNashtaSlot.queueNumber} — ${reservedNashtaSlot.slotLabel})`.slice(0, 120), time: nowIso }
+          ];
+        }
+      }
+    }
+
     if (fb.active && fb.db && fb.sdk) {
       const { fsMod } = fb.sdk;
       // Ensure Firestore receives the signed-in Google ID token (never a stale anonymous token)
@@ -3501,6 +3528,186 @@
     return `PKR ${Number(amount || 0).toLocaleString("en-PK")}`;
   }
 
+  // ==================== SMART NASHTA PRE-ORDER & FCFS QUEUE ====================
+  function _pktNowParts(dateObj = new Date()) {
+    const pktMs = dateObj.getTime() + 5 * 60 * 60 * 1000;
+    const pkt = new Date(pktMs);
+    const yyyy = pkt.getUTCFullYear();
+    const mm = String(pkt.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(pkt.getUTCDate()).padStart(2, "0");
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return {
+      pkt,
+      hour: pkt.getUTCHours(),
+      minute: pkt.getUTCMinutes(),
+      dateKey: `${yyyy}-${mm}-${dd}`,
+      dayShort: days[pkt.getUTCDay()],
+      dayNum: pkt.getUTCDate(),
+      monthShort: months[pkt.getUTCMonth()]
+    };
+  }
+
+  function _parseHHMM(raw, fallbackMin) {
+    const m = String(raw || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return fallbackMin;
+    const h = Number(m[1]);
+    const mi = Number(m[2]);
+    if (h >= 0 && h <= 23 && mi >= 0 && mi <= 59) return h * 60 + mi;
+    return fallbackMin;
+  }
+
+  function _fmtMin12h(totalMin) {
+    const w = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+    const h24 = Math.floor(w / 60);
+    const mi = w % 60;
+    const suffix = h24 < 12 ? "AM" : "PM";
+    let h12 = h24 % 12;
+    if (h12 === 0) h12 = 12;
+    return `${h12}:${String(mi).padStart(2, "0")} ${suffix}`;
+  }
+
+  function getNashtaSchedule() {
+    const raw = getSettings().nashtaSchedule || {};
+    return {
+      enabled: raw.enabled !== false,
+      categoryId: String(raw.categoryId || "breakfast").trim().toLowerCase(),
+      liveStartTime: String(raw.liveStartTime || "06:00").trim(),
+      liveEndTime: String(raw.liveEndTime || "12:00").trim(),
+      slotStartTime: String(raw.slotStartTime || "07:30").trim(),
+      normalGapMinutes: Math.max(1, Math.min(60, Number(raw.normalGapMinutes) || 10)),
+      busyGapMinutes: Math.max(1, Math.min(30, Number(raw.busyGapMinutes) || 5)),
+      busyThreshold: Math.max(2, Math.min(100, Number(raw.busyThreshold) || 10))
+    };
+  }
+
+  function isNashtaProduct(product) {
+    if (!product) return false;
+    const cid = getNashtaSchedule().categoryId;
+    const cats = (Array.isArray(product.categories) ? product.categories : []).map((c) => String(c || "").trim().toLowerCase());
+    return cats.includes(cid) || cats.includes("breakfast") || cats.includes("nashta");
+  }
+
+  function cartContainsNashta() {
+    return getCart().some((item) => isNashtaProduct(getProductById(item.id)));
+  }
+
+  function evaluateNashtaWindow(dateObj = new Date()) {
+    const sched = getNashtaSchedule();
+    const now = _pktNowParts(dateObj);
+    const curMin = now.hour * 60 + now.minute;
+    const liveStartMin = _parseHHMM(sched.liveStartTime, 360);
+    const liveEndMin = _parseHHMM(sched.liveEndTime, 720);
+    const slotStartMin = _parseHHMM(sched.slotStartTime, 450);
+    const isLiveNow = curMin >= liveStartMin && curMin < liveEndMin;
+
+    let target = now;
+    let dayPrefix = "Today";
+    if (!isLiveNow && curMin >= liveEndMin) {
+      target = _pktNowParts(new Date(dateObj.getTime() + 24 * 60 * 60 * 1000));
+      dayPrefix = "Tomorrow";
+    } else if (!isLiveNow) {
+      dayPrefix = "Today Morning";
+    }
+    const dayLabel = `${dayPrefix} (${target.dayShort}, ${target.dayNum} ${target.monthShort})`;
+    return {
+      ...sched,
+      isLiveNow,
+      liveStartMin,
+      liveEndMin,
+      slotStartMin,
+      liveStartLabel: _fmtMin12h(liveStartMin),
+      liveEndLabel: _fmtMin12h(liveEndMin),
+      slotStartLabel: _fmtMin12h(slotStartMin),
+      targetDateKey: target.dateKey,
+      dayLabel
+    };
+  }
+
+  function computeNextNashtaSlot(prevCount, prevLastMin, win) {
+    const count = Math.max(0, Number(prevCount) || 0);
+    if (count === 0) return { queueNumber: 1, slotMinutes: win.slotStartMin, gapMinutes: 0 };
+    const gap = count >= win.busyThreshold ? win.busyGapMinutes : win.normalGapMinutes;
+    const base = Math.max(win.slotStartMin, Number(prevLastMin) || win.slotStartMin);
+    return { queueNumber: count + 1, slotMinutes: base + gap, gapMinutes: gap };
+  }
+
+  async function previewNextNashtaSlot() {
+    const win = evaluateNashtaWindow();
+    if (!win.enabled || win.isLiveNow) {
+      return { ...win, queueCount: 0, nextQueueNumber: 0, nextSlotLabel: "" };
+    }
+    let prevCount = 0;
+    let prevLast = 0;
+    if (fb.active && fb.db && fb.sdk) {
+      try {
+        const { fsMod } = fb.sdk;
+        const snap = await fsMod.getDoc(fsMod.doc(fb.db, "nashta_queues", win.targetDateKey));
+        if (snap.exists()) {
+          const d = snap.data() || {};
+          prevCount = Number(d.count) || 0;
+          prevLast = Number(d.lastSlotMinutes) || 0;
+        }
+      } catch {}
+    }
+    const next = computeNextNashtaSlot(prevCount, prevLast, win);
+    return {
+      ...win,
+      queueCount: prevCount,
+      nextQueueNumber: next.queueNumber,
+      nextSlotMinutes: next.slotMinutes,
+      slotTime: _fmtMin12h(next.slotMinutes),
+      nextSlotLabel: `${win.dayLabel} at ${_fmtMin12h(next.slotMinutes)}`,
+      gapMinutes: next.gapMinutes
+    };
+  }
+
+  async function reserveNashtaSlot() {
+    const win = evaluateNashtaWindow();
+    if (!win.enabled || win.isLiveNow) return null;
+    if (fb.active && fb.db && fb.sdk && typeof fb.sdk.fsMod.runTransaction === "function") {
+      const { fsMod } = fb.sdk;
+      const ref = fsMod.doc(fb.db, "nashta_queues", win.targetDateKey);
+      try {
+        const res = await fsMod.runTransaction(fb.db, async (tx) => {
+          const snap = await tx.get(ref);
+          const data = snap.exists() ? snap.data() || {} : {};
+          const prevCount = Number(data.count) || 0;
+          const prevLast = Number(data.lastSlotMinutes) || 0;
+          const next = computeNextNashtaSlot(prevCount, prevLast, win);
+          tx.set(ref, {
+            date: win.targetDateKey,
+            count: next.queueNumber,
+            lastSlotMinutes: next.slotMinutes,
+            updatedAt: fsMod.serverTimestamp()
+          });
+          return next;
+        });
+        return {
+          queueNumber: res.queueNumber,
+          slotMinutes: res.slotMinutes,
+          slotTime: _fmtMin12h(res.slotMinutes),
+          slotLabel: `${win.dayLabel} at ${_fmtMin12h(res.slotMinutes)}`,
+          dateKey: win.targetDateKey,
+          dayLabel: win.dayLabel,
+          gapMinutes: res.gapMinutes
+        };
+      } catch (err) {
+        console.warn("Nashta slot reservation fallback:", err?.message || err);
+      }
+    }
+    const fallback = computeNextNashtaSlot(0, 0, win);
+    return {
+      queueNumber: fallback.queueNumber,
+      slotMinutes: fallback.slotMinutes,
+      slotTime: _fmtMin12h(fallback.slotMinutes),
+      slotLabel: `${win.dayLabel} at ${_fmtMin12h(fallback.slotMinutes)}`,
+      dateKey: win.targetDateKey,
+      dayLabel: win.dayLabel,
+      gapMinutes: fallback.gapMinutes
+    };
+  }
+
   if (typeof document !== "undefined") {
     captureAdAttribution();
     initAnalyticsFromSettings();
@@ -3569,6 +3776,12 @@
     captureAdAttribution,
     getAdAttribution,
     buildWhatsAppUrl,
+    getNashtaSchedule,
+    isNashtaProduct,
+    cartContainsNashta,
+    evaluateNashtaWindow,
+    previewNextNashtaSlot,
+    reserveNashtaSlot,
     initAnalyticsFromSettings,
     trackEvent,
     hasPurchaseTracked,

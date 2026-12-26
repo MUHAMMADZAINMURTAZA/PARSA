@@ -158,6 +158,24 @@
           currency: "PKR"
         });
 
+        setTimeout(async () => {
+          const nb = document.getElementById("nashta-product-banner");
+          if (!nb || typeof ParsaStore.isNashtaProduct !== "function" || !ParsaStore.isNashtaProduct(product)) return;
+          const win = ParsaStore.evaluateNashtaWindow();
+          if (!win.enabled) return;
+          if (win.isLiveNow) {
+            nb.hidden = false;
+            nb.style.background = "#eaf7ee";
+            nb.style.borderColor = "#9ad5ac";
+            nb.style.color = "#165127";
+            nb.innerHTML = `<i class="fas fa-check-circle"></i> <strong>Fresh Nashta Live Now!</strong> Order for 30–45 min delivery (${win.liveStartLabel} – ${win.liveEndLabel}).`;
+          } else {
+            const p = await ParsaStore.previewNextNashtaSlot();
+            nb.hidden = false;
+            nb.innerHTML = `<i class="fas fa-clock"></i> <strong>Nashta Pre-Order Open!</strong> Live delivery runs ${win.liveStartLabel}–${win.liveEndLabel}. Order now to reserve the next doorstep slot: <strong>${ParsaUI.escapeHtml(p.nextSlotLabel)}</strong> (Queue #${p.nextQueueNumber}).`;
+          }
+        }, 0);
+
         const outOfStock = product.inStock === false;
         const totalPrice = Math.round(cfg.unitPrice * quantity);
         const detailDiscount = ParsaStore.getProductDiscount
@@ -315,6 +333,7 @@
                 <input type="text" id="item-note" class="field-input" value="${ParsaUI.escapeHtml(specialNote)}" placeholder="e.g. Extra chutney, well-done / extra crispy...">
               </div>
 
+              <div id="nashta-product-banner" hidden style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5c156;color:#4a3300;font-size:0.84rem;line-height:1.45;"></div>
               <div class="product-cta-row">
                 <button type="button" id="btn-add-detail" class="btn btn-primary" ${outOfStock ? "disabled" : ""} style="flex:1;min-width:185px;">
                   <i class="fas fa-shopping-bag"></i> ${outOfStock ? "Currently Sold Out" : "Add to Cart"}

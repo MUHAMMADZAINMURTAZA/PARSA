@@ -179,6 +179,7 @@
             <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:8px;">
               <i class="fas fa-clock" style="color:var(--brand-red);"></i> Delivery / Pickup Timing
             </label>
+            <div id="nashta-preorder-banner" hidden style="margin-bottom:10px;padding:11px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5c156;color:#4a3300;font-size:0.84rem;line-height:1.45;"></div>
             <div class="segmented-toggle" style="margin-bottom:8px;">
               <button type="button" class="seg-btn active" data-timing-mode="asap">Deliver ASAP</button>
               <button type="button" class="seg-btn" data-timing-mode="preorder">Schedule Pre-Order</button>
@@ -358,10 +359,35 @@
         if (preorderSlotWrap) preorderSlotWrap.hidden = timingMode !== "preorder";
         if (preorderBox) preorderBox.classList.toggle("is-closed-highlight", !ParsaStore.isShopOpenNow());
       }
+      async function refreshNashtaBanner() {
+        const banner = document.getElementById("nashta-preorder-banner");
+        if (!banner || typeof ParsaStore.cartContainsNashta !== "function") return;
+        const hasNashta = ParsaStore.cartContainsNashta();
+        const win = ParsaStore.evaluateNashtaWindow();
+        if (!hasNashta || !win.enabled) {
+          banner.hidden = true;
+          return;
+        }
+        if (win.isLiveNow) {
+          banner.hidden = false;
+          banner.style.background = "#eaf7ee";
+          banner.style.borderColor = "#9ad5ac";
+          banner.style.color = "#165127";
+          banner.innerHTML = `<i class="fas fa-sun"></i> <strong>Nashta Live Now!</strong> Delivered fresh in 30–45 mins (${win.liveStartLabel} – ${win.liveEndLabel}).`;
+          return;
+        }
+        const preview = await ParsaStore.previewNextNashtaSlot();
+        banner.hidden = false;
+        banner.style.background = "#fff8e1";
+        banner.style.borderColor = "#f5c156";
+        banner.style.color = "#4a3300";
+        banner.innerHTML = `<i class="fas fa-sunrise"></i> <strong>Nashta Pre-Order (Morning Doorstep Slot):</strong> Nashta is delivered live ${win.liveStartLabel}–${win.liveEndLabel}. Your order will be booked automatically on a first-come, first-served basis for <strong>${ParsaUI.escapeHtml(preview.nextSlotLabel)}</strong> (Queue #${preview.nextQueueNumber}).`;
+      }
       if (!ParsaStore.isShopOpenNow() && preorderSlotSelect) {
         preorderSlotSelect.value = "Tomorrow — Morning Nashta (8:00 AM – 10:00 AM)";
       }
       syncTimingUI();
+      refreshNashtaBanner();
 
       document.querySelectorAll("[data-timing-mode]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1148,6 +1174,7 @@
         document.getElementById("sum-eta").textContent = settings.estimatedDelivery;
         populateAreaSelect({ notifyIfRemoved: true });
         renderTransferAccount();
+        refreshNashtaBanner();
         renderCartPage();
       });
       window.addEventListener("parsa:auth-changed", syncCheckoutAuthUI);

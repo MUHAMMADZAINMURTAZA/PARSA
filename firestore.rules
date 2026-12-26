@@ -222,7 +222,7 @@ service cloud.firestore {
           'shopName', 'tagline', 'isOpen', 'openTime', 'closeTime',
           'estimatedDelivery', 'minimumOrder', 'freeDeliveryAbove',
           'pickupAddress', 'whatsappNumber', 'phoneDisplay', 'phoneTel',
-          'deliveryAreas', 'paymentAccounts', 'promoCodes', 'analytics', 'cloudinary', 'updatedAt'
+          'deliveryAreas', 'paymentAccounts', 'promoCodes', 'analytics', 'cloudinary', 'nashtaSchedule', 'updatedAt'
         ]) &&
         isValidString(data.shopName, 1, 100) &&
         (!('tagline' in data) || isValidString(data.tagline, 0, 150)) &&
@@ -241,6 +241,7 @@ service cloud.firestore {
         (!('promoCodes' in data) || (data.promoCodes is list && data.promoCodes.size() <= 20)) &&
         (!('analytics' in data) || data.analytics is map) &&
         (!('cloudinary' in data) || data.cloudinary is map) &&
+        (!('nashtaSchedule' in data) || data.nashtaSchedule is map) &&
         data.updatedAt is timestamp;
     }
 
@@ -621,6 +622,23 @@ service cloud.firestore {
 
     match /bot_ads/{adId} {
       allow read, write: if isAdmin();
+    }
+
+    // ---------- Shared Nashta FCFS Queue Counter (No PII — count & lastSlotMinutes only!) ----------
+    match /nashta_queues/{dateKey} {
+      allow read: if true;
+      allow create, update: if isAuthenticated() &&
+        hasOnlyAllowedFields(request.resource.data, ['date', 'count', 'lastSlotMinutes', 'updatedAt']) &&
+        request.resource.data.date == dateKey &&
+        request.resource.data.count is number &&
+        request.resource.data.count >= 1 &&
+        request.resource.data.count <= 500 &&
+        request.resource.data.lastSlotMinutes is number &&
+        request.resource.data.lastSlotMinutes >= 300 &&
+        request.resource.data.lastSlotMinutes <= 1439 &&
+        request.resource.data.updatedAt == request.time &&
+        (resource == null || request.resource.data.count == resource.data.count + 1);
+      allow delete: if isAdmin();
     }
 
     match /{document=**} {
