@@ -50,11 +50,32 @@
       .replace(/'/g, "&#39;");
   }
 
-  function renderHeader({ activePage = "home", showSearch = false } = {}) {
+  function renderHeader({ activePage = "home", showSearch = false, checkoutMode = false } = {}) {
     const header = document.getElementById("site-header");
     if (!header) return;
 
     const prefix = getPrefix();
+
+    if (checkoutMode) {
+      header.className = "site-header checkout-header";
+      header.innerHTML = `
+        <div class="container checkout-header-inner">
+          <a href="${prefix}menu.html" class="co-back-link" aria-label="Back to Menu">
+            <i class="fas fa-arrow-left"></i> <span>Menu</span>
+          </a>
+          <a class="brand brand-compact" href="${prefix}index.html" aria-label="PARSA Refreshments Home">
+            <img src="${prefix}assets/images/brand/parsa-logo.png" alt="PARSA Logo" class="brand-logo">
+            <span class="brand-text">
+              <span class="brand-red">PARSA</span>
+            </span>
+          </a>
+          <span class="co-secure-badge"><i class="fas fa-lock"></i> COD Checkout</span>
+        </div>
+      `;
+      renderFooter();
+      return;
+    }
+
     const { totalCount } = global.ParsaStore.getCartSummary();
 
     header.className = "site-header";

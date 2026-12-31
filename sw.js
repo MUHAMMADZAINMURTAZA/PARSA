@@ -3,36 +3,17 @@
  * Safely precaches local same-origin shell assets and keeps Firebase/Auth/ImgBB network-native.
  */
 
-const CACHE_NAME = "parsa-pwa-v12";
+const CACHE_NAME = "parsa-pwa-v13";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./menu.html",
-  "./catering.html",
-  "./cart.html",
-  "./thank-you.html",
-  "./order-status.html",
   "./product.html",
-  "./contact.html",
-  "./profile.html",
-  "./blogs/index.html",
-  "./blogs/post.html",
-  "./blogs/blog-makhan-jalebi.html",
-  "./blogs/blog-crispy-samosas.html",
-  "./blogs/blog-rainy-day-pakoray.html",
-  "./areas/jinnah-garden.html",
-  "./areas/soan-garden.html",
-  "./areas/pwd.html",
-  "./areas/naval-anchorage.html",
-  "./areas/gulberg-green.html",
+  "./cart.html",
   "./css/app.css",
   "./js/firebase-config.js",
   "./js/store.js",
   "./js/ui.js",
-  "./js/catalog-page.js",
-  "./site.webmanifest",
-  "./assets/icons/android-chrome-192x192.png",
-  "./assets/icons/android-chrome-512x512.png",
   "./assets/images/brand/parsa-logo.png"
 ];
 
@@ -42,8 +23,7 @@ self.addEventListener("install", (event) => {
       await Promise.allSettled(
         CORE_ASSETS.map(async (assetUrl) => {
           try {
-            const req = new Request(assetUrl, { cache: "reload" });
-            const res = await fetch(req);
+            const res = await fetch(assetUrl);
             if (res && res.ok && res.type === "basic") {
               await cache.put(assetUrl, res.clone());
             }
@@ -84,9 +64,38 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // HTML navigations: network-first with fast 2.5s timeout fallback to cache (never hang 30s!)
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      (async () => {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        try {
+          const networkPromise = fetch(request).then((res) => {
+            if (res && res.ok && res.type === "basic") {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return res;
+          });
+          if (!cached) return await networkPromise;
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("nav_timeout")), 2500)
+          );
+          return await Promise.race([networkPromise, timeoutPromise]);
+        } catch (_) {
+          return cached || (await caches.match("./index.html"));
+        }
+      })()
+    );
+    return;
+  }
+
+  // Static same-origin assets (CSS, JS, images): stale-while-revalidate (instant from cache!)
+  event.respondWith(
+    (async () => {
+      const cached = await caches.match(request, { ignoreSearch: false }) ||
+                     await caches.match(request, { ignoreSearch: true });
+      const fetchPromise = fetch(request)
         .then((res) => {
           if (res && res.ok && res.type === "basic") {
             const copy = res.clone();
@@ -94,23 +103,9 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(async () => {
-          const cached = await caches.match(request, { ignoreSearch: true });
-          return cached || (await caches.match("./index.html"));
-        })
-    );
-    return;
-  }
-
-  event.respondWith(
-    fetch(request)
-      .then((res) => {
-        if (res && res.ok && res.type === "basic") {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(request, { ignoreSearch: true }))
+        .catch(() => null);
+      if (cached) return cached;
+      return (await fetchPromise) || Response.error();
+    })()
   );
 });

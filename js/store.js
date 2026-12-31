@@ -1312,6 +1312,9 @@
   function startLiveCatalogListeners() {
     if (!fb.active || !fb.db || !fb.sdk) return;
     const { fsMod } = fb.sdk;
+    const isCheckoutPage =
+      typeof window !== "undefined" &&
+      /\/cart\.html(?:$|\?|#)/i.test(window.location?.pathname || "");
 
     try {
       const productsQ = fsMod.query(
@@ -1332,16 +1335,18 @@
             );
             catalogState.cloudConnected = true;
             safeSave(STORAGE_KEYS.CLOUD_PRODUCTS, catalogState.products);
-            const allMediaUrls = [];
-            catalogState.products.forEach((p) => {
-              if (p.img) allMediaUrls.push(p.img);
-              if (Array.isArray(p.media)) {
-                p.media.forEach((m) => {
-                  if (m && m.type !== "video" && m.url) allMediaUrls.push(m.url);
-                });
-              }
-            });
-            cacheImageUrls(allMediaUrls);
+            if (!isCheckoutPage) {
+              const allMediaUrls = [];
+              catalogState.products.forEach((p) => {
+                if (p.img) allMediaUrls.push(p.img);
+                if (Array.isArray(p.media)) {
+                  p.media.forEach((m) => {
+                    if (m && m.type !== "video" && m.url) allMediaUrls.push(m.url);
+                  });
+                }
+              });
+              cacheImageUrls(allMediaUrls.slice(0, 20));
+            }
             pruneUnavailableCartEntries();
             dispatchCatalogUpdate();
           }
@@ -1357,12 +1362,14 @@
             catalogState.cloudConnected = true;
             safeSave(STORAGE_KEYS.CLOUD_SETTINGS, catalogState.settings);
             captureAdAttribution();
-    initAnalyticsFromSettings();
+            initAnalyticsFromSettings();
             dispatchCatalogUpdate();
           }
         },
         (err) => console.warn("Live settings listener warning:", err.message)
       );
+
+      if (isCheckoutPage) return;
 
       const reviewsQ = fsMod.query(
         fsMod.collection(fb.db, "reviews"),
@@ -3711,7 +3718,10 @@
   if (typeof document !== "undefined") {
     captureAdAttribution();
     initAnalyticsFromSettings();
-    initFirebase();
+    const isCheckoutBoot = /\/cart\.html(?:$|\?|#)/i.test(window.location?.pathname || "");
+    if (!isCheckoutBoot) {
+      initFirebase();
+    }
   }
 
   global.ParsaStore = {

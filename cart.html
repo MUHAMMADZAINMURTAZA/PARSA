@@ -24,16 +24,20 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
-  <link rel="stylesheet" href="css/app.css?v=20261231c">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  </noscript>
+  <link rel="stylesheet" href="css/app.css?v=20261231d">
 </head>
 <body class="page-checkout-express">
   <header id="site-header"></header>
   <div id="shop-status-banner"></div>
 
   <main class="container">
-    <a href="menu.html" class="breadcrumb-back"><i class="fas fa-arrow-left"></i> Add More Snacks from Menu</a>
 
     <div id="cart-empty-view" class="panel-card" style="text-align:center;padding:42px 20px;margin-top:14px;" hidden>
       <i class="fas fa-shopping-bag" style="font-size:3rem;color:var(--brand-orange);margin-bottom:12px;"></i>
@@ -291,13 +295,15 @@
 
   <nav id="mobile-bottom-nav"></nav>
 
-  <script src="js/firebase-config.js?v=20261231c"></script>
-  <script src="js/store.js?v=20261231c"></script>
-  <script src="js/ui.js?v=20261231c"></script>
+  <script src="js/firebase-config.js?v=20261231d"></script>
+  <script src="js/store.js?v=20261231d"></script>
+  <script src="js/ui.js?v=20261231d"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      ParsaUI.renderHeader({ activePage: "cart", showSearch: false });
-      ParsaUI.renderShopBanner();
+    (function initCartPage() {
+      ParsaUI.renderHeader({ activePage: "cart", showSearch: false, checkoutMode: true });
+      if (!ParsaStore.isShopOpenNow()) {
+        ParsaUI.renderShopBanner();
+      }
       ParsaUI.renderBottomNav("menu");
 
       const settings = ParsaStore.getSettings();
@@ -883,8 +889,9 @@
         if (stickyTotalEl) stickyTotalEl.textContent = ParsaStore.formatPKR(totals.total);
         if (stickyEtaEl) stickyEtaEl.textContent = fulfillmentType === "pickup" ? "Self-Pickup" : `Est. ${settings.estimatedDelivery || "30–45 min"}`;
         if (!totals.meetsMinimum) {
-          placeBtn.textContent = `Minimum Order is PKR ${totals.minimumOrder} (Add PKR ${totals.minimumOrder - totals.subtotal} more)`;
-          if (stickyLabelEl) stickyLabelEl.textContent = `Min PKR ${totals.minimumOrder}`;
+          const needed = Math.max(0, totals.minimumOrder - totals.subtotal);
+          placeBtn.textContent = `Add PKR ${needed} more (Min PKR ${totals.minimumOrder})`;
+          if (stickyLabelEl) stickyLabelEl.textContent = `Add PKR ${needed} more`;
         } else {
           const btnPrefix = paymentMethod === "cod"
             ? (fulfillmentType === "pickup" ? "Confirm Pickup" : "Confirm Order (COD)")
@@ -946,7 +953,7 @@
             <img src="${ParsaUI.escapeHtml(ParsaStore.resolveImageUrl(item.img))}" alt="${ParsaUI.escapeHtml(item.displayName || item.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/brand/parsa-logo.png';">
             <div class="cart-row-info">
               <div class="cart-row-name">${ParsaUI.escapeHtml(item.displayName || item.name)} <small style="color:var(--muted);font-weight:500;">${ParsaUI.escapeHtml(item.urduName)}</small></div>
-              <div class="cart-row-sub">${ParsaUI.escapeHtml(item.unitText)} &bull; PKR ${item.price} ${ParsaUI.escapeHtml(item.subUnitSuffix || "each")}</div>
+              <div class="cart-row-sub">PKR ${item.price} &times; ${ParsaUI.escapeHtml(item.unitText)}</div>
               ${item.note ? `<div class="cart-row-note"><i class="fas fa-sticky-note"></i> ${ParsaUI.escapeHtml(item.note)}</div>` : ""}
             </div>
             <div class="cart-row-right">
@@ -978,7 +985,7 @@
             .map(
               (item) => `
             <div class="add-more-mini ${ParsaUI.escapeHtml(item.variant)}">
-              <img src="${ParsaUI.escapeHtml(ParsaStore.resolveImageUrl(item.img))}" alt="${ParsaUI.escapeHtml(item.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/brand/parsa-logo.png';">
+              <img loading="lazy" decoding="async" src="${ParsaUI.escapeHtml(ParsaStore.resolveImageUrl(item.img))}" alt="${ParsaUI.escapeHtml(item.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/brand/parsa-logo.png';">
               <h4>${ParsaUI.escapeHtml(item.name)}</h4>
               <p>PKR ${item.price} ${ParsaUI.escapeHtml(item.unitLabel)}</p>
               <button type="button" class="btn-add-quick" data-quick-add="${ParsaUI.escapeHtml(item.id)}" style="padding:5px 12px;font-size:0.78rem;">
@@ -1268,10 +1275,12 @@
       });
       window.addEventListener("parsa:auth-changed", syncCheckoutAuthUI);
 
-      ParsaStore.initFirebase().then(syncCheckoutAuthUI);
       syncCheckoutAuthUI();
       renderCartPage();
-    });
+      setTimeout(() => {
+        ParsaStore.initFirebase().then(syncCheckoutAuthUI);
+      }, 60);
+    })();
   </script>
 </body>
 </html>
