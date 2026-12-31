@@ -26,9 +26,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/app.css?v=20261231c">
 </head>
-<body>
+<body class="page-checkout-express">
   <header id="site-header"></header>
   <div id="shop-status-banner"></div>
 
@@ -46,50 +46,56 @@
     </div>
 
     <div id="cart-checkout-view" class="checkout-grid" hidden>
-      <div class="mobile-jump-checkout" id="mobile-jump-checkout">
-        <div>
-          <strong id="mobile-jump-summary">Ready to Checkout</strong>
-          <small>Tap below to skip straight to address &amp; payment</small>
-        </div>
-        <button type="button" class="mobile-jump-btn" id="btn-mobile-jump-checkout">
-          Checkout &darr;
-        </button>
-      </div>
-
-      <!-- LEFT: CART ITEMS + ADD MORE -->
-      <div>
-        <section class="panel-card">
-          <div class="panel-title">
-            <span><i class="fas fa-shopping-bag" style="color:var(--brand-green);margin-right:6px;"></i> Your Order</span>
-            <button type="button" id="btn-clear-cart" class="btn" style="padding:5px 12px;font-size:0.8rem;background:#ffebee;color:#b71c1c;">
+      <!-- LEFT: COMPACT ORDER SUMMARY + COLLAPSIBLE EXTRAS -->
+      <div class="co-col-left">
+        <section class="panel-card checkout-cart-card">
+          <div class="panel-title co-cart-title">
+            <span><i class="fas fa-shopping-bag" style="color:var(--brand-green);margin-right:5px;"></i> Your Order</span>
+            <button type="button" id="btn-clear-cart" class="btn co-clear-btn">
               <i class="fas fa-trash-alt"></i> Clear
             </button>
           </div>
           <div id="cart-items-list"></div>
+          <div id="delivery-meter-box" class="delivery-meter-card compact-meter"></div>
         </section>
 
-        <section class="panel-card" id="add-more-panel" style="margin-top:16px;">
-          <h3 class="panel-title" style="font-size:1.02rem;">Complete Your Order With</h3>
-          <div id="add-more-strip" class="add-more-strip"></div>
-        </section>
+        <details class="co-collapse co-extras-desktop" id="extras-collapse" style="margin-top:10px;">
+          <summary>
+            <span><i class="fas fa-plus-circle" style="color:var(--brand-green);margin-right:6px;"></i> Add extra snacks &amp; save on delivery</span>
+            <i class="fas fa-chevron-down co-caret"></i>
+          </summary>
+          <div class="co-collapse-body">
+            <div id="order-bump-box" class="order-bump-wrap" style="margin:0 0 10px;" hidden></div>
+            <div id="add-more-panel">
+              <div class="co-subhead">Popular Extras</div>
+              <div id="add-more-strip" class="add-more-strip"></div>
+            </div>
+          </div>
+        </details>
       </div>
 
-      <!-- RIGHT: EXPRESS CHECKOUT -->
-      <section class="panel-card" id="checkout-panel-card">
-        <h1 class="panel-title" style="font-size:1.25rem;">Express Checkout</h1>
-
-        <div id="shop-closed-alert" class="alert-box alert-warning" hidden>
-          <i class="fas fa-clock"></i> We are currently outside regular hours (7:00 AM – 10:00 PM). You can still submit a pre-order and we will confirm when opening.
+      <!-- RIGHT: COMPACT 4-FIELD EXPRESS CHECKOUT -->
+      <section class="panel-card co-col-right" id="checkout-panel-card">
+        <div class="co-header-row">
+          <div>
+            <h1 class="panel-title" style="font-size:1.22rem;margin:0;">Express Checkout</h1>
+            <div class="co-trust-line"><i class="fas fa-bolt"></i> No login needed &bull; Pay Cash on Delivery</div>
+          </div>
+          <button type="button" id="btn-toggle-auth-gate" class="btn-link-subtle" hidden>Sign in</button>
         </div>
 
-        <!-- Optional Fast Account / Express Guest Strip (Never Blocks Checkout) -->
-        <div id="checkout-auth-gate" class="auth-gate-card" style="padding:14px 16px;margin-bottom:14px;" hidden>
+        <div id="shop-closed-alert" class="alert-box alert-warning" hidden style="margin-top:10px;">
+          <i class="fas fa-clock"></i> Outside regular hours right now — you can still pre-order below and we will confirm on opening.
+        </div>
+
+        <!-- Optional Quiet Sign-In Drawer (Hidden by default so guests never hit a login wall) -->
+        <div id="checkout-auth-gate" class="auth-gate-card" style="padding:12px 14px;margin:10px 0 12px;" hidden>
           <div id="checkout-guest-ready" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <div style="text-align:left;flex:1;min-width:180px;">
-              <strong style="display:block;font-size:0.9rem;color:var(--brand-green);"><i class="fas fa-bolt"></i> Express Checkout Ready</strong>
-              <small id="checkout-guest-hint" style="display:block;color:var(--muted);font-size:0.78rem;line-height:1.35;">No login needed — fill your details below, or sign in with Google for 1-tap saved addresses.</small>
+            <div style="text-align:left;flex:1;min-width:170px;">
+              <strong style="display:block;font-size:0.86rem;color:var(--brand-green);"><i class="fas fa-user-check"></i> Returning Customer?</strong>
+              <small id="checkout-guest-hint" style="display:block;color:var(--muted);font-size:0.76rem;line-height:1.35;">Sign in with Google for 1-tap saved addresses.</small>
             </div>
-            <button type="button" id="btn-checkout-google-signin" class="google-btn-full" style="width:auto;padding:8px 14px;font-size:0.84rem;min-height:38px;">
+            <button type="button" id="btn-checkout-google-signin" class="google-btn-full" style="width:auto;padding:8px 13px;font-size:0.82rem;min-height:36px;">
               <span id="checkout-google-icon"></span>
               <span>Google Sign-In</span>
             </button>
@@ -97,12 +103,12 @@
           <div id="checkout-auth-error" class="alert-box alert-error" style="margin-top:10px;margin-bottom:0;" hidden></div>
         </div>
 
-        <form id="checkout-form" novalidate>
+        <form id="checkout-form" novalidate style="margin-top:12px;">
           <!-- Signed-in Account Strip -->
           <div id="checkout-signed-in-bar" class="signed-in-banner" hidden></div>
 
           <!-- Fulfillment Toggle -->
-          <div class="segmented-toggle" role="group" aria-label="Delivery or Pickup">
+          <div class="segmented-toggle" role="group" aria-label="Delivery or Pickup" style="margin-bottom:12px;">
             <button type="button" class="seg-btn active" data-fulfillment="delivery">
               <i class="fas fa-motorcycle"></i> Delivery
             </button>
@@ -111,61 +117,45 @@
             </button>
           </div>
 
-          <div class="two-col-fields">
+          <!-- ESSENTIAL FIELDS 1 & 2 (Side-by-side even on mobile) -->
+          <div class="two-col-fields co-name-phone-row">
             <div class="field-group">
               <label for="cust-name">Full Name *</label>
-              <input type="text" id="cust-name" class="field-input" placeholder="e.g. Ali Hassan" required>
+              <input type="text" id="cust-name" class="field-input" placeholder="Ali Hassan" autocomplete="name" required>
             </div>
             <div class="field-group">
-              <label for="cust-phone">Mobile Number *</label>
-              <input type="tel" id="cust-phone" class="field-input" placeholder="03XX-XXXXXXX" required>
+              <label for="cust-phone">Mobile *</label>
+              <input type="tel" id="cust-phone" class="field-input" placeholder="03XX-XXXXXXX" inputmode="tel" autocomplete="tel" required>
             </div>
           </div>
 
-          <!-- Delivery Fields -->
+          <!-- ESSENTIAL FIELDS 3 & 4 (DELIVERY ONLY) -->
           <div id="delivery-fields">
             <div id="checkout-address-shortcuts" class="addr-shortcut-box" hidden></div>
 
             <div class="field-group">
               <label for="delivery-area">Delivery Area *</label>
-              <select id="delivery-area" class="field-select"></select>
+              <select id="delivery-area" class="field-select" required></select>
+              <small id="delivery-area-zones-hint" class="area-zones-note"></small>
             </div>
 
-            <div class="three-col-fields">
-              <div class="field-group">
-                <label for="delivery-block">Block *</label>
-                <input type="text" id="delivery-block" class="field-input" placeholder="e.g. Block C" required>
-              </div>
-              <div class="field-group">
-                <label for="delivery-street">Street No. *</label>
-                <input type="text" id="delivery-street" class="field-input" placeholder="e.g. Street 6" required>
-              </div>
-              <div class="field-group">
-                <label for="delivery-house">House No. *</label>
-                <input type="text" id="delivery-house" class="field-input" placeholder="e.g. House 14" required>
-              </div>
-            </div>
-
-            <div class="two-col-fields">
-              <div class="field-group">
-                <label for="delivery-landmark">Nearby Landmark (Optional)</label>
-                <input type="text" id="delivery-landmark" class="field-input" placeholder="e.g. Near Masjid / Main Gate">
-              </div>
-              <div class="field-group">
-                <label>GPS Pin for Rider (Optional)</label>
-                <button type="button" id="btn-gps-pin" class="btn btn-outline" style="width:100%;border-radius:12px;padding:9px 12px;font-size:0.86rem;">
-                  <i class="fas fa-map-pin"></i> Pin My Location
+            <div class="field-group">
+              <div class="co-addr-label-row">
+                <label for="delivery-address" style="margin:0;">Complete Address *</label>
+                <button type="button" id="btn-gps-pin" class="co-gps-chip" title="Optional: attach your GPS pin for the rider">
+                  <i class="fas fa-map-marker-alt"></i> <span id="gps-chip-text">Pin GPS</span>
                 </button>
-                <small id="gps-status" style="display:block;margin-top:4px;color:var(--muted);font-size:0.75rem;"></small>
               </div>
+              <input type="text" id="delivery-address" class="field-input" maxlength="240" placeholder="House 14, St 6, Block C" autocomplete="street-address" required>
+              <small id="gps-status" class="co-gps-status"></small>
             </div>
 
-            <div id="save-addr-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;" hidden>
-              <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.82rem;font-weight:600;cursor:pointer;">
+            <div id="save-addr-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;" hidden>
+              <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.8rem;font-weight:600;cursor:pointer;">
                 <input type="checkbox" id="chk-save-addr-profile" checked>
-                <span>Save / update this address in my Profile as</span>
+                <span>Save address in Profile as</span>
               </label>
-              <select id="save-addr-label" class="field-select" style="width:auto;padding:5px 10px;font-size:0.8rem;">
+              <select id="save-addr-label" class="field-select" style="width:auto;padding:5px 10px;font-size:0.78rem;">
                 <option value="Home">Home</option>
                 <option value="Shop">Shop</option>
                 <option value="Office">Office</option>
@@ -174,68 +164,37 @@
             </div>
           </div>
 
-          <!-- Pre-Order / Delivery Timing -->
-          <div class="preorder-box" id="preorder-box">
-            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:8px;">
-              <i class="fas fa-clock" style="color:var(--brand-red);"></i> Delivery / Pickup Timing
-            </label>
-            <div id="nashta-preorder-banner" hidden style="margin-bottom:10px;padding:11px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5c156;color:#4a3300;font-size:0.84rem;line-height:1.45;"></div>
-            <div class="segmented-toggle" style="margin-bottom:8px;">
-              <button type="button" class="seg-btn active" data-timing-mode="asap">Deliver ASAP</button>
-              <button type="button" class="seg-btn" data-timing-mode="preorder">Schedule Pre-Order</button>
-            </div>
-            <div id="preorder-slot-wrap" hidden>
-              <select id="preorder-slot-select" class="field-select">
-                <option value="Today — Afternoon (12:30 PM – 2:30 PM)">Today — Afternoon (12:30 PM – 2:30 PM)</option>
-                <option value="Today — Evening Tea (4:30 PM – 6:30 PM)">Today — Evening Tea (4:30 PM – 6:30 PM)</option>
-                <option value="Today — Dinner (7:00 PM – 9:30 PM)">Today — Dinner (7:00 PM – 9:30 PM)</option>
-                <option value="Tomorrow — Morning Nashta (8:00 AM – 10:00 AM)">Tomorrow — Morning Nashta (8:00 AM – 10:00 AM)</option>
-                <option value="Tomorrow — Afternoon (12:30 PM – 2:30 PM)">Tomorrow — Afternoon (12:30 PM – 2:30 PM)</option>
-                <option value="Tomorrow — Evening Tea (5:00 PM – 7:00 PM)">Tomorrow — Evening Tea (5:00 PM – 7:00 PM)</option>
-              </select>
-              <small style="display:block;margin-top:5px;color:var(--muted);font-size:0.76rem;">
-                We prepare your order fresh right before your chosen slot!
-              </small>
-            </div>
-          </div>
-
           <!-- Pickup Notice -->
           <div id="pickup-info-box" class="alert-box alert-info" hidden>
             <i class="fas fa-store"></i> <strong>Pickup Location:</strong> <span id="pickup-address-text"></span>
           </div>
 
-          <div class="field-group">
-            <label for="order-notes">Kitchen / Delivery Instructions (Optional)</label>
-            <textarea id="order-notes" rows="2" class="field-textarea" placeholder="e.g. Extra green chutney, call when outside gate..."></textarea>
-          </div>
+          <!-- Payment Method (Compact 1-row pills) -->
+          <div class="field-group co-pay-group">
+            <label>Payment</label>
+            <div class="co-pay-grid">
+              <label class="payment-option selected" data-pay-card="cod">
+                <input type="radio" name="paymentMethod" value="cod" checked>
+                <div>
+                  <strong id="cod-title">Cash on Delivery</strong>
+                </div>
+              </label>
 
-          <!-- Payment Method -->
-          <div class="field-group">
-            <label>Payment Method *</label>
-
-            <label class="payment-option selected" data-pay-card="cod">
-              <input type="radio" name="paymentMethod" value="cod" checked>
-              <div>
-                <strong id="cod-title">Cash on Delivery</strong>
-                <div style="font-size:0.8rem;color:var(--muted);">Pay cash to the rider when your hot snacks arrive.</div>
-              </div>
-            </label>
-
-            <label class="payment-option" data-pay-card="transfer">
-              <input type="radio" name="paymentMethod" value="transfer">
-              <div>
-                <strong>Bank Transfer (via JazzCash / Easypaisa / Bank App)</strong>
-                <div style="font-size:0.8rem;color:var(--muted);">Send to our Allied Bank account from JazzCash, Easypaisa, or any bank app &amp; upload screenshot.</div>
-              </div>
-            </label>
+              <label class="payment-option" data-pay-card="transfer">
+                <input type="radio" name="paymentMethod" value="transfer">
+                <div>
+                  <strong>Bank Transfer</strong>
+                </div>
+              </label>
+            </div>
 
             <div id="transfer-subbox" class="payment-subbox" hidden>
-              <div style="font-size:0.8rem;font-weight:600;color:var(--muted);margin-bottom:6px;">
+              <div style="font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:6px;">
                 Transfer using your preferred app:
               </div>
               <div class="segmented-toggle" id="transfer-channel-toggle" style="margin-bottom:10px;">
-                <button type="button" class="seg-btn active" data-channel="jazzcash">JazzCash App</button>
-                <button type="button" class="seg-btn" data-channel="easypaisa">Easypaisa App</button>
+                <button type="button" class="seg-btn active" data-channel="jazzcash">JazzCash</button>
+                <button type="button" class="seg-btn" data-channel="easypaisa">Easypaisa</button>
                 <button type="button" class="seg-btn" data-channel="bank">Bank App</button>
               </div>
 
@@ -249,45 +208,67 @@
             </div>
           </div>
 
-          <!-- Free Delivery Progress Meter -->
-          <div id="delivery-meter-box" class="delivery-meter-card"></div>
+          <!-- COLLAPSED OPTIONAL FIELDS: Landmark / Note -->
+          <details class="co-collapse co-compact-collapse" id="options-collapse">
+            <summary>
+              <span><i class="fas fa-sliders-h" style="color:var(--brand-green);margin-right:5px;"></i> Landmark or note (optional)</span>
+              <i class="fas fa-chevron-down co-caret"></i>
+            </summary>
+            <div class="co-collapse-body">
+              <div class="field-group">
+                <label for="delivery-landmark">Nearby Landmark (Optional)</label>
+                <input type="text" id="delivery-landmark" class="field-input" placeholder="e.g. Near Masjid / Main Gate">
+              </div>
 
-          <!-- 1-Tap Order Bump (Hot Add-Ons) -->
-          <div id="order-bump-box" class="order-bump-wrap" hidden></div>
-
-          <!-- Promo Code Box -->
-          <div class="promo-box" id="promo-code-box">
-            <label for="promo-code-input" style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:6px;color:#343a36;">
-              <i class="fas fa-tag" style="color:var(--brand-orange);"></i> Have a Promo Code? (Optional)
-            </label>
-            <div class="promo-input-row">
-              <input type="text" id="promo-code-input" class="field-input" placeholder="e.g. PARSA10">
-              <button type="button" id="btn-apply-promo" class="btn btn-outline" style="padding:8px 14px;font-size:0.84rem;border-radius:12px;">Apply</button>
-              <button type="button" id="btn-clear-promo" class="copy-mini-btn" style="padding:8px 10px;" hidden>Remove</button>
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="order-notes">Kitchen / Delivery Note (Optional)</label>
+                <textarea id="order-notes" rows="2" class="field-textarea" placeholder="e.g. Extra green chutney, call outside gate..."></textarea>
+              </div>
             </div>
-            <small id="promo-status-msg" style="display:block;margin-top:5px;font-size:0.78rem;font-weight:600;"></small>
-          </div>
+          </details>
+
+          <!-- COLLAPSED PROMO CODE -->
+          <details class="co-collapse co-compact-collapse" id="promo-collapse">
+            <summary>
+              <span><i class="fas fa-tag" style="color:var(--brand-orange);margin-right:6px;"></i> Have a promo code?</span>
+              <i class="fas fa-chevron-down co-caret"></i>
+            </summary>
+            <div class="co-collapse-body">
+              <div class="promo-box" id="promo-code-box" style="margin:0;padding:0;border:0;background:transparent;">
+                <div class="promo-input-row">
+                  <input type="text" id="promo-code-input" class="field-input" placeholder="e.g. PARSA10">
+                  <button type="button" id="btn-apply-promo" class="btn btn-outline" style="padding:8px 14px;font-size:0.84rem;border-radius:12px;">Apply</button>
+                  <button type="button" id="btn-clear-promo" class="copy-mini-btn" style="padding:8px 10px;" hidden>Remove</button>
+                </div>
+                <small id="promo-status-msg" style="display:block;margin-top:5px;font-size:0.78rem;font-weight:600;"></small>
+              </div>
+            </div>
+          </details>
 
           <!-- Order Summary -->
-          <div style="background:#faf7f2;padding:14px;border-radius:14px;border:1px solid var(--border);margin-bottom:14px;">
+          <div class="co-summary-box">
             <div class="summary-line"><span>Subtotal</span> <strong id="sum-subtotal">PKR 0</strong></div>
             <div class="summary-line" id="sum-discount-row" style="color:var(--brand-green);" hidden>
               <span>Promo Discount (<strong id="sum-promo-tag"></strong>)</span>
               <strong id="sum-discount">- PKR 0</strong>
             </div>
             <div class="summary-line"><span>Delivery Fee</span> <strong id="sum-delivery">PKR 0</strong></div>
-            <div id="free-delivery-hint" style="font-size:0.78rem;color:var(--brand-green);margin-top:2px;"></div>
+            <div id="free-delivery-hint" style="font-size:0.76rem;color:var(--brand-green);margin-top:2px;"></div>
             <div class="summary-line total"><span>Total Payable</span> <span id="sum-total">PKR 0</span></div>
-            <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">
-              <i class="fas fa-clock"></i> Estimated time: <span id="sum-eta">30-45 mins</span>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">
+              <i class="fas fa-clock"></i> Est. delivery: <span id="sum-eta">30-45 mins</span>
             </div>
           </div>
 
           <div id="checkout-error" class="alert-box alert-error" hidden></div>
 
-          <button type="submit" id="btn-place-order" class="btn btn-primary" style="width:100%;padding:13px;font-size:1rem;">
-            <i class="fas fa-check-circle"></i> Confirm &amp; Place Order
+          <button type="submit" id="btn-place-order" class="btn btn-primary co-submit-btn">
+            <i class="fas fa-check-circle"></i> Confirm Order (COD)
           </button>
+
+          <a id="btn-wa-checkout-fallback" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp co-wa-fallback-btn">
+            <i class="fab fa-whatsapp"></i> Prefer WhatsApp? Send This Order on WhatsApp
+          </a>
         </form>
       </section>
     </div>
@@ -297,11 +278,22 @@
     <small>&copy; 2026 PARSA Refreshments — Jinnah Garden, Islamabad.</small>
   </footer>
 
+  <div id="mobile-checkout-cta-bar" class="mobile-checkout-cta-bar" hidden aria-label="Sticky confirm order bar">
+    <div class="mccb-total">
+      <small id="sticky-co-eta">Est. 30–45 min</small>
+      <strong id="sticky-co-total">PKR 0</strong>
+    </div>
+    <button type="button" id="sticky-place-order-btn" class="btn btn-primary mccb-submit">
+      <i class="fas fa-check-circle"></i>
+      <span id="sticky-place-order-label">Confirm Order</span>
+    </button>
+  </div>
+
   <nav id="mobile-bottom-nav"></nav>
 
-  <script src="js/firebase-config.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/ui.js"></script>
+  <script src="js/firebase-config.js?v=20261231c"></script>
+  <script src="js/store.js?v=20261231c"></script>
+  <script src="js/ui.js?v=20261231c"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       ParsaUI.renderHeader({ activePage: "cart", showSearch: false });
@@ -328,11 +320,22 @@
       const errorBox = document.getElementById("checkout-error");
 
       const authGate = document.getElementById("checkout-auth-gate");
+      const toggleAuthBtn = document.getElementById("btn-toggle-auth-gate");
       const checkoutForm = document.getElementById("checkout-form");
       const signedInBar = document.getElementById("checkout-signed-in-bar");
       const authErrorBox = document.getElementById("checkout-auth-error");
       const googleBtn = document.getElementById("btn-checkout-google-signin");
+      const addressInput = document.getElementById("delivery-address");
+      const waFallbackBtn = document.getElementById("btn-wa-checkout-fallback");
+      const optionsCollapse = document.getElementById("options-collapse");
       document.getElementById("checkout-google-icon").innerHTML = ParsaUI.getGoogleIconSvg(20);
+
+      let authDrawerOpen = false;
+      toggleAuthBtn?.addEventListener("click", () => {
+        authDrawerOpen = !authDrawerOpen;
+        authGate.hidden = !authDrawerOpen;
+        toggleAuthBtn.textContent = authDrawerOpen ? "Hide" : "Sign in";
+      });
 
       let fulfillmentType = "delivery";
       let paymentMethod = "cod";
@@ -341,60 +344,25 @@
       let gpsLink = "";
       let lastPrefilledUid = "";
       let appliedPromoCode = "";
-      let timingMode = ParsaStore.isShopOpenNow() ? "asap" : "preorder";
       let initiatedTracked = false;
       const activeBumpKeys = new Set();
 
       const shortcutBox = document.getElementById("checkout-address-shortcuts");
       const saveAddrCheck = document.getElementById("chk-save-addr-profile");
       const saveAddrLabelSelect = document.getElementById("save-addr-label");
-      const preorderBox = document.getElementById("preorder-box");
-      const preorderSlotWrap = document.getElementById("preorder-slot-wrap");
-      const preorderSlotSelect = document.getElementById("preorder-slot-select");
 
-      function syncTimingUI() {
-        document.querySelectorAll("[data-timing-mode]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.timingMode === timingMode);
-        });
-        if (preorderSlotWrap) preorderSlotWrap.hidden = timingMode !== "preorder";
-        if (preorderBox) preorderBox.classList.toggle("is-closed-highlight", !ParsaStore.isShopOpenNow());
-      }
-      async function refreshNashtaBanner() {
-        const banner = document.getElementById("nashta-preorder-banner");
-        if (!banner || typeof ParsaStore.cartContainsNashta !== "function") return;
-        const hasNashta = ParsaStore.cartContainsNashta();
-        const win = ParsaStore.evaluateNashtaWindow();
-        if (!hasNashta || !win.enabled) {
-          banner.hidden = true;
-          return;
+      function formatSavedAddressText(addr) {
+        if (!addr) return "";
+        if (addr.address && String(addr.address).trim()) return String(addr.address).trim();
+        if (addr.street || addr.block) {
+          return ParsaStore.buildFormattedAddress({
+            houseNumber: addr.houseNumber,
+            street: addr.street,
+            block: addr.block
+          });
         }
-        if (win.isLiveNow) {
-          banner.hidden = false;
-          banner.style.background = "#eaf7ee";
-          banner.style.borderColor = "#9ad5ac";
-          banner.style.color = "#165127";
-          banner.innerHTML = `<i class="fas fa-sun"></i> <strong>Nashta Live Now!</strong> Delivered fresh in 30–45 mins (${win.liveStartLabel} – ${win.liveEndLabel}).`;
-          return;
-        }
-        const preview = await ParsaStore.previewNextNashtaSlot();
-        banner.hidden = false;
-        banner.style.background = "#fff8e1";
-        banner.style.borderColor = "#f5c156";
-        banner.style.color = "#4a3300";
-        banner.innerHTML = `<i class="fas fa-sunrise"></i> <strong>Nashta Pre-Order (Morning Doorstep Slot):</strong> Nashta is delivered live ${win.liveStartLabel}–${win.liveEndLabel}. Your order will be booked automatically on a first-come, first-served basis for <strong>${ParsaUI.escapeHtml(preview.nextSlotLabel)}</strong> (Queue #${preview.nextQueueNumber}).`;
+        return String(addr.houseNumber || "").trim();
       }
-      if (!ParsaStore.isShopOpenNow() && preorderSlotSelect) {
-        preorderSlotSelect.value = "Tomorrow — Morning Nashta (8:00 AM – 10:00 AM)";
-      }
-      syncTimingUI();
-      refreshNashtaBanner();
-
-      document.querySelectorAll("[data-timing-mode]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          timingMode = btn.dataset.timingMode || "asap";
-          syncTimingUI();
-        });
-      });
 
       function applyAddressRecord(addr, { showNotice = true } = {}) {
         if (!addr) return;
@@ -402,9 +370,6 @@
         const user = ParsaStore.getCurrentUser() || {};
         const nameInput = document.getElementById("cust-name");
         const phoneInput = document.getElementById("cust-phone");
-        const blockInput = document.getElementById("delivery-block");
-        const streetInput = document.getElementById("delivery-street");
-        const houseInput = document.getElementById("delivery-house");
         const landmarkInput = document.getElementById("delivery-landmark");
 
         if (profile.displayName || user.displayName) {
@@ -417,14 +382,14 @@
           areaSelect.value = addr.areaId;
           renderTotals();
         }
-        blockInput.value = addr.block || "";
-        streetInput.value = addr.street || "";
-        houseInput.value = addr.houseNumber || "";
+        const combined = formatSavedAddressText(addr);
+        if (addressInput && combined) addressInput.value = combined;
         landmarkInput.value = addr.landmark || "";
         if (addr.label && saveAddrLabelSelect) {
           const opt = [...saveAddrLabelSelect.options].find((o) => o.value.toLowerCase() === addr.label.toLowerCase());
           if (opt) saveAddrLabelSelect.value = opt.value;
         }
+        updateWaFallbackLink();
         if (showNotice) {
           ParsaUI.showToast(`Filled ${addr.label || "Saved"} address — edit freely if needed.`, "", "");
         }
@@ -495,9 +460,7 @@
             JSON.stringify({
               name: document.getElementById("cust-name")?.value || "",
               phone: document.getElementById("cust-phone")?.value || "",
-              block: document.getElementById("delivery-block")?.value || "",
-              street: document.getElementById("delivery-street")?.value || "",
-              houseNumber: document.getElementById("delivery-house")?.value || "",
+              address: addressInput?.value || "",
               landmark: document.getElementById("delivery-landmark")?.value || "",
               notes: document.getElementById("order-notes")?.value || ""
             })
@@ -512,12 +475,11 @@
           sessionStorage.removeItem("parsa_checkout_draft");
           const d = JSON.parse(raw);
           if (!d) return;
+          const legacyCombined = [d.houseNumber, d.street, d.block].filter(Boolean).join(", ");
           const map = [
             ["cust-name", d.name],
             ["cust-phone", d.phone],
-            ["delivery-block", d.block],
-            ["delivery-street", d.street],
-            ["delivery-house", d.houseNumber],
+            ["delivery-address", d.address || legacyCombined],
             ["delivery-landmark", d.landmark],
             ["order-notes", d.notes]
           ];
@@ -538,30 +500,36 @@
         restoreCheckoutDraft();
 
         if (!user) {
-          authGate.hidden = false;
           signedInBar.hidden = true;
           if (saveAddrRow) saveAddrRow.hidden = true;
           lastPrefilledUid = "";
           if (inApp) {
+            if (toggleAuthBtn) toggleAuthBtn.hidden = true;
+            authGate.hidden = true;
             googleBtn.hidden = true;
-            if (guestHint) {
-              guestHint.textContent = "Express Checkout is unlocked right here — just fill your Name, Phone & Address below!";
-            }
           } else {
+            if (toggleAuthBtn) {
+              toggleAuthBtn.hidden = false;
+              toggleAuthBtn.textContent = authDrawerOpen ? "Hide" : "Sign in";
+            }
             googleBtn.hidden = false;
+            authGate.hidden = !authDrawerOpen;
             if (guestHint) {
-              guestHint.textContent = "No login needed — order fast as Express Guest, or tap Google to fill saved addresses.";
+              guestHint.textContent = "Optional — sign in with Google for 1-tap saved addresses.";
             }
           }
           const redirectErr = ParsaStore.getLastAuthError?.() || "";
           if (redirectErr && !inApp) {
             authErrorBox.textContent = redirectErr;
             authErrorBox.hidden = false;
+            authDrawerOpen = true;
+            authGate.hidden = false;
           }
           renderAddressShortcuts();
           return;
         }
 
+        if (toggleAuthBtn) toggleAuthBtn.hidden = true;
         authGate.hidden = true;
         signedInBar.hidden = false;
         if (saveAddrRow) saveAddrRow.hidden = false;
@@ -590,9 +558,6 @@
         const profile = ParsaStore.getUserProfile() || {};
         const nameInput = document.getElementById("cust-name");
         const phoneInput = document.getElementById("cust-phone");
-        const blockInput = document.getElementById("delivery-block");
-        const streetInput = document.getElementById("delivery-street");
-        const houseInput = document.getElementById("delivery-house");
         const landmarkInput = document.getElementById("delivery-landmark");
 
         if (lastPrefilledUid !== user.uid || !nameInput.value.trim()) {
@@ -606,14 +571,9 @@
             areaSelect.value = profile.areaId;
             renderTotals();
           }
-          if (!blockInput.value.trim() && profile.block) {
-            blockInput.value = profile.block;
-          }
-          if (!streetInput.value.trim() && profile.street) {
-            streetInput.value = profile.street;
-          }
-          if (!houseInput.value.trim() && profile.houseNumber) {
-            houseInput.value = profile.houseNumber;
+          const combinedProfAddr = formatSavedAddressText(profile);
+          if (addressInput && !addressInput.value.trim() && combinedProfAddr) {
+            addressInput.value = combinedProfAddr;
           }
           if (!landmarkInput.value.trim() && profile.landmark) {
             landmarkInput.value = profile.landmark;
@@ -621,6 +581,7 @@
           lastPrefilledUid = user.uid;
         }
         renderAddressShortcuts();
+        updateWaFallbackLink();
       }
 
       googleBtn.addEventListener("click", async () => {
@@ -648,13 +609,26 @@
       function populateAreaSelect({ notifyIfRemoved = false } = {}) {
         const prevVal = areaSelect.value;
         const areas = ParsaStore.getSettings().deliveryAreas || [];
-        areaSelect.innerHTML = areas
-          .map((a) => `<option value="${ParsaUI.escapeHtml(a.id)}">${ParsaUI.escapeHtml(a.name)} (Delivery: PKR ${a.fee})</option>`)
-          .join("");
+        const placeholder = `<option value="">-- Select your delivery area --</option>`;
+        areaSelect.innerHTML =
+          placeholder +
+          areas
+            .map((a) => `<option value="${ParsaUI.escapeHtml(a.id)}">${ParsaUI.escapeHtml(a.name)} (Delivery: PKR ${a.fee})</option>`)
+            .join("");
+        const zonesHint = document.getElementById("delivery-area-zones-hint");
+        if (zonesHint) {
+          const names = areas.map((a) => a.name).filter(Boolean).join(", ");
+          zonesHint.textContent = names
+            ? `Currently delivering only to: ${names}. Outside these areas? Choose Self-Pickup above.`
+            : "";
+        }
         if (prevVal && areaSelect.querySelector(`option[value="${prevVal}"]`)) {
           areaSelect.value = prevVal;
-        } else if (notifyIfRemoved && prevVal) {
-          ParsaUI.showToast("Delivery areas updated — please verify your selected area.", "", "");
+        } else {
+          areaSelect.value = "";
+          if (notifyIfRemoved && prevVal) {
+            ParsaUI.showToast("Delivery areas updated — please re-select your delivery area.", "", "");
+          }
         }
       }
       populateAreaSelect();
@@ -795,12 +769,66 @@
         renderCartPage();
       });
 
+      function updateWaFallbackLink() {
+        if (!waFallbackBtn) return;
+        const cart = ParsaStore.getCart();
+        if (!cart.length) {
+          waFallbackBtn.href = "#";
+          return;
+        }
+        const totals = ParsaStore.calculateCheckoutTotals(fulfillmentType, areaSelect.value, appliedPromoCode);
+        const areaOpt = areaSelect.selectedOptions?.[0];
+        const areaLabel = fulfillmentType === "pickup" ? "Self-Pickup" : (areaSelect.value ? areaOpt?.textContent?.split("(")[0].trim() : "");
+        const nameVal = document.getElementById("cust-name")?.value.trim() || "";
+        const phoneVal = document.getElementById("cust-phone")?.value.trim() || "";
+        const addrVal = addressInput?.value.trim() || "";
+        const landmarkVal = document.getElementById("delivery-landmark")?.value.trim() || "";
+        const notesVal = document.getElementById("order-notes")?.value.trim() || "";
+
+        const lines = [
+          `Assalam-o-Alaikum PARSA! I want to place this order:`,
+          ``,
+          ...cart.map((it) => `• ${it.qty}x ${it.displayName || it.name} (${it.unitText}) — PKR ${it.lineTotal.toLocaleString("en-PK")}`),
+          ``,
+          `Subtotal: ${ParsaStore.formatPKR(totals.subtotal)}`,
+          fulfillmentType === "pickup"
+            ? `Fulfillment: Self-Pickup (FREE)`
+            : areaLabel
+            ? `Delivery (${areaLabel}): ${totals.deliveryFee === 0 ? "FREE" : ParsaStore.formatPKR(totals.deliveryFee)}`
+            : `Delivery: (please confirm area)`,
+          `Total: ${ParsaStore.formatPKR(totals.total)}`,
+          nameVal ? `Name: ${nameVal}` : "",
+          phoneVal ? `Phone: ${phoneVal}` : "",
+          fulfillmentType === "delivery" && addrVal ? `Address: ${addrVal}` : "",
+          landmarkVal ? `Landmark: ${landmarkVal}` : "",
+          notesVal ? `Note: ${notesVal}` : ""
+        ].filter((l, idx) => l !== "" || idx === 1 || idx === 2 + cart.length);
+
+        const msg = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+        waFallbackBtn.href = typeof ParsaStore.buildWhatsAppUrl === "function"
+          ? ParsaStore.buildWhatsAppUrl(msg)
+          : `https://wa.me/923025138393?text=${encodeURIComponent(msg)}`;
+      }
+
+      waFallbackBtn?.addEventListener("click", () => {
+        const totals = ParsaStore.calculateCheckoutTotals(fulfillmentType, areaSelect.value, appliedPromoCode);
+        ParsaStore.trackEvent("Contact", {
+          num_items: totals.totalCount,
+          value: totals.total,
+          currency: "PKR",
+          method: "whatsapp_checkout_fallback"
+        });
+      });
+
       function renderTotals() {
+        const hasSelectedArea = fulfillmentType !== "delivery" || Boolean(areaSelect.value);
         const totals = ParsaStore.calculateCheckoutTotals(fulfillmentType, areaSelect.value, appliedPromoCode);
         document.getElementById("sum-subtotal").textContent = ParsaStore.formatPKR(totals.subtotal);
         document.getElementById("sum-delivery").textContent =
           fulfillmentType === "pickup"
             ? "FREE (Pickup)"
+            : !hasSelectedArea
+            ? "Select area"
             : totals.deliveryFee === 0
             ? "FREE"
             : ParsaStore.formatPKR(totals.deliveryFee);
@@ -834,11 +862,6 @@
 
         document.getElementById("sum-total").textContent = ParsaStore.formatPKR(totals.total);
 
-        const mobileJumpSum = document.getElementById("mobile-jump-summary");
-        if (mobileJumpSum) {
-          mobileJumpSum.textContent = `${totals.totalCount} Item${totals.totalCount === 1 ? "" : "s"} · ${ParsaStore.formatPKR(totals.total)}`;
-        }
-
         renderDeliveryMeter(totals);
         renderOrderBumps();
 
@@ -852,11 +875,26 @@
         }
 
         const placeBtn = document.getElementById("btn-place-order");
+        const stickyBar = document.getElementById("mobile-checkout-cta-bar");
+        const stickyTotalEl = document.getElementById("sticky-co-total");
+        const stickyEtaEl = document.getElementById("sticky-co-eta");
+        const stickyBtn = document.getElementById("sticky-place-order-btn");
+        const stickyLabelEl = document.getElementById("sticky-place-order-label");
+        if (stickyTotalEl) stickyTotalEl.textContent = ParsaStore.formatPKR(totals.total);
+        if (stickyEtaEl) stickyEtaEl.textContent = fulfillmentType === "pickup" ? "Self-Pickup" : `Est. ${settings.estimatedDelivery || "30–45 min"}`;
         if (!totals.meetsMinimum) {
           placeBtn.textContent = `Minimum Order is PKR ${totals.minimumOrder} (Add PKR ${totals.minimumOrder - totals.subtotal} more)`;
+          if (stickyLabelEl) stickyLabelEl.textContent = `Min PKR ${totals.minimumOrder}`;
         } else {
-          placeBtn.innerHTML = `<i class="fas fa-check-circle"></i> Confirm &amp; Place Order (${ParsaStore.formatPKR(totals.total)})`;
+          const btnPrefix = paymentMethod === "cod"
+            ? (fulfillmentType === "pickup" ? "Confirm Pickup" : "Confirm Order (COD)")
+            : "Confirm Order";
+          placeBtn.innerHTML = `<i class="fas fa-check-circle"></i> ${btnPrefix} — ${ParsaStore.formatPKR(totals.total)}`;
+          if (stickyLabelEl) stickyLabelEl.textContent = btnPrefix;
         }
+        if (stickyBar) stickyBar.hidden = totals.items.length === 0;
+        if (stickyBtn) stickyBtn.disabled = false;
+        updateWaFallbackLink();
       }
 
       btnApplyPromo?.addEventListener("click", () => {
@@ -880,9 +918,11 @@
 
       function renderCartPage() {
         const cart = ParsaStore.getCart();
+        const stickyBarRef = document.getElementById("mobile-checkout-cta-bar");
         if (cart.length === 0) {
           emptyView.hidden = false;
           checkoutView.hidden = true;
+          if (stickyBarRef) stickyBarRef.hidden = true;
           return;
         }
 
@@ -970,10 +1010,6 @@
         renderCartPage();
       });
 
-      document.getElementById("btn-mobile-jump-checkout")?.addEventListener("click", () => {
-        document.getElementById("checkout-panel-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-
       document.getElementById("btn-clear-cart").addEventListener("click", () => {
         if (confirm("Clear all items from your cart?")) {
           ParsaStore.clearCart();
@@ -1003,25 +1039,41 @@
 
       areaSelect.addEventListener("change", renderTotals);
 
-      // GPS Location button
+      // GPS Location button (optional 1-tap chip next to address)
       document.getElementById("btn-gps-pin").addEventListener("click", () => {
+        const gpsBtn = document.getElementById("btn-gps-pin");
+        const gpsChipText = document.getElementById("gps-chip-text");
         const gpsStatus = document.getElementById("gps-status");
         if (!navigator.geolocation) {
-          gpsStatus.textContent = "GPS not supported on this browser.";
+          gpsStatus.textContent = "GPS not supported — just type your address above.";
           return;
         }
-        gpsStatus.textContent = "Fetching location...";
+        if (gpsChipText) gpsChipText.textContent = "Pinning...";
+        gpsStatus.textContent = "";
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const { latitude, longitude } = pos.coords;
             gpsLink = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
-            gpsStatus.innerHTML = `<span style="color:var(--brand-green);font-weight:600;"><i class="fas fa-check-circle"></i> Location pinned!</span>`;
+            gpsBtn?.classList.add("is-pinned");
+            if (gpsChipText) gpsChipText.textContent = "Pinned ✓";
+            gpsStatus.innerHTML = `<span style="color:var(--brand-green);font-weight:600;"><i class="fas fa-check-circle"></i> GPS pin attached — add House/Street so rider finds your door.</span>`;
           },
           () => {
-            gpsStatus.textContent = "Could not access GPS. Please type your full address above.";
+            if (gpsChipText) gpsChipText.textContent = "Pin GPS";
+            gpsStatus.textContent = "GPS blocked — no problem, just type your address above.";
           },
           { timeout: 8000 }
         );
+      });
+
+      document.getElementById("sticky-place-order-btn")?.addEventListener("click", () => {
+        const formEl = document.getElementById("checkout-form");
+        if (!formEl) return;
+        if (typeof formEl.requestSubmit === "function") {
+          formEl.requestSubmit();
+        } else {
+          document.getElementById("btn-place-order")?.click();
+        }
       });
 
       // Payment method toggle
@@ -1038,6 +1090,7 @@
           } else {
             transferSubbox.hidden = paymentMethod !== "transfer";
           }
+          renderTotals();
         });
       });
 
@@ -1070,6 +1123,34 @@
         }
       });
 
+      function clearFieldValidation() {
+        document.querySelectorAll(".field-invalid").forEach((el) => el.classList.remove("field-invalid"));
+        document.querySelectorAll(".field-error-msg").forEach((el) => el.remove());
+      }
+
+      function markFieldInvalid(el, msg) {
+        if (!el) return;
+        el.classList.add("field-invalid");
+        const group = el.closest(".field-group");
+        if (group && !group.querySelector(".field-error-msg")) {
+          const small = document.createElement("small");
+          small.className = "field-error-msg";
+          small.textContent = msg;
+          group.appendChild(small);
+        }
+      }
+
+      ["cust-name", "cust-phone", "delivery-area", "delivery-address", "delivery-landmark", "order-notes"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.tagName === "SELECT" ? "change" : "input";
+        el.addEventListener(evt, () => {
+          el.classList.remove("field-invalid");
+          el.closest(".field-group")?.querySelector(".field-error-msg")?.remove();
+          updateWaFallbackLink();
+        });
+      });
+
       function showError(msg) {
         errorBox.textContent = msg;
         errorBox.hidden = false;
@@ -1079,45 +1160,54 @@
       document.getElementById("checkout-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         errorBox.hidden = true;
+        clearFieldValidation();
 
-        const name = document.getElementById("cust-name").value.trim();
-        const phoneRaw = document.getElementById("cust-phone").value.replace(/[\s-]/g, "");
-        const block = document.getElementById("delivery-block").value.trim();
-        const street = document.getElementById("delivery-street").value.trim();
-        const houseNumber = document.getElementById("delivery-house").value.trim();
+        const nameEl = document.getElementById("cust-name");
+        const phoneEl = document.getElementById("cust-phone");
+
+        const name = nameEl.value.trim();
+        const phoneRaw = phoneEl.value.replace(/[\s-]/g, "");
+        const selectedArea = areaSelect.value.trim();
+        const fullAddress = (addressInput?.value || "").trim();
         const landmark = document.getElementById("delivery-landmark").value.trim();
         const notes = document.getElementById("order-notes").value.trim();
 
+        const invalidList = [];
         if (!name || name.length < 2) {
-          return showError("Please enter your full name.");
+          markFieldInvalid(nameEl, "Required: enter your full name.");
+          invalidList.push([nameEl, "Please enter your full name."]);
         }
         if (!/^(\+92|0)?3\d{9}$/.test(phoneRaw)) {
-          return showError("Please enter a valid Pakistani mobile number (e.g. 0321-5038600).");
+          markFieldInvalid(phoneEl, "Required: enter a valid 03XX number.");
+          invalidList.push([phoneEl, "Please enter a valid Pakistani mobile number (e.g. 0302-5138393)."]);
         }
         if (fulfillmentType === "delivery") {
-          if (!block) {
-            document.getElementById("delivery-block").focus();
-            return showError("Please enter your Block (e.g. Block C).");
+          if (!selectedArea) {
+            markFieldInvalid(areaSelect, "Required: you didn't select a delivery area.");
+            invalidList.push([areaSelect, "Please select your delivery area from the list."]);
           }
-          if (!street) {
-            document.getElementById("delivery-street").focus();
-            return showError("Please enter your Street Number (e.g. Street 6).");
-          }
-          if (!houseNumber) {
-            document.getElementById("delivery-house").focus();
-            return showError("Please enter your House Number (e.g. House 14).");
+          if (!fullAddress || fullAddress.length < 6) {
+            markFieldInvalid(addressInput, "Required: enter your complete house / street / block address.");
+            invalidList.push([addressInput, "Please enter your complete delivery address (House, Street & Block)."]);
           }
         }
         if (paymentMethod === "transfer" && !screenshotDataUrl) {
-          return showError("Please upload your Bank Transfer payment screenshot.");
+          invalidList.push([screenshotInput, "Please upload your Bank Transfer payment screenshot."]);
+        }
+        if (invalidList.length > 0) {
+          const [firstEl, firstMsg] = invalidList[0];
+          firstEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+          firstEl?.focus({ preventScroll: true });
+          return showError(invalidList.length > 1 ? `Please fill the ${invalidList.length} highlighted required fields above.` : firstMsg);
         }
 
         const btn = document.getElementById("btn-place-order");
+        const stickyBtn = document.getElementById("sticky-place-order-btn");
         btn.disabled = true;
         btn.textContent = "Submitting Order...";
+        if (stickyBtn) { stickyBtn.disabled = true; }
 
         try {
-          const scheduledSlot = timingMode === "preorder" && preorderSlotSelect ? preorderSlotSelect.value : "";
           const shouldSaveAddr =
             ParsaStore.isSignedIn() &&
             fulfillmentType === "delivery" &&
@@ -1127,12 +1217,12 @@
             phone: phoneRaw,
             fulfillmentType,
             areaId: areaSelect.value,
-            block,
-            street,
-            houseNumber,
+            address: fullAddress,
+            block: "",
+            street: "",
+            houseNumber: "",
             landmark,
             gpsLink,
-            scheduledSlot,
             notes,
             promoCode: appliedPromoCode,
             paymentMethod,
@@ -1149,9 +1239,9 @@
               id: existingSame?.id,
               label: addrLabel,
               areaId: areaSelect.value,
-              block,
-              street,
-              houseNumber,
+              block: "",
+              street: "",
+              houseNumber: fullAddress.slice(0, 60),
               landmark,
               phone: phoneRaw,
               makeDefault: true
@@ -1174,7 +1264,6 @@
         document.getElementById("sum-eta").textContent = settings.estimatedDelivery;
         populateAreaSelect({ notifyIfRemoved: true });
         renderTransferAccount();
-        refreshNashtaBanner();
         renderCartPage();
       });
       window.addEventListener("parsa:auth-changed", syncCheckoutAuthUI);

@@ -27,9 +27,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/app.css?v=20261231">
 </head>
-<body>
+<body class="page-product-detail">
   <header id="site-header"></header>
   <div id="shop-status-banner"></div>
 
@@ -53,17 +53,27 @@
     <small>&copy; 2026 PARSA Refreshments — Jinnah Garden, Islamabad.</small>
   </footer>
 
+  <div id="mobile-product-cta-bar" class="mobile-product-cta-bar" hidden aria-label="Quick order bar">
+    <a id="sticky-wa-order-btn" href="#" target="_blank" rel="noopener" class="mpcb-btn mpcb-wa">
+      <i class="fab fa-whatsapp"></i>
+      <span>WhatsApp</span>
+    </a>
+    <button type="button" id="sticky-order-now-btn" class="mpcb-btn mpcb-primary">
+      <i class="fas fa-bolt"></i>
+      <span id="sticky-order-now-label">Order Now</span>
+    </button>
+  </div>
+
   <nav id="mobile-bottom-nav"></nav>
 
-  <script src="js/firebase-config.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/ui.js"></script>
+  <script src="js/firebase-config.js?v=20261231"></script>
+  <script src="js/store.js?v=20261231"></script>
+  <script src="js/ui.js?v=20261231"></script>
   <script>
     (function initProductPage() {
       ParsaUI.renderHeader({ activePage: "menu", showSearch: false });
       ParsaUI.renderShopBanner();
       ParsaUI.renderBottomNav("menu");
-      ParsaUI.renderFloatingCartBar();
 
       const params = new URLSearchParams(window.location.search);
       const requestedId = params.get("id");
@@ -218,6 +228,11 @@
           })
           .join("");
 
+        const liveAreas = (ParsaStore.getSettings().deliveryAreas || []).map((a) => a.name).filter(Boolean);
+        const zonesPillText = liveAreas.length
+          ? `Delivering to: ${liveAreas.join(" • ")}`
+          : "Local Delivery & Self-Pickup Available";
+
         root.innerHTML = `
           <div class="product-detail-layout">
             <div class="product-photo-card ${ParsaUI.escapeHtml(product.variant)}">
@@ -265,9 +280,13 @@
             </div>
 
             <div class="product-info-card">
-              <h1>${ParsaUI.escapeHtml(product.name)}</h1>
-              <div class="product-urdu-lg">${ParsaUI.escapeHtml(product.urduName)}</div>
-              <div id="detail-rating-slot"></div>
+              <div class="product-title-row">
+                <div>
+                  <h1>${ParsaUI.escapeHtml(product.name)}</h1>
+                  <div class="product-urdu-lg">${ParsaUI.escapeHtml(product.urduName)}</div>
+                </div>
+                <div id="detail-rating-slot"></div>
+              </div>
 
               <div class="product-price-lg" id="detail-price-display">
                 ${
@@ -278,15 +297,22 @@
                   showDetailDiscount
                     ? `<span class="detail-save-pill">SAVE PKR ${totalSavings.toLocaleString("en-PK")} (${detailDiscount.percent}% OFF)</span>`
                     : ""
-                } <span style="font-size:0.9rem;color:var(--muted);font-weight:600;">(${ParsaUI.escapeHtml(totalText)})</span>
+                } <span class="detail-unit-tag">(${ParsaUI.escapeHtml(totalText)})</span>
               </div>
 
-              <p style="color:#4b524d;margin:0 0 14px;">${ParsaUI.escapeHtml(product.description)}</p>
+              <p class="product-short-desc">${ParsaUI.escapeHtml(product.shortDesc || product.description || "")}</p>
+
+              <div class="delivery-zones-pill" aria-label="Delivery availability">
+                <i class="fas fa-motorcycle"></i>
+                <span><strong>${ParsaUI.escapeHtml(zonesPillText)}</strong> &bull; Cash on Delivery</span>
+              </div>
+
+              <div id="nashta-product-banner" hidden class="nashta-inline-banner"></div>
 
               ${
                 cfg.hasChoices
                   ? `
-                <div class="field-group">
+                <div class="field-group compact-field-group">
                   <label>${cfg.isPlate ? "Select Plate Size" : "Select Dozen Size"}</label>
                   <div class="segmented-toggle" style="max-width:360px;">
                     ${cfg.choices
@@ -304,7 +330,7 @@
               ${
                 cfg.isKg
                   ? `
-                <div class="field-group">
+                <div class="field-group compact-field-group">
                   <label>Quick Weight (Min 250g)</label>
                   <div class="weight-quick-chips">
                     <button type="button" class="weight-chip ${Math.abs(quantity - 0.25) < 0.01 ? "active" : ""}" data-detail-kg="0.25">250g</button>
@@ -317,46 +343,53 @@
                   : ""
               }
 
-              <div class="qty-row-lg">
+              <div class="qty-row-lg compact-qty-row">
                 <div class="qty-stepper-lg" aria-label="Select quantity">
                   <button type="button" id="qty-dec" aria-label="Decrease quantity">-</button>
                   <span id="qty-val">${ParsaUI.escapeHtml(qtyDisplay)}</span>
                   <button type="button" id="qty-inc" aria-label="Increase quantity">+</button>
                 </div>
-                <span style="font-size:0.88rem;color:var(--muted);" id="unit-total-text">
+                <span class="qty-unit-meta" id="unit-total-text">
                   ${ParsaUI.escapeHtml(totalText)}
                 </span>
               </div>
 
-              <div class="field-group">
-                <label for="item-note">Special Request (Optional)</label>
-                <input type="text" id="item-note" class="field-input" value="${ParsaUI.escapeHtml(specialNote)}" placeholder="e.g. Extra chutney, well-done / extra crispy...">
-              </div>
-
-              <div id="nashta-product-banner" hidden style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5c156;color:#4a3300;font-size:0.84rem;line-height:1.45;"></div>
               <div class="product-cta-row">
-                <button type="button" id="btn-add-detail" class="btn btn-primary" ${outOfStock ? "disabled" : ""} style="flex:1;min-width:185px;">
-                  <i class="fas fa-shopping-bag"></i> ${outOfStock ? "Currently Sold Out" : "Add to Cart"}
+                <button type="button" id="btn-order-now-detail" class="btn btn-primary product-order-now-btn" ${outOfStock ? "disabled" : ""}>
+                  <i class="fas fa-bolt"></i> ${outOfStock ? "Currently Sold Out" : `Order Now — PKR ${totalPrice.toLocaleString("en-PK")}`}
                 </button>
-                <a href="cart.html" class="btn btn-outline">View Cart</a>
-                <a id="btn-wa-share-product" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp" style="padding:10px 14px;" title="Share this snack on WhatsApp">
-                  <i class="fab fa-whatsapp"></i> Share
+                <a id="btn-wa-order-product" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp product-wa-order-btn" title="Order directly on WhatsApp">
+                  <i class="fab fa-whatsapp"></i> WhatsApp Order
                 </a>
+                <button type="button" id="btn-add-detail" class="btn btn-outline product-add-cart-btn" ${outOfStock ? "disabled" : ""} title="Add to cart and keep browsing">
+                  <i class="fas fa-shopping-bag"></i> + Add to Cart
+                </button>
               </div>
 
               <div class="product-trust-strip" aria-label="PARSA Quality &amp; Delivery Guarantees">
                 <div class="product-trust-item">
                   <i class="fas fa-fire"></i>
-                  Pure Dalda<br>Fresh Batch
+                  Prepared Fresh<br>To Order
+                </div>
+                <div class="product-trust-item">
+                  <i class="fas fa-money-bill-wave"></i>
+                  Cash on<br>Delivery
                 </div>
                 <div class="product-trust-item">
                   <i class="fas fa-motorcycle"></i>
-                  30-45 Min<br>Local Delivery
+                  30–45 Min<br>Local Delivery
                 </div>
-                <div class="product-trust-item">
-                  <i class="fas fa-box-open"></i>
-                  <a href="menu.html?category=combos" style="color:var(--brand-green);text-decoration:underline;">Save More<br>With Combos</a>
-                </div>
+              </div>
+
+              ${
+                product.description && product.description !== product.shortDesc
+                  ? `<p class="product-full-desc">${ParsaUI.escapeHtml(product.description)}</p>`
+                  : ""
+              }
+
+              <div class="field-group" style="margin-top:12px;">
+                <label for="item-note">Special Request (Optional)</label>
+                <input type="text" id="item-note" class="field-input" value="${ParsaUI.escapeHtml(specialNote)}" placeholder="e.g. Extra chutney, well-done / extra crispy...">
               </div>
 
               <div id="detail-nutrition-slot" class="nutrition-guide-card" aria-label="Interactive Portion, Spice &amp; Ingredients Guide"></div>
@@ -378,13 +411,73 @@
         const priceEl = document.getElementById("detail-price-display");
         const unitEl = document.getElementById("unit-total-text");
         const nutritionSlot = document.getElementById("detail-nutrition-slot");
-        const waShareBtn = document.getElementById("btn-wa-share-product");
+        const orderNowBtn = document.getElementById("btn-order-now-detail");
+        const waOrderBtn = document.getElementById("btn-wa-order-product");
+        const stickyBar = document.getElementById("mobile-product-cta-bar");
+        const stickyWaBtn = document.getElementById("sticky-wa-order-btn");
+        const stickyOrderBtn = document.getElementById("sticky-order-now-btn");
+        const stickyOrderLabel = document.getElementById("sticky-order-now-label");
 
-        if (waShareBtn) {
-          const shareUrl = `https://www.parsarefreshment.shop/product.html?id=${encodeURIComponent(product.id)}`;
-          const shareText = `Look at ${product.name} (${ParsaStore.formatPKR(cfg.unitPrice)}) from PARSA Refreshments Jinnah Garden: ${shareUrl}`;
-          waShareBtn.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+        function buildProductWaHref() {
+          const activeCfg = ParsaStore.getUnitConfig(product, sizeOption);
+          const pTotal = Math.round(activeCfg.unitPrice * quantity);
+          const qtyLabel = ParsaStore.formatQuantityDisplay(product, quantity, sizeOption);
+          const msgLines = [
+            `Assalam-o-Alaikum PARSA! I want to order:`,
+            `• ${product.name} (${qtyLabel}) — PKR ${pTotal.toLocaleString("en-PK")}`,
+            specialNote ? `Note: ${specialNote}` : "",
+            liveAreas.length
+              ? `Please confirm delivery to my area (${liveAreas.join(" / ")}).`
+              : `Please confirm delivery to my area.`
+          ].filter(Boolean);
+          const msg = msgLines.join("\n");
+          if (typeof ParsaStore.buildWhatsAppUrl === "function") {
+            return ParsaStore.buildWhatsAppUrl(msg);
+          }
+          return `https://wa.me/923025138393?text=${encodeURIComponent(msg)}`;
         }
+
+        function syncCtaState() {
+          const activeCfg = ParsaStore.getUnitConfig(product, sizeOption);
+          const pTotal = Math.round(activeCfg.unitPrice * quantity);
+          const waHref = buildProductWaHref();
+          if (waOrderBtn) waOrderBtn.href = waHref;
+          if (stickyWaBtn) stickyWaBtn.href = waHref;
+          if (orderNowBtn && !outOfStock) {
+            orderNowBtn.innerHTML = `<i class="fas fa-bolt"></i> Order Now — PKR ${pTotal.toLocaleString("en-PK")}`;
+          }
+          if (stickyBar) {
+            stickyBar.hidden = false;
+          }
+          if (stickyOrderBtn) {
+            stickyOrderBtn.disabled = outOfStock;
+          }
+          if (stickyOrderLabel) {
+            stickyOrderLabel.textContent = outOfStock
+              ? "Sold Out"
+              : `Order Now — PKR ${pTotal.toLocaleString("en-PK")}`;
+          }
+        }
+        syncCtaState();
+
+        function handleOrderNow() {
+          if (outOfStock) return;
+          ParsaStore.addToCart(product.id, quantity, specialNote, sizeOption);
+          window.location.href = "cart.html";
+        }
+
+        if (orderNowBtn) orderNowBtn.onclick = handleOrderNow;
+        if (stickyOrderBtn) stickyOrderBtn.onclick = handleOrderNow;
+        [waOrderBtn, stickyWaBtn].forEach((el) => {
+          if (!el) return;
+          el.onclick = () => {
+            ParsaStore.trackEvent("Contact", {
+              content_ids: [product.id],
+              content_name: product.name,
+              method: "whatsapp_product_cta"
+            });
+          };
+        });
 
         function renderNutritionGuide() {
           if (!nutritionSlot || !ParsaStore.getProductNutritionAndPortion) return;
@@ -448,6 +541,7 @@
           root.querySelectorAll("[data-detail-kg]").forEach((btn) => {
             btn.classList.toggle("active", Math.abs(quantity - Number(btn.dataset.detailKg)) < 0.01);
           });
+          syncCtaState();
           renderNutritionGuide();
         }
 
@@ -482,6 +576,7 @@
 
         document.getElementById("item-note").addEventListener("input", (e) => {
           specialNote = e.target.value;
+          syncCtaState();
         });
 
         document.getElementById("btn-add-detail").addEventListener("click", () => {

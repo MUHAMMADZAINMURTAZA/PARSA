@@ -373,29 +373,15 @@
       return;
     }
 
-    const totals = global.ParsaStore.calculateCheckoutTotals("delivery");
-    const freeMsg = totals.amountForFreeDelivery > 0
-      ? `Add ${global.ParsaStore.formatPKR(totals.amountForFreeDelivery)} more for FREE Delivery`
-      : "FREE Delivery Unlocked!";
-
     bar.innerHTML = `
       <a href="${prefix}cart.html" class="floating-cart-link">
-        <div class="fcb-top-row">
-          <div class="fcb-left">
-            <span class="fcb-count">${totalCount} ${totalCount === 1 ? "Item" : "Items"}</span>
-            <span class="fcb-total">${global.ParsaStore.formatPKR(subtotal)}</span>
-          </div>
-          <div class="fcb-right">
-            <span>View Cart &amp; Checkout</span>
-            <i class="fas fa-arrow-right"></i>
-          </div>
+        <div class="fcb-left">
+          <span class="fcb-count">${totalCount} ${totalCount === 1 ? "Item" : "Items"}</span>
+          <span class="fcb-total">${global.ParsaStore.formatPKR(subtotal)}</span>
         </div>
-        <div class="fcb-progress-wrap">
-          <div class="fcb-progress-track">
-            <div class="fcb-progress-fill" style="width:${totals.freeProgressPercent}%"></div>
-          </div>
-          <span class="fcb-progress-text">${totals.amountForFreeDelivery === 0 ? "&#10003; " : ""}${escapeHtml(freeMsg)}</span>
-        </div>
+        <span class="fcb-checkout-btn">
+          Checkout <i class="fas fa-arrow-right"></i>
+        </span>
       </a>
     `;
     bar.classList.add("visible");
